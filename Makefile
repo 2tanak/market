@@ -141,6 +141,27 @@ test_chat:
 	docker-compose exec -T php-fpm php artisan test Modules/Chat/tests/Feature/QueueStopAssertAndCleanupTest.php || exit 1; \
 	exit $$NODE_STATUS
 
+# Проверка клиентской обработки сообщений в SocketManager.vue (Vitest)
+send_message:
+# Тест 1. Проверка ветки «Моё сообщение» (sender_id == userId): обновление статуса моего сообщения в MessagesStore (status=2 и messages_read -> status=3)
+	@docker-compose exec -T php-fpm php Modules/Chat/tests/Integration/prepare_test5_snapshot.php send_msg:db_snapshot
+	@NODE_STATUS=0; \
+	docker-compose exec -T node npm run test -- Modules/Chat/tests/Integration/SocketMyMessage.spec.js || NODE_STATUS=$$?; \
+	docker-compose exec -T php-fpm php artisan test Modules/Chat/tests/Feature/SendMessageAssertAndCleanupTest.php || exit 1; \
+	exit $$NODE_STATUS
+# Тест 2. Проверка ветки «Сообщение от друга» (чат открыт): приход ack, ответ status=3 и добавление в MessagesStore
+	@docker-compose exec -T php-fpm php Modules/Chat/tests/Integration/prepare_test5_snapshot.php send_msg:db_snapshot
+	@NODE_STATUS=0; \
+	docker-compose exec -T node npm run test -- Modules/Chat/tests/Integration/SocketFriendOpenChat.spec.js || NODE_STATUS=$$?; \
+	docker-compose exec -T php-fpm php artisan test Modules/Chat/tests/Feature/SendMessageAssertAndCleanupTest.php || exit 1; \
+	exit $$NODE_STATUS
+# Тест 3. Проверка блока else (чат закрыт): приход ack, ответ status=2 и увеличение счётчика непрочитанных в userStore
+	@docker-compose exec -T php-fpm php Modules/Chat/tests/Integration/prepare_test5_snapshot.php send_msg:db_snapshot
+	@NODE_STATUS=0; \
+	docker-compose exec -T node npm run test -- Modules/Chat/tests/Integration/SocketFriendElseClosed.spec.js || NODE_STATUS=$$?; \
+	docker-compose exec -T php-fpm php artisan test Modules/Chat/tests/Feature/SendMessageAssertAndCleanupTest.php || exit 1; \
+	exit $$NODE_STATUS
+
 # Проверка работоспособности сервисов (queue-worker, node server, vite)
 check_service:
 	docker-compose exec -T php-fpm php artisan test tests/Feature/ServiceHealthTest.php

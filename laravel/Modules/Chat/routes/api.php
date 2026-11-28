@@ -20,6 +20,9 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
     // останавливаем очередб статус 2 или 3
     Route::post('ping_success', [MessageController::class, 'updateStatus']);
+	
+	
+	Route::post('mark-as-read', [MessageController::class, 'readStatus']);
 });
 
 Route::middleware('auth:sanctum')->post('/verify-token', function (Request $request) {

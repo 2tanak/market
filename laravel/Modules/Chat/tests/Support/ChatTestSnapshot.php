@@ -343,6 +343,7 @@ class ChatTestSnapshot
         return str_starts_with($logicalKey, 'test5:')
             || str_starts_with($logicalKey, 'test6:')
             || str_starts_with($logicalKey, 'test7:')
+            || str_starts_with($logicalKey, 'send_msg:')
             || str_starts_with($logicalKey, 'healthcheck:');
     }
 }

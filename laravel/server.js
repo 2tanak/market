@@ -115,6 +115,7 @@ io.on('connection', socket => {
     }
   });
 
+/*
   socket.on('send_message', data => {
     const receiverId = data?.receiver_id || 2;
     const outgoingMessage = {
@@ -133,6 +134,7 @@ io.on('connection', socket => {
       io.to(`user_room_${receiverId}`).emit('new_message', outgoingMessage);
     }
   });
+  */
 /*
   socket.on('status', data => {
     const userId = socket.verifiedUserId;
@@ -184,7 +186,8 @@ subClient.on('pmessage', async function (pattern, channel, message) {
   const parsed = JSON.parse(message);
   const eventName = channel + ':' + parsed.event;
   
-  const receiverId = parsed.data?.message?.seller_id;
+  //receiverId
+  const partner_id = parsed.data?.message?.seller_id;
 
 
   const sender_id = parsed.data.message.sender_id;
@@ -200,11 +203,13 @@ subClient.on('pmessage', async function (pattern, channel, message) {
 
  
 
-  const targetRoom = `user_room_${receiverId}`;
+  const targetRoom = `user_room_${partner_id}`;
 
+/*
   const senderSocket = [...io.sockets.sockets.values()].find(
     s => s.verifiedUserId === sender_id,
   );
+  */
   //const token = senderSocket?.handshake?.auth?.token;
   
   const token = await client.get(`laravel_database_user:${sender_id}:token`);
@@ -218,7 +223,7 @@ subClient.on('pmessage', async function (pattern, channel, message) {
   }
   const clientsInRoom = io.sockets.adapter.rooms.get(targetRoom);
   if (clientsInRoom && clientsInRoom.size > 0) {
-    console.log(`Юзер ${receiverId} в сети. Шлем сокет...`);
+    console.log(`Юзер ${partner_id} в сети. Шлем сокет...`);
 
     io.to(targetRoom)
       .timeout(5000)
@@ -245,7 +250,7 @@ subClient.on('pmessage', async function (pattern, channel, message) {
 	  
 	  
 	  
-    console.log(`Юзер ${receiverId} оффлайн. Сразу запускаем Job.`);
+    console.log(`Юзер ${partner_id} оффлайн. Сразу запускаем Job.`);
     triggerLaravelJob(msgId, token);
   }
 
@@ -253,7 +258,7 @@ subClient.on('pmessage', async function (pattern, channel, message) {
     //io.to(`user_room_${sender_id}`).emit(eventName, parsed.data);
   }
   console.log(`Событие ${eventName} отправлено от юзера с id ${sender_id}`);
-  console.log(`Событие ${eventName} отправлено юзеру с id ${receiverId}`);
+  console.log(`Событие ${eventName} отправлено юзеру с id ${partner_id}`);
 });
 
 async function triggerLaravelJob(messageId, token) {

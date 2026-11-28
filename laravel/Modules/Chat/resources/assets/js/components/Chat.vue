@@ -81,9 +81,8 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch, computed, onUnmounted, nextTick,toRaw } from 'vue';
+import { ref, watch, computed, onUnmounted, nextTick, toRaw } from 'vue';
 import axios from 'axios';
-import { initSocket, joinRoom, disconnectSocket } from '@socket/socketService';
 import { v4 as uuidv4 } from 'uuid';
 import useUserStore from '@chat/stores/userStore';
 import useMessagesStore from '@chat/stores/MessagesStore';
@@ -110,8 +109,6 @@ const isAllLoaded = ref(false);
 const isScreenFilled = ref(false); 
 const text = ref('');
 const isSending = ref(false);
-const socket = ref(null);
-const socketConnected = ref(false);
 const loading = ref(false);
 const loadPartition = ref(false);
 const messagesArea = ref(null);
@@ -178,28 +175,11 @@ const fetchAndSyncMessages = async () => {
 };
 
 
-const handleNewMessage = (incomingMsg) => {
-  if (!incomingMsg) return;
-  const currentList = messages.value || [];
-  const exists = currentList.some((m) => m.uuid === incomingMsg.uuid);
-  if (!exists) {
-    messagesStore.setMessages([{ ...incomingMsg, isNew: true }, ...currentList]);
-  }
-  if (pendingUuid && incomingMsg.uuid === pendingUuid) {
-    finishSending();
-  }
-};
-
 const send = () => {
   if (isSending.value) return;
 
   const text_trim = text.value.trim();
   if (!text_trim) return;
-
-  if (!socket.value || !socket.value.connected) {
-    console.warn('Сокет ещё не подключен к server.js');
-    return;
-  }
   
   const user_partner = user?.value;
   const message = {
@@ -244,55 +224,10 @@ const send = () => {
       console.error('Ошибка отправки:', error);
       //setTextinput(messageToSend);
     }
-  
-  
-  
-  
- 
-
-
 };
-
-onMounted(() => {
-  const token = window.apiToken;
-  if (!token) {
-    console.warn('Нет window.apiToken — для подключения к сокету перезайдите в аккаунт.');
-    return;
-  }
-
-  const s = initSocket(token, authUser.value?.email);
-  socket.value = s;
-
-  if (s.connected) {
-    socketConnected.value = true;
-    joinRoom(s, authUser.value?.id);
-  }
-
-  s.on('connect', () => {
-    socketConnected.value = true;
-    console.log('Chat.vue: подключено к server.js');
-    joinRoom(s, authUser.value?.id);
-  });
-
-  s.on('disconnect', () => {
-    socketConnected.value = false;
-  });
-
-  s.on('connect_error', (err) => {
-    socketConnected.value = false;
-    console.error('Ошибка подключения к server.js:', err.message);
-  });
-
-  s.off('new_message', handleNewMessage);
-  s.on('new_message', handleNewMessage);
-});
 
 onUnmounted(() => {
   clearTimeout(unlockTimer);
-  if (socket.value) {
-    socket.value.off('new_message', handleNewMessage);
-  }
-  disconnectSocket();
 });
 
 

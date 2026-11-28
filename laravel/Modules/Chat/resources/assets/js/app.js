@@ -10,8 +10,10 @@ const app = createApp({});
 app.component("chats", ChatsComponent);
 app.component("chat", ChatComponent);
 
-//import Socket from '@socket/SocketManager.vue';
-//app.component("socket",Socket);
+
+import Socket from '@socket/SocketManager.vue';
+app.component("socket",Socket);
+
 
 const routes = [
     // props: true — это и есть та самая фича, которая прокинет :id в компонент

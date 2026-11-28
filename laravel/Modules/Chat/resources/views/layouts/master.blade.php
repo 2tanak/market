@@ -3,6 +3,14 @@
 
 <body>
   <div id="app">
+  
+  @if(Auth::check())
+	          <socket 
+               :is-ready="true">
+            </socket>
+        @endif
+  
+  
     <div class="main">
       @include('admin::__block.main_navbar')
 
