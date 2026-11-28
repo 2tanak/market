@@ -8,6 +8,7 @@ use Laravel\Sanctum\Sanctum;
 use Modules\Auth\Model\Users\Model as User;
 use Modules\Chat\Events\Privates;
 use Modules\Chat\Model\Chats\Model as Chat;
+use Modules\Chat\Tests\Support\ChatTestSnapshot;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -22,9 +23,10 @@ class MessageDatabaseSaveTest extends TestCase
         $routeUrl = route('api.message', [], false);
         $this->assertSame('/api/message', $routeUrl);
 
-        // Фиксируем точное состояние таблиц ДО теста
-        $messagesCountBefore = DB::table('messages')->count();
-        $chatsCountBefore = DB::table('chats')->count();
+        // Фиксируем точное состояние всех таблиц ДО теста
+        $allTableCountsBefore = ChatTestSnapshot::getAllTableCounts();
+        $messagesCountBefore = $allTableCountsBefore['messages'];
+        $chatsCountBefore = $allTableCountsBefore['chats'];
         $maxMessageIdBefore = (int) DB::table('messages')->max('id');
         $maxChatIdBefore = (int) DB::table('chats')->max('id');
 
@@ -97,9 +99,8 @@ class MessageDatabaseSaveTest extends TestCase
             DB::statement('ALTER TABLE chats AUTO_INCREMENT = ' . ($maxChatIdBefore + 1));
         }
 
-        // Проверяем, что после теста база осталась один в один такой же, как была до теста
-        $this->assertSame($messagesCountBefore, DB::table('messages')->count());
-        $this->assertSame($chatsCountBefore, DB::table('chats')->count());
+        // Проверяем, что после теста все таблицы БД остались один в один такими же, как были до теста
+        $this->assertSame($allTableCountsBefore, ChatTestSnapshot::getAllTableCounts());
         $this->assertDatabaseMissing('messages', ['uuid' => $testUuid]);
 
         if (isset($existingChat) && $existingChat && $chatUpdatedBefore !== null) {

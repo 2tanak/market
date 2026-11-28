@@ -18,6 +18,7 @@ class ServiceHealthTest extends TestCase
         // чтобы задачу подхватил именно контейнер laravel-worker
         config(['queue.default' => 'database']);
 
+        $jobsCountBefore = DB::table('jobs')->count();
         $maxJobIdBefore = (int) DB::table('jobs')->max('id');
         $probeKey = 'healthcheck:worker:' . uniqid();
 
@@ -43,9 +44,11 @@ class ServiceHealthTest extends TestCase
         } finally {
             Redis::del($probeKey);
             DB::table('jobs')->where('payload', 'like', '%' . $probeKey . '%')->delete();
-            $maxAfter = (int) DB::table('jobs')->max('id');
-            DB::statement('ALTER TABLE jobs AUTO_INCREMENT = ' . (max($maxJobIdBefore, $maxAfter) + 1));
+            DB::statement('ALTER TABLE jobs AUTO_INCREMENT = ' . ($maxJobIdBefore + 1));
         }
+
+        $this->assertNull(Redis::get($probeKey));
+        $this->assertSame($jobsCountBefore, DB::table('jobs')->count());
     }
 
     #[Test]

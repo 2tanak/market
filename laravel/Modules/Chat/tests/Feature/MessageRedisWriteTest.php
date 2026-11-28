@@ -11,6 +11,7 @@ use Modules\Auth\Model\Users\Model as User;
 use Modules\Chat\Events\Privates;
 use Modules\Chat\Jobs\CheckMessageDelivery;
 use Modules\Chat\Model\Chats\Model as Chat;
+use Modules\Chat\Tests\Support\ChatTestSnapshot;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -22,8 +23,10 @@ class MessageRedisWriteTest extends TestCase
         Event::fake([Privates::class]);
         Bus::fake([CheckMessageDelivery::class]);
 
-        $messagesCountBefore = DB::table('messages')->count();
-        $chatsCountBefore = DB::table('chats')->count();
+        $allTableCountsBefore = ChatTestSnapshot::getAllTableCounts();
+        $redisKeysBefore = array_keys(ChatTestSnapshot::getRedisKeysSnapshot('default'));
+        $messagesCountBefore = $allTableCountsBefore['messages'];
+        $chatsCountBefore = $allTableCountsBefore['chats'];
         $maxMessageIdBefore = (int) DB::table('messages')->max('id');
         $maxChatIdBefore = (int) DB::table('chats')->max('id');
 
@@ -138,8 +141,8 @@ class MessageRedisWriteTest extends TestCase
             $this->assertSame(0, (int) Redis::exists($redisKey));
         }
 
-        $this->assertSame($messagesCountBefore, DB::table('messages')->count());
-        $this->assertSame($chatsCountBefore, DB::table('chats')->count());
+        $this->assertSame($allTableCountsBefore, ChatTestSnapshot::getAllTableCounts());
+        $this->assertSame($redisKeysBefore, array_keys(ChatTestSnapshot::getRedisKeysSnapshot('default')));
 
         if ($existingChat && $chatUpdatedBefore !== null) {
             $this->assertSame($chatUpdatedBefore, (string) Chat::find($existingChat->id)->updated_at);
