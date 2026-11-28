@@ -1,3 +1,5 @@
+SITE_URL := $(shell grep -E '^URL=' ./laravel/.env | head -n 1 | cut -d '=' -f2- | tr -d '\r"'\''')
+
 start:
 	@clear
 	#mkdir -p ./laravel
@@ -25,7 +27,7 @@ start:
 	@echo ""
 	@echo "========================"
 	@echo "  ПРОЕКТ УСПЕШНО ЗАПУЩЕН!"
-	@echo "  САЙТ ДОСТУПЕН ПО АДРЕСУ: http://localhost"
+	@echo "  САЙТ ДОСТУПЕН ПО АДРЕСУ: http://$(SITE_URL)"
 	@echo "========================"
 	@echo ""
 	
@@ -102,6 +104,7 @@ chat:
 	docker-compose exec node npm install socket.io-client --maxsockets=1 --no-audit --no-fund --loglevel verbose
 
 restart:
+	$(MAKE) sh
 	docker-compose down
 	docker-compose up -d
 

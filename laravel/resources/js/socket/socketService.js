@@ -5,7 +5,9 @@ let socketInstance = null;
 export const initSocket = (apitoken,userEmail) => {
     if (socketInstance && socketInstance.connected) return socketInstance;
 
-    const socketUrl = `http://${window.location.hostname}:3000`;
+    const host = import.meta.env.VITE_URL || window.location.hostname;
+    const port = import.meta.env.VITE_PORT || 3000;
+    const socketUrl = `http://${host}:${port}`;
 
     socketInstance = io(socketUrl, {
 		//withCredentials: true,

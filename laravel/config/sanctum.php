@@ -18,12 +18,15 @@ return [
     |
     */
 
-    'stateful' => explode(',', env('SANCTUM_STATEFUL_DOMAINS', sprintf(
-        '%s%s',
-        'localhost,localhost:3000,127.0.0.1,127.0.0.1:8000,::1,192.168.8.8,localhost:3007,127.0.0.1,127.0.0.1:8000,localhost:3007',
+    'stateful' => array_values(array_unique(array_filter(explode(',', env('SANCTUM_STATEFUL_DOMAINS', sprintf(
+        '%s,%s:%s,%s:5173,%s:8000%s',
+        env('URL'),
+        env('URL'),
+        env('PORT', 3000),
+        env('URL'),
+        env('URL'),
         Sanctum::currentApplicationUrlWithPort(),
-        // Sanctum::currentRequestHost(),
-    ))),
+    )))))),
 
     /*
     |--------------------------------------------------------------------------

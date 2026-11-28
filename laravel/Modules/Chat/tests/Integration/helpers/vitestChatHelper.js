@@ -1,8 +1,10 @@
 import axios from 'axios';
 import { io } from 'socket.io-client';
 
+export const APP_HOST = process.env.URL;
+export const REFERER_URL = `http://${APP_HOST}`;
 export const API_URL = process.env.INTERNAL_API_URL || 'http://nginx';
-export const SOCKET_URL = `http://127.0.0.1:${process.env.PORT || 3000}`;
+export const SOCKET_URL = `http://${APP_HOST}:${process.env.PORT || 3000}`;
 export const REDIS_PORT = Number(process.env.REDIS_PORT || 6379);
 
 export const nodeHttp = axios.create({
@@ -11,7 +13,7 @@ export const nodeHttp = axios.create({
 
 export async function loginUser(email, password = '12345678') {
     const csrfRes = await nodeHttp.get(`${API_URL}/login`, {
-        headers: { Referer: 'http://127.0.0.1' },
+        headers: { Referer: REFERER_URL },
     });
     const setCookies = csrfRes.headers['set-cookie'] || [];
     const cookieHeader = setCookies.map((c) => c.split(';')[0]).join('; ');
@@ -24,7 +26,7 @@ export async function loginUser(email, password = '12345678') {
         {
             headers: {
                 Accept: 'application/json',
-                Referer: 'http://127.0.0.1',
+                Referer: REFERER_URL,
                 Cookie: cookieHeader,
                 'X-XSRF-TOKEN': xsrfToken,
             },

@@ -8,12 +8,16 @@ import path from 'path';
 export default defineConfig(({ mode }) => {
 	const env = loadEnv(mode, process.cwd(), '');
 	return {
+		define: {
+			'import.meta.env.VITE_URL': JSON.stringify(env.URL),
+			'import.meta.env.VITE_PORT': JSON.stringify(env.PORT || '3000'),
+		},
 		server: {
         host: '0.0.0.0',
         port: 5173,
         strictPort: true, 
         cors: {
-            origin: env.APP_URL,
+            origin: `http://${env.URL}`,
             credentials: true,
         },
         hmr: {

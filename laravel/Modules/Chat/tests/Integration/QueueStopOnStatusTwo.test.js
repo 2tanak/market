@@ -4,13 +4,15 @@ import Redis from 'ioredis';
 import axios from 'axios';
 import { io } from 'socket.io-client';
 
+const APP_HOST = process.env.URL;
+const REFERER_URL = `http://${APP_HOST}`;
 const API_URL = process.env.INTERNAL_API_URL || 'http://nginx';
-const SOCKET_URL = `http://127.0.0.1:${process.env.PORT || 3000}`;
+const SOCKET_URL = `http://${APP_HOST}:${process.env.PORT || 3000}`;
 const REDIS_PORT = Number(process.env.REDIS_PORT || 6379);
 
 async function loginUser(email, password = '12345678') {
   const csrfRes = await axios.get(`${API_URL}/login`, {
-    headers: { Referer: 'http://127.0.0.1' },
+    headers: { Referer: REFERER_URL },
   });
   const setCookies = csrfRes.headers['set-cookie'] || [];
   const cookieHeader = setCookies.map((c) => c.split(';')[0]).join('; ');
@@ -23,7 +25,7 @@ async function loginUser(email, password = '12345678') {
     {
       headers: {
         Accept: 'application/json',
-        Referer: 'http://127.0.0.1',
+        Referer: REFERER_URL,
         Cookie: cookieHeader,
         'X-XSRF-TOKEN': xsrfToken,
       },

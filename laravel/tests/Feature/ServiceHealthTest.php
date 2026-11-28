@@ -81,11 +81,13 @@ class ServiceHealthTest extends TestCase
             'Файл public/hot отсутствует — Vite dev-сервер (npm run dev) не запущен'
         );
 
+        $appHost = env('URL');
+
         $viteResponse = Http::retry(5, 500, throw: false)
             ->timeout(3)
             ->withHeaders([
-                'Host' => '127.0.0.1:5173',
-                'Origin' => config('app.url', 'http://127.0.0.1'),
+                'Host' => "{$appHost}:5173",
+                'Origin' => "http://{$appHost}",
             ])
             ->get('http://node:5173/@vite/client');
 
