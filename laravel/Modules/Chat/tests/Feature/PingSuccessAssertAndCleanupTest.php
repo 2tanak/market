@@ -40,10 +40,7 @@ class PingSuccessAssertAndCleanupTest extends TestCase
             $this->assertSame('2', (string) Redis::get("msg_status:{$msgId}"));
 
             // 3. По варианту ok в Node очередь CheckMessageDelivery НЕ должна запускаться
-            $queuedJob = DB::table('jobs')->get()->first(function ($job) use ($msgId) {
-                return str_contains($job->payload, 'CheckMessageDelivery')
-                    && str_contains($job->payload, 'i:' . $msgId . ';');
-            });
+            $queuedJob = ChatTestSnapshot::findJobForMessage((int) $msgId);
 
             $this->assertNull(
                 $queuedJob,

@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Redis;
 use Modules\Chat\Events\Privates;
 use Modules\Chat\Model\Messages\Model as Messages;
 use Modules\Chat\Resources\MessageResource;
+use Modules\Chat\Services\ChatTrace;
 
 class CheckMessageDelivery implements ShouldQueue
 {
@@ -30,9 +31,18 @@ class CheckMessageDelivery implements ShouldQueue
         $redisKey = "msg_status:{$this->messageId}";
         $status = Redis::get($redisKey);
 
-        // 1. Если клиент подтвердил получение (статус 2)
+        // 1. Если клиент подтвердил получение (статус 2 или 3)
         if ($status == 2 || $status == 3) {
+            $msg = Messages::find($this->messageId);
             Redis::del($redisKey);
+            $stoppedAt = now()->format('Y-m-d H:i:s.v');
+
+            ChatTrace::step(
+                'QUEUE',
+                "ОЧЕРЕДЬ ОСТАНОВЛЕНА [CheckMessageDelivery] | время остановки={$stoppedAt}, message_id={$this->messageId}"
+                . ($msg ? ", uuid=\"{$msg->uuid}\", chat_id={$msg->chat_id}" : '')
+                . ", финальный status={$status} (ключ {$redisKey} и задача из jobs удалены)"
+            );
 
             // Вот теперь действительно DONE
             return;
@@ -41,6 +51,12 @@ class CheckMessageDelivery implements ShouldQueue
         $message = Messages::with(['sender', 'chat'])->find($this->messageId);
         if (! $message) {
             Redis::del($redisKey);
+            $stoppedAt = now()->format('Y-m-d H:i:s.v');
+
+            ChatTrace::step(
+                'QUEUE',
+                "ОЧЕРЕДЬ ОСТАНОВЛЕНА [CheckMessageDelivery] | время остановки={$stoppedAt}, message_id={$this->messageId} (сообщение не найдено в БД, ключ {$redisKey} удалён)"
+            );
 
             return;
         }
@@ -69,8 +85,11 @@ class CheckMessageDelivery implements ShouldQueue
             'unread_count' => 1,
         ]);
 
-        // Это снова кинет данные в Redis для Node.js
-        event(new Privates($resource->resolve()));
+        $payload = $resource->resolve();
+        $payload['from_queue'] = true;
+
+        // Это снова кинет данные в Redis для Node.js (без повторного спама в трассировке)
+        event(new Privates($payload));
 
         dump("Повторный выстрел сокета для ID: {$this->messageId}");
 

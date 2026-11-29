@@ -33,10 +33,7 @@ class ForceQueueJobAssertAndCleanupTest extends TestCase
             $this->assertSame('1', (string) Redis::get("msg_status:{$msgId}"));
 
             // 3. В таблице jobs создана отложенная задача CheckMessageDelivery
-            $matchedJob = DB::table('jobs')->get()->first(function ($job) use ($msgId) {
-                return str_contains($job->payload, 'CheckMessageDelivery')
-                    && str_contains($job->payload, 'i:' . $msgId . ';');
-            });
+            $matchedJob = ChatTestSnapshot::findJobForMessage((int) $msgId);
 
             $this->assertNotNull(
                 $matchedJob,
@@ -48,10 +45,7 @@ class ForceQueueJobAssertAndCleanupTest extends TestCase
 
         // Контрольная проверка остановки очереди и 100% возврата состояния БД, токенов, сессий и Redis
         if ($msgId) {
-            $remainingJob = DB::table('jobs')->get()->first(function ($job) use ($msgId) {
-                return str_contains($job->payload, 'CheckMessageDelivery')
-                    && str_contains($job->payload, 'i:' . $msgId . ';');
-            });
+            $remainingJob = ChatTestSnapshot::findJobForMessage((int) $msgId);
             $this->assertNull($remainingJob, 'Очередь CheckMessageDelivery для тестового сообщения должна быть остановлена');
             $this->assertNull(Redis::get("msg_status:{$msgId}"), 'Ключ msg_status в Redis должен быть очищен');
         }

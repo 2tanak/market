@@ -13,6 +13,7 @@ use Modules\Chat\Jobs\CheckMessageDelivery;
 use Modules\Chat\Model\Chats\Model as Chat;
 use Modules\Chat\Model\Messages\Model as Messages;
 use Modules\Chat\Resources\MessageResource;
+use Modules\Chat\Services\ChatTrace;
 
 class MessageController extends Controller
 {
@@ -23,6 +24,19 @@ class MessageController extends Controller
 
     public function message(Request $request)
     {
+        $myId = auth()->id();
+
+        ChatTrace::step(
+            'HTTP',
+            "1) Маршрут: {$request->method()} /{$request->path()} -> MessageController@message (отправитель user_id={$myId})"
+        );
+
+        ChatTrace::step(
+            'HTTP',
+            '2) Пришёл Request с данными: ' . ChatTrace::formatPairs($request->all()),
+            $request->all()
+        );
+
         // Валидация под новую структуру комнат
         $validator = Validator::make($request->all(), [
             'uuid' => 'required|string|max:191',
@@ -32,17 +46,32 @@ class MessageController extends Controller
             'seller_id' => 'required_without:chat_id|nullable|integer|exists:users,id',
         ]);
         if ($validator->fails()) {
+            $reasons = [];
+            foreach ($validator->errors()->toArray() as $field => $messages) {
+                $reasons[] = $field . ': ' . implode(', ', $messages);
+            }
+
+            ChatTrace::step(
+                'VALID_ERR',
+                '3) Валидация НЕ ПРОЙДЕНА! Причина -> ' . implode(' | ', $reasons),
+                $validator->errors()->toArray()
+            );
+
             return response()->json([
                 'status' => 'error',
                 'errors' => $validator->errors(),
             ], 422);
         }
+
+        ChatTrace::step('VALID', '3) Валидация успешно ПРОЙДЕНА');
+
         $validatedData = $validator->validated();
-        $myId = auth()->id();
         $chatId = $validatedData['chat_id'] ?? null;
 
         if (! $chatId) {
             if ((int) $myId === (int) $validatedData['seller_id']) {
+                ChatTrace::step('VALID_ERR', 'Отказ: попытка отправить сообщение самому себе (user_id=' . $myId . ')');
+
                 return response()->json(['status' => 'error', 'message' => 'Нельзя писать самому себе'], 400);
             }
 
@@ -91,6 +120,11 @@ class MessageController extends Controller
         $receiverId = $validatedData['seller_id']
             ?? ((int) $chat->buyer_id === (int) $myId ? $chat->seller_id : $chat->buyer_id);
 
+        ChatTrace::step(
+            'MYSQL',
+            "4) Сообщение сохранено в БД: id={$message->id}, uuid=\"{$message->uuid}\", chat_id={$chatId}, sender_id={$myId}, seller_id={$receiverId}, status={$message->status} -> отправка события Privates в Redis"
+        );
+
         $resource = (new MessageResource($message))->additional(['seller_id' => $receiverId]);
 
         event(new Privates($resource->resolve()));
@@ -118,6 +152,22 @@ class MessageController extends Controller
             // Запускаем Job ОДИН РАЗ
             CheckMessageDelivery::dispatch($msgId)->delay(now()->addSeconds(30));
 
+            $msg = Messages::with('chat')->find($msgId);
+            $receiverId = $msg?->chat
+                ? ((int) $msg->chat->buyer_id === (int) $msg->sender_id ? $msg->chat->seller_id : $msg->chat->buyer_id)
+                : null;
+            $shortText = $msg
+                ? (mb_strlen((string) $msg->text) > 40 ? mb_substr((string) $msg->text, 0, 40) . '…' : (string) $msg->text)
+                : '';
+            $startedAt = now()->format('Y-m-d H:i:s.v');
+
+            ChatTrace::step(
+                'QUEUE',
+                "ОЧЕРЕДЬ ЗАПУЩЕНА [CheckMessageDelivery] | время запуска={$startedAt}, message_id={$msgId}"
+                . ($msg ? ", uuid=\"{$msg->uuid}\", chat_id={$msg->chat_id}, sender_id={$msg->sender_id}, receiver_id={$receiverId}, text=\"{$shortText}\"" : '')
+                . ", ключ={$redisKey}=1"
+            );
+
             return response()->json(['status' => 'job_started']);
         }
 
@@ -137,6 +187,11 @@ class MessageController extends Controller
         ]);
 
         if ($validator->fails()) {
+            ChatTrace::step(
+                'VALID_ERR',
+                'Маршрут POST /api/ping_success -> updateStatus: ошибка валидации -> ' . ChatTrace::formatPairs($request->all())
+            );
+
             return response()->json(['error' => 'Invalid data'], 422);
         }
 
@@ -162,6 +217,16 @@ class MessageController extends Controller
                     ->update(['status' => $newStatus]);
 
                 Log::channel('ping_socket')->info("Статус сообщения {$msgId} изменен на {$newStatus}");
+
+                ChatTrace::step(
+                    'MYSQL',
+                    "Маршрут POST /api/ping_success -> updateStatus(msg_id={$msgId}): обновлён ключ Redis {$redisKey}={$newStatus} и MySQL messages.status={$newStatus}"
+                );
+            } else {
+                ChatTrace::step(
+                    'MYSQL',
+                    "Маршрут POST /api/ping_success -> updateStatus(msg_id={$msgId}): статус в Redis уже {$currentStatus} >= {$newStatus}, обновление пропущено"
+                );
             }
         })->afterResponse();
 
@@ -192,6 +257,11 @@ class MessageController extends Controller
                 ->where('chat_id', $chat_id)
                 ->where('sender_id', $sender_id)
                 ->update(['status' => $newStatus]);
+
+            ChatTrace::step(
+                'MYSQL',
+                "readStatus(chat_id={$chat_id}): сообщения " . json_encode($ids) . " помечены статусом {$newStatus} (прочитано user_id={$myId})"
+            );
 
             event(new Privates([
                 'event_type' => 'messages_read',

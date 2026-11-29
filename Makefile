@@ -169,3 +169,12 @@ send_message:
 check_service:
 	docker-compose exec -T php-fpm php artisan test tests/Feature/ServiceHealthTest.php
 
+# Живая пошаговая трассировка цепочки чата в консоли терминала (Ctrl+C для выхода)
+trace_chat:
+	docker-compose exec node node --env-file=./.env scripts/trace_chat.js
+
+# Ручная очистка лог-файла трассировки чата (storage/logs/chat_trace.log)
+clear_trace:
+	docker-compose exec -T php-fpm php artisan chat:trace-clear
+
+

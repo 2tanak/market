@@ -137,6 +137,12 @@ return [
             'path' => storage_path('logs/ping_socket.log'),
             'level' => 'debug',
         ],
+
+        'chat_trace' => [
+            'driver' => 'single',
+            'path' => storage_path('logs/chat_trace.log'),
+            'level' => 'debug',
+        ],
     ],
 
 ];

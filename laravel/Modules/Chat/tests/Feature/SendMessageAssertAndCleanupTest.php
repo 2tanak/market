@@ -37,10 +37,7 @@ class SendMessageAssertAndCleanupTest extends TestCase
             }
 
             $msgId = $msg->id;
-            $queuedJob = DB::table('jobs')->get()->first(function ($job) use ($msgId) {
-                return str_contains($job->payload, 'CheckMessageDelivery')
-                    && str_contains($job->payload, 'i:' . $msgId . ';');
-            });
+            $queuedJob = ChatTestSnapshot::findJobForMessage((int) $msgId);
 
             $this->assertNull(
                 $queuedJob,

@@ -16,11 +16,13 @@ class ChatTestSnapshot
         return [
             'messages_count' => DB::table('messages')->count(),
             'max_message_id' => (int) DB::table('messages')->max('id'),
+            'messages_statuses' => DB::table('messages')->orderBy('id')->pluck('status', 'id')->all(),
             'chats_count' => DB::table('chats')->count(),
             'max_chat_id' => (int) DB::table('chats')->max('id'),
             'chats_updated_at' => DB::table('chats')->orderBy('id')->pluck('updated_at', 'id')->all(),
             'jobs_count' => DB::table('jobs')->count(),
             'max_job_id' => (int) DB::table('jobs')->max('id'),
+            'jobs_rows' => self::getJobsRows(),
             'failed_jobs_count' => DB::table('failed_jobs')->count(),
             'max_failed_job_id' => (int) DB::table('failed_jobs')->max('id'),
             'max_token_id' => (int) DB::table('personal_access_tokens')->max('id'),
@@ -75,11 +77,7 @@ class ChatTestSnapshot
 
         foreach ($testMessageIds as $id) {
             Redis::setex("msg_status:{$id}", 5, 3);
-
-            DB::table('jobs')
-                ->where('payload', 'like', '%CheckMessageDelivery%')
-                ->where('payload', 'like', '%i:' . ((int) $id) . ';%')
-                ->delete();
+            self::deleteJobsForMessage((int) $id);
 
             Redis::del("msg_status:{$id}");
             Redis::del("test7:saw_job:{$id}");
@@ -89,8 +87,13 @@ class ChatTestSnapshot
         DB::table('messages')->where('uuid', 'like', $testUuidLike)->delete();
 
         if (is_array($snapshot)) {
-            // 2. Таблица messages
+            // 2. Таблица messages (удаляем новые и возвращаем статусы существовавших сообщений)
             DB::table('messages')->where('id', '>', (int) $snapshot['max_message_id'])->delete();
+            if (! empty($snapshot['messages_statuses']) && is_array($snapshot['messages_statuses'])) {
+                foreach ($snapshot['messages_statuses'] as $msgId => $msgStatus) {
+                    DB::table('messages')->where('id', (int) $msgId)->update(['status' => (int) $msgStatus]);
+                }
+            }
 
             // 3. Таблица chats (новые комнаты и updated_at существующих)
             DB::table('chats')->where('id', '>', (int) $snapshot['max_chat_id'])->delete();
@@ -100,8 +103,18 @@ class ChatTestSnapshot
                 }
             }
 
-            // 4. Таблица jobs и failed_jobs
-            DB::table('jobs')->where('id', '>', (int) $snapshot['max_job_id'])->delete();
+            // 4. Таблица jobs и failed_jobs (сохраняем живые задачи, которые уже были до теста)
+            $savedJobs = $snapshot['jobs_rows'] ?? [];
+            foreach ($savedJobs as $savedJob) {
+                $savedMsgId = self::extractMessageIdFromPayload($savedJob['payload'] ?? '');
+                if ($savedMsgId !== null && self::findJobForMessage($savedMsgId) === null) {
+                    $rowToInsert = $savedJob;
+                    unset($rowToInsert['id']);
+                    $rowToInsert['reserved_at'] = null;
+                    $rowToInsert['available_at'] = time() + 30;
+                    DB::table('jobs')->insert($rowToInsert);
+                }
+            }
             DB::table('failed_jobs')->where('id', '>', (int) $snapshot['max_failed_job_id'])->delete();
 
             // 5. Таблица personal_access_tokens (удаляем созданные тестом токены и возвращаем прежние один в один)
@@ -166,9 +179,10 @@ class ChatTestSnapshot
             }
 
             // 8. Возвращаем счётчики AUTO_INCREMENT для всех затронутых таблиц
+            $maxCurrentJobId = (int) DB::table('jobs')->max('id');
             DB::statement('ALTER TABLE messages AUTO_INCREMENT = ' . (((int) $snapshot['max_message_id']) + 1));
             DB::statement('ALTER TABLE chats AUTO_INCREMENT = ' . (((int) $snapshot['max_chat_id']) + 1));
-            DB::statement('ALTER TABLE jobs AUTO_INCREMENT = ' . (((int) $snapshot['max_job_id']) + 1));
+            DB::statement('ALTER TABLE jobs AUTO_INCREMENT = ' . (max((int) $snapshot['max_job_id'], $maxCurrentJobId) + 1));
             DB::statement('ALTER TABLE failed_jobs AUTO_INCREMENT = ' . (((int) $snapshot['max_failed_job_id']) + 1));
             DB::statement('ALTER TABLE personal_access_tokens AUTO_INCREMENT = ' . (((int) $snapshot['max_token_id']) + 1));
 
@@ -242,6 +256,54 @@ class ChatTestSnapshot
             ->get()
             ->map(fn ($row) => (array) $row)
             ->all();
+    }
+
+    public static function getJobsRows(): array
+    {
+        return DB::table('jobs')
+            ->orderBy('id')
+            ->get()
+            ->map(fn ($row) => (array) $row)
+            ->all();
+    }
+
+    public static function jobMatchesMessageId(string $payload, int $msgId): bool
+    {
+        return str_contains($payload, 'CheckMessageDelivery')
+            && str_contains($payload, 'messageId\";i:' . $msgId . ';');
+    }
+
+    public static function extractMessageIdFromPayload(string $payload): ?int
+    {
+        if (! str_contains($payload, 'CheckMessageDelivery')) {
+            return null;
+        }
+
+        if (preg_match('/messageId\\\\";i:(\d+);/', $payload, $m)) {
+            return (int) $m[1];
+        }
+
+        return null;
+    }
+
+    public static function findJobForMessage(int $msgId): ?object
+    {
+        return DB::table('jobs')->get()->first(
+            fn ($job) => self::jobMatchesMessageId((string) $job->payload, $msgId)
+        );
+    }
+
+    public static function deleteJobsForMessage(int $msgId): void
+    {
+        $ids = DB::table('jobs')
+            ->get()
+            ->filter(fn ($job) => self::jobMatchesMessageId((string) $job->payload, $msgId))
+            ->pluck('id')
+            ->all();
+
+        if (! empty($ids)) {
+            DB::table('jobs')->whereIn('id', $ids)->delete();
+        }
     }
 
     public static function getCacheRows(): array

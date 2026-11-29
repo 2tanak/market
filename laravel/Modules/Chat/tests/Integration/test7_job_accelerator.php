@@ -24,9 +24,9 @@ while (microtime(true) < $deadline) {
         while (microtime(true) < $waitUntil) {
             $job = DB::table('jobs')
                 ->whereNull('reserved_at')
-                ->where('payload', 'like', '%CheckMessageDelivery%')
-                ->where('payload', 'like', '%i:' . $msgId . ';%')
-                ->first();
+                ->get()
+                ->first(fn ($row) => str_contains((string) $row->payload, 'CheckMessageDelivery')
+                    && str_contains((string) $row->payload, 'messageId\";i:' . $msgId . ';'));
 
             if ($job) {
                 Redis::setex("test7:saw_job:{$msgId}", 60, '1');

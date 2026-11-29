@@ -47,10 +47,7 @@ class QueueStopAssertAndCleanupTest extends TestCase
             $remainingJob = null;
             $waitJobDeleteDeadline = microtime(true) + 1.0;
             do {
-                $remainingJob = DB::table('jobs')->get()->first(function ($job) use ($msgId) {
-                    return str_contains($job->payload, 'CheckMessageDelivery')
-                        && str_contains($job->payload, 'i:' . $msgId . ';');
-                });
+                $remainingJob = ChatTestSnapshot::findJobForMessage((int) $msgId);
                 if ($remainingJob === null) {
                     break;
                 }
