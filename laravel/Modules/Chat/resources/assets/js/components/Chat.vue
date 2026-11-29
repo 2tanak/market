@@ -103,7 +103,6 @@ const hasMore = computed(() => Boolean(messagesStore?.hasMore));
 const loading = computed(() => Boolean(messagesStore?.loading));
 
 // Refs & state
-const isAllLoaded = ref(false);
 const isScreenFilled = ref(false);
 const text = ref('');
 const isSending = ref(false);
@@ -123,10 +122,27 @@ const formatTime = (dateStr) => {
 
 const activity = () => {};
 const handleTyping = () => {};
-const handleScroll = () => {};
+
+const handleScroll = () => {
+  if (!messagesArea.value || !hasMore.value || loadPartition.value) {
+    return;
+  }
+
+  const { scrollTop, clientHeight, scrollHeight } = messagesArea.value;
+  if (scrollHeight <= clientHeight) {
+    return;
+  }
+
+  const currentScroll = Math.abs(scrollTop);
+  const isAtTop = currentScroll + clientHeight >= scrollHeight - 10;
+
+  if (isAtTop) {
+    loadMore();
+  }
+};
 
 const loadMore = async () => {
-  if (!hasMore.value || isAllLoaded.value) {
+  if (!hasMore.value) {
     return;
   }
 
@@ -160,10 +176,6 @@ const loadMore = async () => {
     uniqueArray(incoming, plainMessages, (merged) => {
       messagesStore.setMessages(merged);
     });
-
-    if (!response?.pagination?.has_more || incoming.length === 0) {
-      isAllLoaded.value = true;
-    }
   } catch (error) {
     console.error('Ошибка догрузки истории сообщений:', error?.response?.data || error);
   } finally {
@@ -179,7 +191,6 @@ const fetchAndSyncMessages = async () => {
   }
 
   currentPage = 1;
-  isAllLoaded.value = false;
 
   try {
     const res = await messagesStore.fetchMessages({
@@ -195,10 +206,6 @@ const fetchAndSyncMessages = async () => {
 
     const data = Array.isArray(res?.data) ? res.data : [];
     messagesStore.setMessages(data);
-
-    if (!res?.pagination?.has_more) {
-      isAllLoaded.value = true;
-    }
   } catch (error) {
     console.error('Ошибка первичной загрузки сообщений:', error?.response?.data || error);
     if (user_partner.value?.chat_id === chat_id) {
@@ -260,7 +267,6 @@ watch(
   (newChatId) => {
     isScreenFilled.value = false;
     loadPartition.value = false;
-    isAllLoaded.value = false;
     currentPage = 1;
 
     if (newChatId) {
@@ -280,7 +286,6 @@ watch(
     if (
       messages.value.length === 0 ||
       isScreenFilled.value ||
-      isAllLoaded.value ||
       !hasMore.value ||
       loadPartition.value
     ) {
