@@ -175,7 +175,7 @@ const fetchAndSyncMessages = async () => {
 };
 
 
-const send = () => {
+const send = async () => {
   if (isSending.value) return;
 
   const text_trim = text.value.trim();
@@ -200,30 +200,15 @@ const send = () => {
   
   
   isSending.value = true;
-  
-  //socket.value.emit('send_message', payload);
-   try {
-      axios({
-        method: "post", 
-        url: "/api/message",
-        data: message,
 
-        headers: {
-          "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr("content"),
-          //'X-Requested-With': 'XMLHttpRequest'
-        }
-      }).then(response => {
-        isSending.value = false;
-        text.value = '';
-
-
-      });
-
-    }
-    catch (error) {
-      console.error('Ошибка отправки:', error);
-      //setTextinput(messageToSend);
-    }
+  try {
+    await axios.post('/api/message', message);
+    text.value = '';
+  } catch (error) {
+    console.error('Ошибка отправки:', error);
+  } finally {
+    isSending.value = false;
+  }
 };
 
 onUnmounted(() => {
