@@ -102,7 +102,8 @@ chat:
 	docker-compose exec node npm install nodemon --maxsockets=1 --no-audit --no-fund --loglevel verbose
 	docker-compose exec node npm install socket.io --maxsockets=1 --no-audit --no-fund 
 	docker-compose exec node npm install socket.io-client --maxsockets=1 --no-audit --no-fund --loglevel verbose
-
+	docker exec node npm install -D prettier
+	
 restart:
 	$(MAKE) sh
 	docker-compose down
