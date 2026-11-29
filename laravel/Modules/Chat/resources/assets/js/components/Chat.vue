@@ -2,12 +2,12 @@
   <div class="chat-parent" @mousedown="activity">
     <!-- Шапка -->
     <header class="chat-header">
-      <div v-if="user?.id" class="avatar"></div>
+      <div v-if="user_partner?.id" class="avatar"></div>
       <div class="user-info">
-        <span class="user-name">{{ user?.name }}</span>
-        <span v-if="user?.online === 'online'" class="user-status">в сети</span>
-        <span v-if="user?.offline" class="user-status">был(а) недавно</span>
-        <div v-if="user?.typing === true" class="user-typing">печатает ...</div>
+        <span class="user-name">{{ user_partner?.name }}</span>
+        <span v-if="user_partner?.online === 'online'" class="user-status">в сети</span>
+        <span v-if="user_partner?.offline" class="user-status">был(а) недавно</span>
+        <div v-if="user_partner?.typing === true" class="user-typing">печатает ...</div>
       </div>
     </header>
 
@@ -51,7 +51,7 @@
     </main>
 
     <!-- Футер (текстовая область и кнопка отправить) -->
-    <footer v-if="user?.id" class="chat-footer">
+    <footer v-if="user_partner?.id" class="chat-footer">
       <div class="input-wrapper">
         <textarea
           v-model="text"
@@ -87,11 +87,11 @@ import { v4 as uuidv4 } from 'uuid';
 import useUserStore from '@chat/stores/userStore';
 import useMessagesStore from '@chat/stores/MessagesStore';
 
-const props = defineProps(['user']);
 
-// Текущий авторизованный пользователь (из пропсов, window или мок)
+
+// Текущий авторизованный пользователь (из window или мок)
 const authUser = ref(
-  props.authUser || window.authUser || { id: 1, name: 'admin', email: 'admin@mail.ru' }
+  window.authUser || { id: 1, name: 'admin', email: 'admin@mail.ru' }
 );
 
 //store
@@ -101,7 +101,7 @@ const messagesStore = useMessagesStore();
 
 
 //computed
-const user = computed(() => props.user ?? userStore?.user_partner);
+const user_partner = computed(() => userStore?.user_partner);
 const messages = computed(() => messagesStore?.selectedMessages || []);
 const hasMore = computed(() => Boolean(messagesStore?.hasMore));
  
@@ -146,7 +146,7 @@ const handleScroll = () => {};
 
 
 const fetchAndSyncMessages = async () => {
-  const chat_id = user.value?.chat_id;
+  const chat_id = user_partner.value?.chat_id;
   if (!chat_id) {
     messagesStore.setMessages([]);
     return;
@@ -164,11 +164,11 @@ const fetchAndSyncMessages = async () => {
     });
 
     // Защита от гонки при быстром переключении между чатами
-    if (user.value?.chat_id !== chat_id) return;
+    if (user_partner.value?.chat_id !== chat_id) return;
 
     messagesStore.setMessages(res?.data || []);
   } catch (err) {
-    if (user.value?.chat_id === chat_id) {
+    if (user_partner.value?.chat_id === chat_id) {
       messagesStore.setMessages([]);
     }
   }
@@ -181,17 +181,17 @@ const send = async () => {
   const text_trim = text.value.trim();
   if (!text_trim) return;
   
-  const user_partner = user?.value;
+ 
   const message = {
       uuid: uuidv4(),
       channels: 'action',
       text: text_trim,
       status: 1,
-	  seller_id: user_partner?.id,
+	  seller_id: user_partner?.value?.id,
       sender_id: authUser?.value?.id,
       created_at: new Date().toISOString(),
-	   ...(user_partner?.chat_id 
-        ? { chat_id: user_partner?.chat_id } 
+	   ...(user_partner?.value?.chat_id 
+        ? { chat_id: user_partner?.value?.chat_id } 
         : { listing_id: product.value?.id || null }
       )
     };
@@ -219,14 +219,14 @@ onUnmounted(() => {
 
 
 
-watch(() => user.value?.chat_id, (newChatId) => {
+watch(() => user_partner.value?.chat_id, (newChatId) => {
   isScreenFilled.value = false;
   loadPartition.value = false;
   isAllLoaded.value = false;
   currentPage = 1;
 
   if (newChatId) {
-    const userId = user.value?.id;
+    const userId = user_partner.value?.id;
     messagesStore.setIsOpen(userId);
     //startReadTimer(userId);
     fetchAndSyncMessages();
