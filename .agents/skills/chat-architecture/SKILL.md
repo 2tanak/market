@@ -1,0 +1,59 @@
+---
+name: chat-architecture
+description: >-
+  Полная карта файлов, маршрутов, сокет-событий, статусов сообщений (1/2/3),
+  онлайн-статусов, очередей Redis и тестов модулей Chat и Auth проекта market.
+  Используй при любых задачах, вопросах, доработках и тестировании чата,
+  SocketManager.vue, server.js, очередей доставки и онлайн-статусов.
+---
+
+# Карта модуля `Chat` и сокет-слоя (`market`)
+
+## 1. Ключевые файлы
+
+### Backend (`laravel/`)
+- `Modules/Auth/app/Services/TokenService.php` — `verify_token($user, 'web-access')`: выдаёт/проверяет токен Sanctum в `personal_access_tokens` (TTL 24ч) и кэширует plain-токен в Redis по ключу `user:{id}:token`.
+- `Modules/Chat/routes/api.php` — API-маршруты под `auth:sanctum`:
+  - `GET /api/users` → `UsersController@index` (список собеседников с `current_chat_id`, `unread_count_custom` и последним сообщением через `UserResource`).
+  - `GET /api/messages/{chat_id}/{created_at}/{newm}/{page?}` → `MessagesController@messages` (пагинация по `60` сообщений, сортировка `ORDER BY id DESC` в `Model/Messages/Filter.php`).
+  - `POST /api/message` → `MessageController@message` (валидация, `Chat::firstOrCreate`, запись сообщения со `status = 1`, вызов `event(new Privates(...))`).
+  - `POST /api/ping` → `MessageController@forceQueue` (старт оффлайн-очереди: `msg_status:{id} = 1` в Redis + `CheckMessageDelivery::dispatch($msgId)->delay(30s)`).
+  - `POST /api/ping_success` → `MessageController@updateStatus` (`dispatch(...)->afterResponse()`: повышает статус до `2` или `3` в `msg_status:{id}` и `messages.status`).
+  - `POST /api/mark-as-read` → `MessageController@readStatus` (обновляет `messages.status = 3` по массиву `message_ids` и публикует `Privates` с `event_type: 'messages_read'`).
+  - `POST /api/verify-token` — проверка Bearer-токена для middleware `io.use(...)` в `server.js`.
+- `Modules/Chat/app/Jobs/CheckMessageDelivery.php` — воркер повторной доставки в контейнере `laravel-worker`:
+  - читает `Redis::get("msg_status:{$messageId}")`;
+  - если `2` или `3` — удаляет ключ из Redis и завершает задачу;
+  - иначе проверяет/пересоздаёт `user:{senderId}:token` в Redis, повторно кидает `Privates` и делает `$this->release(now()->addSeconds(30))`.
+- `Modules/Chat/app/Services/ChatTrace.php` и `scripts/trace_chat.js` — сквозная трассировка шагов цепочки чата в Redis-канал `laravel_database_chat_trace` и `storage/logs/chat_trace.log`.
+
+### Node.js сервер (`laravel/server.js`)
+- Слушает порт `process.env.PORT` (`3000`).
+- `io.use(...)` проверяет `socket.handshake.auth.token` через `POST http://nginx/api/verify-token` и записывает `socket.verifiedUserId`.
+- `socket.on('join')` подключает сокет в комнату `user_room_${verifiedUserId}`.
+- `socket.on('status', data)` и `socket.on('disconnect')` рассылают `socket.broadcast.emit('status_update', { userId, status, lastSeen })`.
+- `subClient.psubscribe('laravel_database_action*')`:
+  1. Если `parsed.data.message.event_type` задан (`'messages_read'`) — сразу шлёт `io.to('user_room_' + sender_id).emit(eventName, parsed.data)` и выходит (`return false`), без ожидания `ack` и без обращения к `/api/ping_success`.
+  2. Иначе проверяет наличие сокетов в `user_room_${partner_id}`:
+     - есть сокеты → `io.to(targetRoom).timeout(5000).emit(eventName, parsed.data, callback)`: при таймауте (`err`) вызывает `triggerLaravelJob` (`/api/ping`), при ответе клиента вызывает `triggerLaravelStatusUpdate` (`/api/ping_success`) и шлёт обновлённый статус отправителю в `user_room_${sender_id}`;
+     - нет сокетов → сразу вызывает `triggerLaravelJob` (`/api/ping`).
+
+### Frontend (`laravel/resources/js/socket/` и `Modules/Chat/resources/assets/js/`)
+- `resources/js/socket/socketService.js` — синглтон `socketInstance`, функции `initSocket`, `getSocket`, `disconnectSocket`, `listenSoket`, `joinRoom` (адрес берётся из `import.meta.env.VITE_URL` / `VITE_PORT`, пробрасываемых из `URL` и `PORT` в `laravel/.env`).
+- `resources/js/socket/SocketManager.vue` — единственный менеджер сокета на странице (`<socket :is-ready="true">` в `chat::layouts.master`):
+  - слушает `status_update` → `userStore.updateUserOnlineStatus(data)`;
+  - слушает `laravel_database_action:privat` → `handleIncomingMessage(data.message, ack)` (3 ветки: моё сообщение, сообщение от друга при открытом чате → `ack({ status: 3 })`, блок `else` при закрытом чате → `ack({ status: 2 })`).
+- `components/Chats.vue` — левая колонка контактов (`userStore.fetchUsers`, переход по клику на `/chat/{id}`).
+- `components/Chat.vue` — правая область диалога:
+  - `@mousedown="activity"` вызывает `handleActivity(socket, isOnlineStore)`;
+  - при смене `user_partner.chat_id` загружает 60 сообщений (`await fetchAndSyncMessages()`) и запускает `startReadTimer()` (600 мс → `POST /api/mark-as-read` → `userStore.resetUnread(partnerId)`).
+- `stores/userStore.js`, `stores/MessagesStore.js`, `stores/onlineStore.js` — Pinia-сторы контактов, сообщений и таймера бездействия онлайна (`timeOnline = 20000` мс).
+
+## 2. Тестовые наборы модуля `Chat`
+
+Все интеграционные тесты обязаны сохранять слепок до старта и полностью восстанавливать БД, `personal_access_tokens`, `AUTO_INCREMENT`, сессии и Redis через `Modules/Chat/tests/Support/ChatTestSnapshot.php`:
+
+- `make check_service` — `tests/Feature/ServiceHealthTest.php`
+- `make test_chat` — Feature и Node интеграционные тесты (`MessageRouteTest`, `MessageValidationTest`, `MessageDatabaseSaveTest`, `MessageRedisWriteTest`, `ForceQueueNodeErr`, `PingSuccessNodeOk`, `QueueStopOnStatusTwo`)
+- `make send_message` — Vitest тесты `SocketManager.vue` (`SocketMyMessage.spec.js`, `SocketFriendOpenChat.spec.js`, `SocketFriendElseClosed.spec.js` + `SendMessageAssertAndCleanupTest.php`)
+- `make online_status` — Vitest тесты онлайн/офлайн статусов (`OnlineStatusUliaOnline.spec.js`, `OnlineStatusUliaOffline.spec.js` + `OnlineStatusCleanupTest.php`)
