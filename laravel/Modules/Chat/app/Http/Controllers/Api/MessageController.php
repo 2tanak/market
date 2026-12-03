@@ -241,6 +241,8 @@ class MessageController extends Controller
             'sender_id' => 'required|integer',
             'chat_id' => 'required|integer',
             'status' => 'required|integer|in:2,3',
+            'message_ids' => 'required|array|min:1',
+            'message_ids.*' => 'integer',
         ]);
 
         if ($validator->fails()) {
@@ -251,12 +253,20 @@ class MessageController extends Controller
         $chat_id = $request->chat_id;
         $ids = $request->message_ids;
         $myId = auth()->id();
-        $channels = $request->channels;
+        $channels = $request->channels ?? 'action';
         dispatch(function () use ($newStatus, $sender_id, $myId, $ids, $channels, $chat_id) {
             Messages::whereIn('id', $ids)
                 ->where('chat_id', $chat_id)
                 ->where('sender_id', $sender_id)
+                ->where('status', '<', $newStatus)
                 ->update(['status' => $newStatus]);
+
+            foreach ($ids as $msgId) {
+                $redisKey = "msg_status:{$msgId}";
+                if (Redis::exists($redisKey)) {
+                    Redis::setex($redisKey, 86400, $newStatus);
+                }
+            }
 
             ChatTrace::step(
                 'MYSQL',

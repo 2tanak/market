@@ -142,8 +142,14 @@ const messagesArea = ref(null);
 const textBox = ref(null);
 const socket = ref(null);
 
+
+// объявление переменных
 let currentPage = 1;
 const defaultListingId = 1;
+//у кого открыт чат
+let timer = null;
+
+
 
 // функции
 const activity = () => {
@@ -168,6 +174,62 @@ const formatTime = (dateStr) => {
 
 
 const handleTyping = () => {};
+
+const startReadTimer = () => {
+    if (timer) {
+        clearTimeout(timer);
+        timer = null;
+    }
+
+    const unread_count = Number(user_partner?.value?.unread_count || 0);
+    const partnerId = user_partner?.value?.id;
+    const targetChatId = user_partner?.value?.chat_id;
+
+    if (unread_count > 0 && partnerId && targetChatId) {
+        timer = setTimeout(() => {
+            if (user_partner?.value?.chat_id !== targetChatId) {
+                return;
+            }
+
+            const idsToUpdate = [];
+
+            for (let i = 0; i < messages.value.length; i++) {
+                const m = messages.value[i];
+                if (Number(m.sender_id) === Number(partnerId)) {
+                    if (Number(m.status) < 3 && m.server_id) {
+                        idsToUpdate.push(m.server_id);
+                    } else if (Number(m.status) === 3) {
+                        break;
+                    }
+                }
+                if (i >= 60) break;
+            }
+
+            if (idsToUpdate.length > 0) {
+                axios
+                    .post("/api/mark-as-read", {
+                        channels: "action",
+                        message_ids: idsToUpdate,
+                        sender_id: partnerId,
+                        status: 3,
+                        chat_id: targetChatId,
+                    })
+                    .then((response) => {
+                        console.log(
+                            `Чат с ${partnerId} помечен как прочитанный ${response.data?.ids}`,
+                        );
+                        userStore?.resetUnread(partnerId);
+                    })
+                    .catch((err) => {
+                        console.error(
+                            'Не удалось обновить статус "прочитано"',
+                            err?.response?.data || err,
+                        );
+                    });
+            }
+        }, 600);
+    }
+};
 
 const handleScroll = () => {
     if (!messagesArea.value || !hasMore.value || loadPartition.value) {
@@ -326,20 +388,32 @@ onMounted(() => {
     //console.log(authUser.value.id);
 });
 onUnmounted(() => {
+    if (timer) {
+        clearTimeout(timer);
+        timer = null;
+    }
     isOnlineStore.clearGlobalTimer();
     messagesStore.setIsOpen(null);
     console.log("Чат закрыт, таймеры очищены");
 });
 watch(
     () => user_partner.value?.chat_id,
-    (newChatId) => {
+    async (newChatId) => {
+        if (timer) {
+            clearTimeout(timer);
+            timer = null;
+        }
+
         isScreenFilled.value = false;
         loadPartition.value = false;
         currentPage = 1;
 
         if (newChatId) {
             messagesStore.setIsOpen(user_partner.value?.id);
-            fetchAndSyncMessages();
+            await fetchAndSyncMessages();
+            if (user_partner.value?.chat_id === newChatId) {
+                startReadTimer();
+            }
         } else {
             messagesStore.setIsOpen(null);
             messagesStore.setMessages([]);

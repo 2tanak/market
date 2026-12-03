@@ -12,7 +12,7 @@ class MessagesController extends Controller
     public function messages(Request $request)
     {
         $page = max(1, (int) ($request->page ?? 1));
-        $result = Messages::filter($request)->paginate(2, ['*'], 'page', $page);
+        $result = Messages::filter($request)->paginate(60, ['*'], 'page', $page);
 
         return response()->json([
             'data' => MessagesResource::collection($result),
