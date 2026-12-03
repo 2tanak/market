@@ -266,7 +266,6 @@ if (TRACE_ENABLED) {
     try {
       const entry = JSON.parse(raw);
       console.log(`[TRACE][${entry.time}][${entry.tag}] ${entry.message}`);
-      io.emit('chat:trace', entry);
     } catch {
       // ignore malformed trace
     }

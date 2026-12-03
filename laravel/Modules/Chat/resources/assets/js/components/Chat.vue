@@ -361,14 +361,13 @@ const send = async () => {
         // Синхронизируем серверный id/chat_id у только что отправленного сообщения
         if (savedMessage) {
             messagesStore.updateMessageStatus(savedMessage);
-
-            if (!user_partner.value.chat_id && savedMessage.chat_id) {
-                userStore.setUser({
-                    ...user_partner.value,
-                    chat_id: savedMessage.chat_id,
-                });
-            }
+            userStore.updateUserLastMessage(
+                user_partner.value.id,
+                savedMessage.last_message,
+                savedMessage.chat_id,
+            );
         }
+		
     } catch (error) {
         console.error(
             "Ошибка отправки сообщения:",

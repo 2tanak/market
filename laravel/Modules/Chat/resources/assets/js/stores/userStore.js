@@ -94,6 +94,34 @@ export default defineStore('user', {
       //console.log('isonline');
       //console.log(this.users[indexUser]);
     },
+    updateUserLastMessage(partnerId, lastMessage, chatId = null) {
+      const indexUser = this.users.findIndex(u => Number(u.id) === Number(partnerId));
+
+      if (indexUser !== -1) {
+        const existingUser = this.users[indexUser];
+        existingUser.last_message = lastMessage;
+        if (!existingUser.chat_id && chatId) {
+          existingUser.chat_id = chatId;
+        }
+
+        this.users = [
+          existingUser,
+          ...this.users.filter((_, idx) => idx !== indexUser),
+        ];
+
+        if (Number(this.user_partner?.id) === Number(partnerId)) {
+          this.user_partner = existingUser;
+        }
+      } else if (Number(this.user_partner?.id) === Number(partnerId)) {
+        const newEntry = {
+          ...this.user_partner,
+          ...(chatId ? { chat_id: chatId } : {}),
+          last_message: lastMessage,
+        };
+        this.users = [newEntry, ...this.users];
+        this.user_partner = this.users[0];
+      }
+    },
     resetUnread(receiverId) {
 
       const indexUser = this.users.findIndex(u => u.id === receiverId);
