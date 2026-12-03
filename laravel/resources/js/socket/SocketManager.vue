@@ -53,6 +53,10 @@ const handleIncomingMessage = (newMessage, ack) => {
         }
     } else {
         console.log("Сообщение от друга");
+        userStore.updateUserTypingStatus({
+            userId: newMessage.sender_id,
+            status: false,
+        });
         if (
             messagesStore?.isOpen != null &&
             Number(messagesStore.isOpen) === Number(newMessage.sender_id)

@@ -6,7 +6,15 @@
             <div class="user-info">
                 <span class="user-name">{{ user_partner?.name }}</span>
                 <span
-                    v-if="user_partner?.online === 'online'"
+                    v-if="user_partner?.typing === true"
+                    class="user-typing"
+                >
+                    печатает<span class="header-typing-dots"
+                        ><span>.</span><span>.</span><span>.</span></span
+                    >
+                </span>
+                <span
+                    v-else-if="user_partner?.online === 'online'"
                     class="user-status"
                     >в сети</span
                 >
@@ -15,9 +23,6 @@
                     class="user-status"
                     >был(а) недавно</span
                 >
-                <div v-if="user_partner?.typing === true" class="user-typing">
-                    печатает ...
-                </div>
             </div>
         </header>
 
@@ -28,6 +33,24 @@
             @scroll="handleScroll"
         >
             <div ref="textBox" class="text-box">
+                <!-- Индикатор набора текста собеседником в стиле WhatsApp (внизу чата) -->
+                <Transition name="wa-typing">
+                    <div
+                        v-if="user_partner?.typing === true"
+                        key="typing-indicator"
+                        class="msg-row is-them typing-row"
+                        aria-label="Собеседник печатает"
+                    >
+                        <div class="msg-bubble typing-bubble">
+                            <div class="wa-typing-dots">
+                                <span class="wa-dot"></span>
+                                <span class="wa-dot"></span>
+                                <span class="wa-dot"></span>
+                            </div>
+                        </div>
+                    </div>
+                </Transition>
+
                 <div
                     v-for="msg in messages"
                     :key="msg.uuid"

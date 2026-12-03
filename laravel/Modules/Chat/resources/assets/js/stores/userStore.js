@@ -53,9 +53,24 @@ export default defineStore('user', {
     },
 
     setUser(p) {
+      if (p && p.typing === undefined) {
+        p.typing = false;
+      }
       this.user_partner = p;
     },
     setUsers(users) {
+      if (Array.isArray(users)) {
+        const prevMap = new Map(this.users.map(u => [Number(u.id), u]));
+        users.forEach(u => {
+          if (!u) return;
+          const prev =
+            prevMap.get(Number(u.id)) ||
+            (Number(this.user_partner?.id) === Number(u.id) ? this.user_partner : null);
+          if (u.typing === undefined) {
+            u.typing = Boolean(prev?.typing ?? false);
+          }
+        });
+      }
       this.users = users;
     },
     setSelectedUser(user) {

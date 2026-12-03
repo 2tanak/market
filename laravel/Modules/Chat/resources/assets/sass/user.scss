@@ -289,10 +289,83 @@
 }
 
 .user-typing {
-  font-size: 14px;
-  color: #8696a0;
-  margin-bottom: 2px;
-  font-weight: bold;
+  display: inline-flex;
+  align-items: baseline;
+  font-size: 12.5px;
+  color: #00a884;
+  font-weight: 500;
+
+  .header-typing-dots span {
+    display: inline-block;
+    animation: waHeaderDotBlink 1.4s infinite both;
+
+    &:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    &:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+  }
+}
+
+/* Облачко набора текста в окне чата в стиле WhatsApp */
+.text-box .msg-row.typing-row {
+  margin-bottom: 8px;
+
+  .msg-bubble.typing-bubble {
+    min-width: auto;
+    width: fit-content;
+    padding: 12px 15px;
+    border-radius: 12px 12px 12px 3px;
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgba(11, 20, 26, 0.14);
+    transform-origin: bottom left;
+  }
+}
+
+.wa-typing-dots {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 12px;
+
+  .wa-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: #8696a0;
+    display: inline-block;
+    will-change: transform, opacity, background-color;
+    animation: waTypingBounce 1.3s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+
+    &:nth-child(1) {
+      animation-delay: 0s;
+    }
+
+    &:nth-child(2) {
+      animation-delay: 0.18s;
+    }
+
+    &:nth-child(3) {
+      animation-delay: 0.36s;
+    }
+  }
+}
+
+.wa-typing-enter-active {
+  transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wa-typing-leave-active {
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.wa-typing-enter-from,
+.wa-typing-leave-to {
+  opacity: 0;
+  transform: translateY(8px) scale(0.85);
 }
 
 .top-loader-row {
@@ -351,5 +424,33 @@
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes waTypingBounce {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0) scale(1);
+    background-color: #8696a0;
+    opacity: 0.6;
+  }
+  30% {
+    transform: translateY(-5px) scale(1.1);
+    background-color: #54656f;
+    opacity: 1;
+  }
+}
+
+@keyframes waHeaderDotBlink {
+  0%,
+  20% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.15;
   }
 }
