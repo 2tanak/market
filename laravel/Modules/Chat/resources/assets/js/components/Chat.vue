@@ -1,95 +1,122 @@
 <template>
-  <div class="chat-parent" @mousedown="activity">
-    <!-- Шапка -->
-    <header class="chat-header">
-      <div v-if="user_partner?.id" class="avatar"></div>
-      <div class="user-info">
-        <span class="user-name">{{ user_partner?.name }}</span>
-        <span v-if="user_partner?.online === 'online'" class="user-status">в сети</span>
-        <span v-if="user_partner?.offline" class="user-status">был(а) недавно</span>
-        <div v-if="user_partner?.typing === true" class="user-typing">печатает ...</div>
-      </div>
-    </header>
-
-    <!-- Область сообщений -->
-    <main
-      ref="messagesArea"
-      class="messages-area chat-background"
-      @scroll="handleScroll"
-    >
-      <div ref="textBox" class="text-box">
-        <div
-          v-for="msg in messages"
-          :key="msg.uuid"
-          :class="[
-            'msg-row',
-            msg.sender_id == authUser?.id ? 'is-me' : 'is-them',
-            { 'msg-appear': msg.isNew },
-          ]"
-        >
-          <div class="msg-bubble">
-            <div class="msg-text">{{ msg.text }}</div>
-            <div class="msg-meta">
-              <span class="msg-time">{{ formatTime(msg?.created_at) }}</span>
-
-              <span
-                v-if="msg.sender_id == authUser?.id"
-                class="msg-status"
-                :class="{ 'is-read': msg.status == 3 }"
-              >
-                {{ msg.status === 1 ? '✓' : msg.status >= 2 ? '✓✓' : '🕒' }}
-              </span>
+    <div class="chat-parent" @mousedown="activity">
+        <!-- Шапка -->
+        <header class="chat-header">
+            <div v-if="user_partner?.id" class="avatar"></div>
+            <div class="user-info">
+                <span class="user-name">{{ user_partner?.name }}</span>
+                <span
+                    v-if="user_partner?.online === 'online'"
+                    class="user-status"
+                    >в сети</span
+                >
+                <span v-if="user_partner?.offline" class="user-status"
+                    >был(а) недавно</span
+                >
+                <div v-if="user_partner?.typing === true" class="user-typing">
+                    печатает ...
+                </div>
             </div>
-          </div>
-        </div>
+        </header>
 
-        <!-- Лоадер подгрузки истории -->
-        <div v-if="loading && loadPartition" class="top-loader-row">
-          <div class="spinner"></div>
-        </div>
-      </div>
-    </main>
-
-    <!-- Футер (текстовая область и кнопка отправить) -->
-    <footer v-if="user_partner?.id" class="chat-footer">
-      <div class="input-wrapper">
-        <textarea
-          v-model="text"
-          rows="2"
-          @input="handleTyping"
-          @keydown.enter.exact.prevent="send"
-          placeholder="Введите сообщение..."
-          class="chat-textarea"
-        ></textarea>
-        <button
-          type="button"
-          @click="send"
-          :disabled="isSending || !text.trim()"
-          :class="['send-btn', { 'is-sending': isSending, 'is-ready': !!text.trim() }]"
-          aria-label="Отправить сообщение"
+        <!-- Область сообщений -->
+        <main
+            ref="messagesArea"
+            class="messages-area chat-background"
+            @scroll="handleScroll"
         >
-          <span class="send-icon-wrap">
-            <svg class="send-svg" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-              <path d="M1.101 21.757L23.8 12.028 1.101 2.3l.011 7.912 13.623 1.816-13.623 1.817-.011 7.912z"></path>
-            </svg>
-            <span class="send-spinner"></span>
-          </span>
-        </button>
-      </div>
-    </footer>
-  </div>
+            <div ref="textBox" class="text-box">
+                <div
+                    v-for="msg in messages"
+                    :key="msg.uuid"
+                    :class="[
+                        'msg-row',
+                        msg.sender_id == authUser?.id ? 'is-me' : 'is-them',
+                        { 'msg-appear': msg.isNew },
+                    ]"
+                >
+                    <div class="msg-bubble">
+                        <div class="msg-text">{{ msg.text }}</div>
+                        <div class="msg-meta">
+                            <span class="msg-time">{{
+                                formatTime(msg?.created_at)
+                            }}</span>
+
+                            <span
+                                v-if="msg.sender_id == authUser?.id"
+                                class="msg-status"
+                                :class="{ 'is-read': msg.status == 3 }"
+                            >
+                                {{
+                                    msg.status === 1
+                                        ? "✓"
+                                        : msg.status >= 2
+                                          ? "✓✓"
+                                          : "🕒"
+                                }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Лоадер подгрузки истории -->
+                <div v-if="loading && loadPartition" class="top-loader-row">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Футер (текстовая область и кнопка отправить) -->
+        <footer v-if="user_partner?.id" class="chat-footer">
+            <div class="input-wrapper">
+                <textarea
+                    v-model="text"
+                    rows="2"
+                    @input="handleTyping"
+                    @keydown.enter.exact.prevent="send"
+                    placeholder="Введите сообщение..."
+                    class="chat-textarea"
+                ></textarea>
+                <button
+                    type="button"
+                    @click="send"
+                    :disabled="isSending || !text.trim()"
+                    :class="[
+                        'send-btn',
+                        { 'is-sending': isSending, 'is-ready': !!text.trim() },
+                    ]"
+                    aria-label="Отправить сообщение"
+                >
+                    <span class="send-icon-wrap">
+                        <svg
+                            class="send-svg"
+                            viewBox="0 0 24 24"
+                            width="20"
+                            height="20"
+                            fill="currentColor"
+                        >
+                            <path
+                                d="M1.101 21.757L23.8 12.028 1.101 2.3l.011 7.912 13.623 1.816-13.623 1.817-.011 7.912z"
+                            ></path>
+                        </svg>
+                        <span class="send-spinner"></span>
+                    </span>
+                </button>
+            </div>
+        </footer>
+    </div>
 </template>
 
 <script setup>
-import { ref, watch, computed, nextTick, toRaw } from 'vue';
-import axios from 'axios';
-import { v4 as uuidv4 } from 'uuid';
-import useUserStore from '@chat/stores/userStore';
-import useMessagesStore from '@chat/stores/MessagesStore';
-import { uniqueArray } from '@chat/utils/unigueArray';
+import { ref, watch, computed, nextTick, toRaw } from "vue";
+import axios from "axios";
+import { v4 as uuidv4 } from "uuid";
+import useUserStore from "@chat/stores/userStore";
+import useMessagesStore from "@chat/stores/MessagesStore";
+import { uniqueArray } from "@chat/utils/unigueArray";
 
 const authUser = ref(
-  window.authUser || { id: 1, name: 'admin', email: 'admin@mail.ru' }
+    window.authUser || { id: 1, name: "admin", email: "admin@mail.ru" },
 );
 
 // Stores
@@ -104,7 +131,7 @@ const loading = computed(() => Boolean(messagesStore?.loading));
 
 // Refs & state
 const isScreenFilled = ref(false);
-const text = ref('');
+const text = ref("");
 const isSending = ref(false);
 const loadPartition = ref(false);
 const messagesArea = ref(null);
@@ -114,199 +141,218 @@ let currentPage = 1;
 const defaultListingId = 1;
 
 const formatTime = (dateStr) => {
-  if (!dateStr) return '';
-  const date = new Date(dateStr);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    if (!dateStr) return "";
+    const date = new Date(dateStr);
+    if (Number.isNaN(date.getTime())) return "";
+    return date.toLocaleTimeString("ru-RU", {
+        hour: "2-digit",
+        minute: "2-digit",
+    });
 };
 
 const activity = () => {};
 const handleTyping = () => {};
 
 const handleScroll = () => {
-  if (!messagesArea.value || !hasMore.value || loadPartition.value) {
-    return;
-  }
+    if (!messagesArea.value || !hasMore.value || loadPartition.value) {
+        return;
+    }
 
-  const { scrollTop, clientHeight, scrollHeight } = messagesArea.value;
-  if (scrollHeight <= clientHeight) {
-    return;
-  }
+    const { scrollTop, clientHeight, scrollHeight } = messagesArea.value;
+    if (scrollHeight <= clientHeight) {
+        return;
+    }
 
-  const currentScroll = Math.abs(scrollTop);
-  const isAtTop = currentScroll + clientHeight >= scrollHeight - 10;
+    const currentScroll = Math.abs(scrollTop);
+    const isAtTop = currentScroll + clientHeight >= scrollHeight - 10;
 
-  if (isAtTop) {
-    loadMore();
-  }
+    if (isAtTop) {
+        loadMore();
+    }
 };
 
 const loadMore = async () => {
-  if (!hasMore.value) {
-    return;
-  }
-
-  const chat_id = user_partner.value?.chat_id;
-  if (!chat_id || loadPartition.value || messages.value.length === 0) {
-    return;
-  }
-
-  const lastTime = messages.value[messages.value.length - 1]?.created_at;
-  if (!lastTime) {
-    return;
-  }
-
-  loadPartition.value = true;
-
-  try {
-    const response = await messagesStore.fetchMessages({
-      chat_id,
-      created_at: lastTime,
-      newm: 0,
-    });
-
-    // Защита от гонки при переключении чата во время запроса
-    if (user_partner.value?.chat_id !== chat_id) {
-      return;
+    if (!hasMore.value) {
+        return;
     }
 
-    const incoming = Array.isArray(response?.data) ? response.data : [];
-    const plainMessages = toRaw(messages.value).map((m) => toRaw(m));
+    const chat_id = user_partner.value?.chat_id;
+    if (!chat_id || loadPartition.value || messages.value.length === 0) {
+        return;
+    }
 
-    uniqueArray(incoming, plainMessages, (merged) => {
-      messagesStore.setMessages(merged);
-    });
-  } catch (error) {
-    console.error('Ошибка догрузки истории сообщений:', error?.response?.data || error);
-  } finally {
-    loadPartition.value = false;
-  }
+    const lastTime = messages.value[messages.value.length - 1]?.created_at;
+    if (!lastTime) {
+        return;
+    }
+
+    loadPartition.value = true;
+
+    try {
+        const response = await messagesStore.fetchMessages({
+            chat_id,
+            created_at: lastTime,
+            newm: 0,
+        });
+
+        // Защита от гонки при переключении чата во время запроса
+        if (user_partner.value?.chat_id !== chat_id) {
+            return;
+        }
+
+        const incoming = Array.isArray(response?.data) ? response.data : [];
+        const plainMessages = toRaw(messages.value).map((m) => toRaw(m));
+
+        uniqueArray(incoming, plainMessages, (merged) => {
+            messagesStore.setMessages(merged);
+        });
+    } catch (error) {
+        console.error(
+            "Ошибка догрузки истории сообщений:",
+            error?.response?.data || error,
+        );
+    } finally {
+        loadPartition.value = false;
+    }
 };
 
 const fetchAndSyncMessages = async () => {
-  const chat_id = user_partner.value?.chat_id;
-  if (!chat_id) {
-    messagesStore.setMessages([]);
-    return;
-  }
-
-  currentPage = 1;
-
-  try {
-    const res = await messagesStore.fetchMessages({
-      chat_id,
-      created_at: 0,
-      newm: 1,
-      page: currentPage,
-    });
-
-    if (user_partner.value?.chat_id !== chat_id) {
-      return;
+    const chat_id = user_partner.value?.chat_id;
+    if (!chat_id) {
+        messagesStore.setMessages([]);
+        return;
     }
 
-    const data = Array.isArray(res?.data) ? res.data : [];
-    messagesStore.setMessages(data);
-  } catch (error) {
-    console.error('Ошибка первичной загрузки сообщений:', error?.response?.data || error);
-    if (user_partner.value?.chat_id === chat_id) {
-      messagesStore.setMessages([]);
+    currentPage = 1;
+
+    try {
+        const res = await messagesStore.fetchMessages({
+            chat_id,
+            created_at: 0,
+            newm: 1,
+            page: currentPage,
+        });
+
+        if (user_partner.value?.chat_id !== chat_id) {
+            return;
+        }
+
+        const data = Array.isArray(res?.data) ? res.data : [];
+        messagesStore.setMessages(data);
+    } catch (error) {
+        console.error(
+            "Ошибка первичной загрузки сообщений:",
+            error?.response?.data || error,
+        );
+        if (user_partner.value?.chat_id === chat_id) {
+            messagesStore.setMessages([]);
+        }
     }
-  }
 };
 
 const send = async () => {
-  if (isSending.value) return;
+    if (isSending.value) return;
 
-  const text_trim = text.value.trim();
-  if (!text_trim || !user_partner.value?.id) return;
+    const text_trim = text.value.trim();
+    if (!text_trim || !user_partner.value?.id) return;
 
-  const message = {
-    uuid: uuidv4(),
-    channels: 'action',
-    text: text_trim,
-    status: 1,
-    seller_id: user_partner.value.id,
-    sender_id: authUser.value?.id,
-    created_at: new Date().toISOString(),
-    ...(user_partner.value?.chat_id
-      ? { chat_id: user_partner.value.chat_id }
-      : { listing_id: user_partner.value?.listing_id ?? defaultListingId }),
-  };
+    const message = {
+        uuid: uuidv4(),
+        channels: "action",
+        text: text_trim,
+        status: 1,
+        seller_id: user_partner.value.id,
+        sender_id: authUser.value?.id,
+        created_at: new Date().toISOString(),
+        ...(user_partner.value?.chat_id
+            ? { chat_id: user_partner.value.chat_id }
+            : {
+                  listing_id:
+                      user_partner.value?.listing_id ?? defaultListingId,
+              }),
+    };
 
-  messagesStore.setMessage(message);
-  text.value = '';
-  isSending.value = true;
+    messagesStore.setMessage(message);
+    text.value = "";
+    isSending.value = true;
 
-  try {
-    const { data } = await axios.post('/api/message', message);
-    const savedMessage = data?.message;
+    try {
+        const { data } = await axios.post("/api/message", message);
+        const savedMessage = data?.message;
 
-    // Синхронизируем серверный id/chat_id у только что отправленного сообщения
-    if (savedMessage) {
-      messagesStore.updateMessageStatus(savedMessage);
+        // Синхронизируем серверный id/chat_id у только что отправленного сообщения
+        if (savedMessage) {
+            messagesStore.updateMessageStatus(savedMessage);
 
-      if (!user_partner.value.chat_id && savedMessage.chat_id) {
-        userStore.setUser({
-          ...user_partner.value,
-          chat_id: savedMessage.chat_id,
-        });
-      }
+            if (!user_partner.value.chat_id && savedMessage.chat_id) {
+                userStore.setUser({
+                    ...user_partner.value,
+                    chat_id: savedMessage.chat_id,
+                });
+            }
+        }
+    } catch (error) {
+        console.error(
+            "Ошибка отправки сообщения:",
+            error?.response?.data || error,
+        );
+        // Откатываем оптимистичное сообщение и возвращаем текст в поле ввода
+        messagesStore.setMessages(
+            messages.value.filter((m) => m.uuid !== message.uuid),
+        );
+        text.value = text_trim;
+    } finally {
+        isSending.value = false;
     }
-  } catch (error) {
-    console.error('Ошибка отправки сообщения:', error?.response?.data || error);
-    // Откатываем оптимистичное сообщение и возвращаем текст в поле ввода
-    messagesStore.setMessages(messages.value.filter((m) => m.uuid !== message.uuid));
-    text.value = text_trim;
-  } finally {
-    isSending.value = false;
-  }
 };
 
 watch(
-  () => user_partner.value?.chat_id,
-  (newChatId) => {
-    isScreenFilled.value = false;
-    loadPartition.value = false;
-    currentPage = 1;
+    () => user_partner.value?.chat_id,
+    (newChatId) => {
+        isScreenFilled.value = false;
+        loadPartition.value = false;
+        currentPage = 1;
 
-    if (newChatId) {
-      messagesStore.setIsOpen(user_partner.value?.id);
-      fetchAndSyncMessages();
-    } else {
-      messagesStore.setIsOpen(null);
-      messagesStore.setMessages([]);
-    }
-  },
-  { immediate: true }
+        if (newChatId) {
+            messagesStore.setIsOpen(user_partner.value?.id);
+            fetchAndSyncMessages();
+        } else {
+            messagesStore.setIsOpen(null);
+            messagesStore.setMessages([]);
+        }
+    },
+    { immediate: true },
 );
 
 watch(
-  messages,
-  async () => {
-    if (
-      messages.value.length === 0 ||
-      isScreenFilled.value ||
-      !hasMore.value ||
-      loadPartition.value
-    ) {
-      return;
-    }
+    messages,
+    async () => {
+        if (
+            messages.value.length === 0 ||
+            isScreenFilled.value ||
+            !hasMore.value ||
+            loadPartition.value
+        ) {
+            return;
+        }
 
-    await nextTick();
+        await nextTick();
 
-    if (!messagesArea.value || !textBox.value) {
-      return;
-    }
+        if (!messagesArea.value || !textBox.value) {
+            return;
+        }
 
-    const areaHeightWithoutScroll = messagesArea.value.getBoundingClientRect().height;
-    const currentTextBoxHeight = textBox.value.getBoundingClientRect().height;
+        const areaHeightWithoutScroll =
+            messagesArea.value.getBoundingClientRect().height;
+        const currentTextBoxHeight =
+            textBox.value.getBoundingClientRect().height;
 
-    if (currentTextBoxHeight >= areaHeightWithoutScroll) {
-      isScreenFilled.value = true;
-    } else {
-      await loadMore();
-    }
-  },
-  { deep: true }
+        if (currentTextBoxHeight >= areaHeightWithoutScroll) {
+            isScreenFilled.value = true;
+        } else {
+            await loadMore();
+        }
+    },
+    { deep: true },
 );
 </script>
