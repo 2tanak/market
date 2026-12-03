@@ -43,9 +43,9 @@ description: >-
 - `resources/js/socket/SocketManager.vue` — единственный менеджер сокета на странице (`<socket :is-ready="true">` в `chat::layouts.master`):
   - слушает `status_update` → `userStore.updateUserOnlineStatus(data)`;
   - слушает `laravel_database_action:privat` → `handleIncomingMessage(data.message, ack)` (3 ветки: моё сообщение, сообщение от друга при открытом чате → `ack({ status: 3 })`, блок `else` при закрытом чате → `ack({ status: 2 })`).
-- `components/Chats.vue` — левая колонка контактов (`userStore.fetchUsers`, переход по клику на `/chat/{id}`).
+- `components/Chats.vue` — левая колонка контактов (`userStore.fetchUsers`, переход по клику на `/chat/{id}`, `@scroll` вызывает `handleActivity` с throttle 2000 мс).
 - `components/Chat.vue` — правая область диалога:
-  - `@mousedown="activity"` вызывает `handleActivity(socket, isOnlineStore)`;
+  - `@mousedown="activity"` и `@scroll="handleScroll"` вызывают `handleActivity(socket, isOnlineStore)` (throttle 2000 мс в `utils/chat.js`);
   - при смене `user_partner.chat_id` загружает 60 сообщений (`await fetchAndSyncMessages()`) и запускает `startReadTimer()` (600 мс → `POST /api/mark-as-read` → `userStore.resetUnread(partnerId)`).
 - `stores/userStore.js`, `stores/MessagesStore.js`, `stores/onlineStore.js` — Pinia-сторы контактов, сообщений и таймера бездействия онлайна (`timeOnline = 20000` мс).
 

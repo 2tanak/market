@@ -232,6 +232,8 @@ const startReadTimer = () => {
 };
 
 const handleScroll = () => {
+    activity();
+
     if (!messagesArea.value || !hasMore.value || loadPartition.value) {
         return;
     }

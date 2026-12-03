@@ -59,16 +59,16 @@
 <script>
 import useUserStore from '@chat/stores/userStore';
 import { getSocket } from '@socket/socketService';
-// import useOnlineStore from '@chat/stores/onlineStore.js';
-// import { handleActivity } from '@chat/utils/chat.js';
+import useOnlineStore from '@chat/stores/onlineStore.js';
+import { handleActivity } from '@chat/utils/chat.js';
 
 export default {
   props: ['user'],
 
   setup() {
     const userStore = useUserStore();
-    // const isOnlineStore = useOnlineStore();
-    return { userStore };
+    const isOnlineStore = useOnlineStore();
+    return { userStore, isOnlineStore };
   },
 
   data() {
@@ -146,7 +146,7 @@ export default {
     },
 
     handleScroll(e) {
-      // handleActivity(this.socket, this.isOnlineStore);
+      handleActivity(this.socket || getSocket(), this.isOnlineStore);
       const { scrollTop, scrollHeight, clientHeight } = e.target;
       if (scrollHeight - scrollTop <= clientHeight + 20 && this.hasMore && !this.loading) {
         this.loadMore();
