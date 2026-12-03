@@ -90,9 +90,16 @@ export default defineStore('user', {
       const indexUser = this.users.findIndex(u => Number(u.id) === Number(userId));
       if (indexUser !== -1) {
         this.users[indexUser].online = status;
+        if (status === 'offline') {
+          this.users[indexUser].typing = false;
+        }
       }
-      //console.log('isonline');
-      //console.log(this.users[indexUser]);
+      if (this.user_partner && Number(this.user_partner.id) === Number(userId)) {
+        this.user_partner.online = status;
+        if (status === 'offline') {
+          this.user_partner.typing = false;
+        }
+      }
     },
     updateUserLastMessage(partnerId, lastMessage, chatId = null) {
       const indexUser = this.users.findIndex(u => Number(u.id) === Number(partnerId));
@@ -156,28 +163,17 @@ export default defineStore('user', {
       }
     },
     updateUserTypingStatus(payload) {
-      const { userId, status } = payload;
-      console.log('updateUserTypingStatus');
-      console.log(userId);
-      console.log(status);
+      const { userId, status } = payload || {};
+      const isTyping = Boolean(status);
 
-      const indexUser = this.users.findIndex(u => u.id === userId);
-      //console.log(this.users[indexUser]);
+      const indexUser = this.users.findIndex(u => Number(u.id) === Number(userId));
       if (indexUser !== -1) {
-        const user = this.users[indexUser];
-
-        if (status === true) {
-          user.typing = status;
-
-        }
-        if (status === false) {
-          user.typing = status;
-
-        }
-
-
+        this.users[indexUser].typing = isTyping;
       }
 
+      if (this.user_partner && Number(this.user_partner.id) === Number(userId)) {
+        this.user_partner.typing = isTyping;
+      }
     },
   }
 });

@@ -141,7 +141,10 @@ const loadPartition = ref(false);
 const messagesArea = ref(null);
 const textBox = ref(null);
 const socket = ref(null);
-
+//typing
+const isTyping = ref(false); // Печатает ли текущий пользователь
+let typingTimeout = null; // Таймер для сброса статуса «печатает»
+let typingPartnerId = null; // ID собеседника, которому отправлен статус typing: true
 
 // объявление переменных
 let currentPage = 1;
@@ -173,7 +176,50 @@ const formatTime = (dateStr) => {
 };
 
 
-const handleTyping = () => {};
+const stopTyping = (partnerIdOverride = null) => {
+    if (typingTimeout) {
+        clearTimeout(typingTimeout);
+        typingTimeout = null;
+    }
+
+    const targetPartnerId =
+        partnerIdOverride ?? typingPartnerId ?? user_partner.value?.id;
+    if (isTyping.value && targetPartnerId) {
+        const activeSocket = socket.value || getSocket();
+        if (activeSocket) {
+            activeSocket.emit("typing", {
+                userId: authUser.value?.id,
+                partnerId: targetPartnerId,
+                status: false,
+            });
+        }
+    }
+
+    isTyping.value = false;
+    typingPartnerId = null;
+};
+
+const handleTyping = () => {
+    const activeSocket = socket.value || getSocket();
+    const partnerId = user_partner.value?.id;
+    if (!activeSocket || !partnerId || !authUser.value?.id) return;
+
+    if (!isTyping.value) {
+        isTyping.value = true;
+        typingPartnerId = partnerId;
+        activeSocket.emit("typing", {
+            userId: authUser.value.id,
+            partnerId,
+            status: true,
+        });
+    }
+
+    if (typingTimeout) clearTimeout(typingTimeout);
+
+    typingTimeout = setTimeout(() => {
+        stopTyping(partnerId);
+    }, 2000);
+};
 
 const startReadTimer = () => {
     if (timer) {
@@ -336,6 +382,8 @@ const send = async () => {
     const text_trim = text.value.trim();
     if (!text_trim || !user_partner.value?.id) return;
 
+    stopTyping(user_partner.value.id);
+
     const message = {
         uuid: uuidv4(),
         channels: "action",
@@ -389,6 +437,7 @@ onMounted(() => {
     //console.log(authUser.value.id);
 });
 onUnmounted(() => {
+    stopTyping();
     if (timer) {
         clearTimeout(timer);
         timer = null;
@@ -400,6 +449,7 @@ onUnmounted(() => {
 watch(
     () => user_partner.value?.chat_id,
     async (newChatId) => {
+        stopTyping();
         if (timer) {
             clearTimeout(timer);
             timer = null;

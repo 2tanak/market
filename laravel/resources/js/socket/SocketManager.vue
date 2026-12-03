@@ -109,15 +109,13 @@ const startSocket = async () => {
         console.log("Socket Connected");
         joinRoom(s, authUser?.id);
     });
-    /*
+    
    
-    s.on('status_typing', data => {
-		//console.log('собеседедник печатает');
-		//console.log(data);
-		userStore.updateUserTypingStatus(data);
-       
+    s.off("status_typing");
+    s.on("status_typing", (data) => {
+        userStore.updateUserTypingStatus(data);
     });
-*/
+
 
     // Подписка на основной канал
     unsubscribe = listenSoket(

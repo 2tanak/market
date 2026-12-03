@@ -103,6 +103,7 @@
 | `MessagesStore` | `laravel/Modules/Chat/resources/assets/js/stores/MessagesStore.js` |
 | `onlineStore` | `laravel/Modules/Chat/resources/assets/js/stores/onlineStore.js` |
 | `ChatTestSnapshot` | `laravel/Modules/Chat/tests/Support/ChatTestSnapshot.php` |
+| `server.js` | `laravel/server.js` |
 
 
 ## Правила сохранения архитектуры и сквозных цепочек (Flow)

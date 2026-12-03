@@ -232,19 +232,19 @@ io.on('connection', socket => {
     });
 	
   });
-/*
+
   socket.on('typing', data => {
     const userId = socket.verifiedUserId;
-    const receiverId = data.receiverId;
+    const partnerId = data?.partnerId;
+    if (!partnerId) return;
 
     console.log(`Юзер ${userId} сменил статус печатает на: ${data.status}`);
-	console.log(data)
-    socket.to(`user_room_${receiverId}`).emit('status_typing', {
+    socket.to(`user_room_${partnerId}`).emit('status_typing', {
       userId: userId,
-      status: data.status,
+      status: Boolean(data.status),
     });
   });
-*/
+
   socket.on('disconnect', () => {
     console.log('Пользователь отключился:', userId);
     trace('SOCKET', `Пользователь user_id=${userId} ВЫШЕЛ ИЗ СЕТИ (disconnect)`);

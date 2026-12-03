@@ -75,3 +75,9 @@ description: >-
 3. `Modules/Chat/routes/api.php` → `MessageController@readStatus`.
 4. `MessageController@readStatus` → обновляет `messages.status = 3` по `message_ids`, кидает `event(new Privates(..., event_type: 'messages_read'))`.
 5. `server.js` → видит `event_type === 'messages_read'`, сразу шлёт событие в `user_room_{sender_id}` без ожидания `ack`, на фронте у отправителя галочки меняются на статус `3`.
+
+### Цепочка 3: Индикатор набора текста (`typing`)
+- `Шаблон (Chat.vue):` `@input="handleTyping"` на `<textarea>` (и автосброс `stopTyping()` при `send()`, смене `user_partner.chat_id`, `onUnmounted`).
+- `Frontend (Socket):` `socket.emit('typing', { userId, partnerId, status: true })`, через 2000 мс бездействия — `stopTyping(partnerId)` шлёт `status: false`.
+- `Node.js (server.js):` `socket.on('typing', data)` → берёт `socket.verifiedUserId`, проверяет `data?.partnerId`, шлёт `socket.to('user_room_' + partnerId).emit('status_typing', { userId, status })`.
+- `Отклик / UI:` `SocketManager.vue` (`s.on('status_typing')`) → `userStore.updateUserTypingStatus(data)` обновляет `typing` в `users` и `user_partner` (также сбрасывается в `false` при `status === 'offline'` в `updateUserOnlineStatus`); отображается в шапке `Chat.vue` (`user_partner?.typing === true`) и в списке `Chats.vue` (`contact.typing`).
