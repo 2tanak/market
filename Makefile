@@ -166,6 +166,21 @@ send_message:
 	docker-compose exec -T php-fpm php artisan test Modules/Chat/tests/Feature/SendMessageAssertAndCleanupTest.php || exit 1; \
 	exit $$NODE_STATUS
 
+# Проверка статусов «в сети» / «офлайн» (online / offline) на Vitest
+online_status:
+# Тест 1. Отправка статуса online: имитация Юлии в сети (handleActivity) и получение ответа status_update (online)
+	@docker-compose exec -T php-fpm php Modules/Chat/tests/Integration/prepare_test5_snapshot.php online_test:db_snapshot
+	@NODE_STATUS=0; \
+	docker-compose exec -T node npm run test -- Modules/Chat/tests/Integration/OnlineStatusUliaOnline.spec.js || NODE_STATUS=$$?; \
+	docker-compose exec -T php-fpm php artisan test Modules/Chat/tests/Feature/OnlineStatusCleanupTest.php || exit 1; \
+	exit $$NODE_STATUS
+# Тест 2. Юлия офлайн: уход Юлии в offline (по таймеру бездействия и при disconnect) и получение ответа status_update (offline)
+	@docker-compose exec -T php-fpm php Modules/Chat/tests/Integration/prepare_test5_snapshot.php online_test:db_snapshot
+	@NODE_STATUS=0; \
+	docker-compose exec -T node npm run test -- Modules/Chat/tests/Integration/OnlineStatusUliaOffline.spec.js || NODE_STATUS=$$?; \
+	docker-compose exec -T php-fpm php artisan test Modules/Chat/tests/Feature/OnlineStatusCleanupTest.php || exit 1; \
+	exit $$NODE_STATUS
+
 # Проверка работоспособности сервисов (queue-worker, node server, vite)
 check_service:
 	docker-compose exec -T php-fpm php artisan test tests/Feature/ServiceHealthTest.php

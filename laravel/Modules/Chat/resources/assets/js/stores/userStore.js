@@ -79,7 +79,7 @@ export default defineStore('user', {
         unread_count: currentUnread,
         last_message: message,
       };
-      console.log(updatedUser);
+      //console.log(updatedUser);
       this.users = [
         updatedUser,
         ...this.users.filter(u => u.id !== sender_id),
@@ -87,10 +87,9 @@ export default defineStore('user', {
     },
     updateUserOnlineStatus(data) {
       const { userId, status } = data;
-      const indexUser = this.users.findIndex(u => u.id === userId);
+      const indexUser = this.users.findIndex(u => Number(u.id) === Number(userId));
       if (indexUser !== -1) {
         this.users[indexUser].online = status;
-
       }
       //console.log('isonline');
       //console.log(this.users[indexUser]);

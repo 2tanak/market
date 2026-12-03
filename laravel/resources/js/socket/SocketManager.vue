@@ -27,12 +27,12 @@ const apiToken = window.apiToken;
 //store
 const messagesStore = useMessagesStore();
 const userStore = useUserStore();
-//const isOnlineStore = useOnlineStore();
+
 
 //computed
-//const isOnline = computed(() => useOnlineStore?.isOnline);
-//const timerId = computed(() => useOnlineStore?.timerId);
 
+//func
+ 
 
 const handleIncomingMessage = (newMessage, ack) => {
 	//return false;
@@ -91,6 +91,12 @@ const startSocket = async () => {
     const s = await initSocket(apiToken, authUser?.email);
     socket.value = s;
 
+    s.off('status_update');
+    s.on('status_update', data => {
+        console.log('online');
+        console.log(data);
+        userStore.updateUserOnlineStatus(data);
+    });
     s.on('connect', () => {
         console.log('Socket Connected');
         joinRoom(s, authUser?.id);
@@ -99,12 +105,7 @@ const startSocket = async () => {
        
     });
 /*
-    s.on('status_update', data => {
-		console.log('online');
-		console.log(data);
-		userStore.updateUserOnlineStatus(data);
-	});
-
+   
     s.on('status_typing', data => {
 		//console.log('собеседедник печатает');
 		//console.log(data);

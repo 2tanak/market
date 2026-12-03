@@ -10,7 +10,9 @@
                     class="user-status"
                     >в сети</span
                 >
-                <span v-if="user_partner?.offline" class="user-status"
+                <span
+                    v-else-if="user_partner?.online === 'offline'"
+                    class="user-status"
                     >был(а) недавно</span
                 >
                 <div v-if="user_partner?.typing === true" class="user-typing">
@@ -108,20 +110,22 @@
 </template>
 
 <script setup>
-import { ref, watch, computed, nextTick, toRaw } from "vue";
+import { ref, watch, computed, nextTick, toRaw, onMounted, onUnmounted } from "vue";
 import axios from "axios";
 import { v4 as uuidv4 } from "uuid";
 import useUserStore from "@chat/stores/userStore";
 import useMessagesStore from "@chat/stores/MessagesStore";
 import { uniqueArray } from "@chat/utils/unigueArray";
-
-const authUser = ref(
-    window.authUser || { id: 1, name: "admin", email: "admin@mail.ru" },
-);
+import useOnlineStore from "@chat/stores/onlineStore.js";
+import { handleActivity } from "@chat/utils/chat.js";
+import { getSocket } from "@socket/socketService";
 
 // Stores
 const userStore = useUserStore();
 const messagesStore = useMessagesStore();
+const isOnlineStore = useOnlineStore();
+
+
 
 // Computed
 const user_partner = computed(() => userStore?.user_partner);
@@ -136,9 +140,21 @@ const isSending = ref(false);
 const loadPartition = ref(false);
 const messagesArea = ref(null);
 const textBox = ref(null);
+const socket = ref(null);
 
 let currentPage = 1;
 const defaultListingId = 1;
+
+// функции
+const activity = () => {
+    handleActivity(socket.value || getSocket(), isOnlineStore);
+};
+
+const authUser = ref(
+    window.authUser || { id: 1, name: "admin", email: "admin@mail.ru" },
+);
+
+
 
 const formatTime = (dateStr) => {
     if (!dateStr) return "";
@@ -150,7 +166,7 @@ const formatTime = (dateStr) => {
     });
 };
 
-const activity = () => {};
+
 const handleTyping = () => {};
 
 const handleScroll = () => {
@@ -305,7 +321,15 @@ const send = async () => {
         isSending.value = false;
     }
 };
-
+onMounted(() => {
+    socket.value = getSocket();
+    //console.log(authUser.value.id);
+});
+onUnmounted(() => {
+    isOnlineStore.clearGlobalTimer();
+    messagesStore.setIsOpen(null);
+    console.log("Чат закрыт, таймеры очищены");
+});
 watch(
     () => user_partner.value?.chat_id,
     (newChatId) => {

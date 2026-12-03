@@ -218,27 +218,8 @@ io.on('connection', socket => {
     }
   });
 
-/*
-  socket.on('send_message', data => {
-    const receiverId = data?.receiver_id || 2;
-    const outgoingMessage = {
-      uuid: data?.uuid || String(Date.now()),
-      text: data?.text || '',
-      sender_id: userId,
-      receiver_id: receiverId,
-      status: 1,
-      created_at: data?.created_at || new Date().toISOString(),
-    };
 
-    console.log(`Принято сообщение от ${userId} для ${receiverId}:`, outgoingMessage.text);
 
-    socket.emit('new_message', outgoingMessage);
-    if (Number(receiverId) !== Number(userId)) {
-      io.to(`user_room_${receiverId}`).emit('new_message', outgoingMessage);
-    }
-  });
-  */
-/*
   socket.on('status', data => {
     const userId = socket.verifiedUserId;
 
@@ -251,7 +232,7 @@ io.on('connection', socket => {
     });
 	
   });
-
+/*
   socket.on('typing', data => {
     const userId = socket.verifiedUserId;
     const receiverId = data.receiverId;
