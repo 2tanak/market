@@ -21,10 +21,19 @@
     
     <!-- Всплывающее окно -->
     <div class="dropdown-menu" id="dropdownMenu">
+	<a href="/admin" class="dropdown-item">Обзор</a>
+	<hr class="dropdown-divider">
       <a href="/profile" class="dropdown-item">Настройки</a>
+	  
       <hr class="dropdown-divider">
       <a href="{{ route('admin_logout') }}" class="dropdown-item logout-btn">Выйти</a>
+	  
     </div>
+	
+	
+	
+	
+	
   </div>
   
   </div>
