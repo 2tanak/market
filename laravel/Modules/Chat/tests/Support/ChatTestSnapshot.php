@@ -20,6 +20,7 @@ class ChatTestSnapshot
             'chats_count' => DB::table('chats')->count(),
             'max_chat_id' => (int) DB::table('chats')->max('id'),
             'chats_updated_at' => DB::table('chats')->orderBy('id')->pluck('updated_at', 'id')->all(),
+            'max_user_id' => (int) DB::table('users')->max('id'),
             'jobs_count' => DB::table('jobs')->count(),
             'max_job_id' => (int) DB::table('jobs')->max('id'),
             'jobs_rows' => self::getJobsRows(),
@@ -136,6 +137,11 @@ class ChatTestSnapshot
                 }
             }
 
+            // 5.1. Таблица users (удаляем временных фейковых пользователей, созданных тестом)
+            if (isset($snapshot['max_user_id'])) {
+                DB::table('users')->where('id', '>', (int) $snapshot['max_user_id'])->delete();
+            }
+
             // 6. Таблица sessions и файловые сессии (удаляем сессии, созданные вызовами /login и /api/login в тестах)
             $savedSessionIds = $snapshot['session_db_ids'] ?? [];
             if (empty($savedSessionIds)) {
@@ -185,6 +191,9 @@ class ChatTestSnapshot
             DB::statement('ALTER TABLE jobs AUTO_INCREMENT = ' . (max((int) $snapshot['max_job_id'], $maxCurrentJobId) + 1));
             DB::statement('ALTER TABLE failed_jobs AUTO_INCREMENT = ' . (((int) $snapshot['max_failed_job_id']) + 1));
             DB::statement('ALTER TABLE personal_access_tokens AUTO_INCREMENT = ' . (((int) $snapshot['max_token_id']) + 1));
+            if (isset($snapshot['max_user_id'])) {
+                DB::statement('ALTER TABLE users AUTO_INCREMENT = ' . (((int) $snapshot['max_user_id']) + 1));
+            }
 
             // 9. Восстанавливаем ключи Redis (включая user:{id}:token, msg_status:* и кэш)
             self::restoreRedisKeys('default', $snapshot['redis_keys'] ?? []);
@@ -407,6 +416,7 @@ class ChatTestSnapshot
             || str_starts_with($logicalKey, 'test7:')
             || str_starts_with($logicalKey, 'send_msg:')
             || str_starts_with($logicalKey, 'online_test:')
+            || str_starts_with($logicalKey, 'read_mark:')
             || str_starts_with($logicalKey, 'healthcheck:');
     }
 }

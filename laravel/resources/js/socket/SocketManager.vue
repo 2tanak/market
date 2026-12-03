@@ -3,22 +3,27 @@
 </template>
 
 <script setup>
-import { onMounted, onUnmounted, watch, ref,computed } from 'vue';
-import { initSocket, disconnectSocket, listenSoket, joinRoom } from '@base/socketService';
+import { onMounted, onUnmounted, watch, ref, computed } from "vue";
+import {
+    initSocket,
+    disconnectSocket,
+    listenSoket,
+    joinRoom,
+} from "@base/socketService";
 
 //import store
-import useMessagesStore from '@chat/stores/MessagesStore';
-import useUserStore from '@chat/stores/userStore';
+import useMessagesStore from "@chat/stores/MessagesStore";
+import useUserStore from "@chat/stores/userStore";
 //import useOnlineStore from '@chat/stores/onlineStore.js';
 
-import { uniqueArray } from '@chat/utils/unigueArray';
-import { toRaw } from 'vue';
+import { uniqueArray } from "@chat/utils/unigueArray";
+import { toRaw } from "vue";
 const socket = ref(null);
 const isConnecting = ref(false);
 let unsubscribe = null;
 
 //props
-const props = defineProps(['isReady']);
+const props = defineProps(["isReady"]);
 
 //window
 const authUser = window.authUser;
@@ -28,46 +33,49 @@ const apiToken = window.apiToken;
 const messagesStore = useMessagesStore();
 const userStore = useUserStore();
 
-
 //computed
 
 //func
- 
 
 const handleIncomingMessage = (newMessage, ack) => {
-	//return false;
-    console.log('listenSoket start');
+    //return false;
+    console.log("listenSoket start");
     const userId = authUser?.id;
-	
-	const message = [{...newMessage}];
+
+    const message = [{ ...newMessage }];
     if (newMessage.sender_id == userId) {
-        console.log('Мое сообщение');
-		console.log(message);
-		if(newMessage.event_type === 'messages_read'){
-			messagesStore.updateMessagesStatus(newMessage);
-		}else{
-          messagesStore.updateMessageStatus(newMessage);
+        console.log("Мое сообщение");
+        console.log(message);
+        if (newMessage.event_type === "messages_read") {
+            messagesStore.updateMessagesStatus(newMessage);
+        } else {
+            messagesStore.updateMessageStatus(newMessage);
         }
     } else {
-        console.log('Сообщение от друга');
-        if (messagesStore?.isOpen != null && Number(messagesStore.isOpen) === Number(newMessage.sender_id)) {
+        console.log("Сообщение от друга");
+        if (
+            messagesStore?.isOpen != null &&
+            Number(messagesStore.isOpen) === Number(newMessage.sender_id)
+        ) {
             console.log(newMessage.sender_id);
-            console.log('чат открыт');
-            const plainMessages = toRaw(messagesStore.selectedMessages).map(m => toRaw(m));
-            if (typeof ack === 'function') {
+            console.log("чат открыт");
+            const plainMessages = toRaw(messagesStore.selectedMessages).map(
+                (m) => toRaw(m),
+            );
+            if (typeof ack === "function") {
                 ack({ status: 3 });
             }
 
-            uniqueArray(message, plainMessages, data => {
-                const uuid = data[data.length - 1].uuid;
-                if (uuid === newMessage.uuid) {
-                    console.log('новое сообщение уникально и добавлено');
-                    messagesStore.setMessages(data);
-                }
-            });
+            const index = messagesStore.selectedMessages.findIndex(
+                (m) => m.uuid === newMessage.uuid,
+            );
+
+            if (index === -1) {
+                messagesStore.setMessage({ ...newMessage, status: 3 });
+            }
         } else {
-            console.log('чат закрыт');
-            if (typeof ack === 'function') {
+            console.log("чат закрыт");
+            if (typeof ack === "function") {
                 // сообщение получено клиентом
                 ack({ status: 2 });
                 message[0].status = 2;
@@ -86,25 +94,22 @@ const handleIncomingMessage = (newMessage, ack) => {
 
 const startSocket = async () => {
     if (socket.value?.connected || isConnecting.value) return;
-     console.log('startSocket');
+    console.log("startSocket");
     isConnecting.value = true;
     const s = await initSocket(apiToken, authUser?.email);
     socket.value = s;
 
-    s.off('status_update');
-    s.on('status_update', data => {
-        console.log('online');
+    s.off("status_update");
+    s.on("status_update", (data) => {
+        console.log("online");
         console.log(data);
         userStore.updateUserOnlineStatus(data);
     });
-    s.on('connect', () => {
-        console.log('Socket Connected');
+    s.on("connect", () => {
+        console.log("Socket Connected");
         joinRoom(s, authUser?.id);
-      
-        
-       
     });
-/*
+    /*
    
     s.on('status_typing', data => {
 		//console.log('собеседедник печатает');
@@ -115,9 +120,13 @@ const startSocket = async () => {
 */
 
     // Подписка на основной канал
-    unsubscribe = listenSoket(s, "laravel_database_action:privat", (data, ack) => {
-        handleIncomingMessage(data.message, ack);
-    });
+    unsubscribe = listenSoket(
+        s,
+        "laravel_database_action:privat",
+        (data, ack) => {
+            handleIncomingMessage(data.message, ack);
+        },
+    );
 
     isConnecting.value = false;
 };
@@ -129,21 +138,24 @@ const stopSocket = () => {
     //if (timerId.value) clearTimeout(timerId.value);
 };
 
-
-watch(() => props.isReady, (val) => {
-    console.log('socketManager: watch запущен');
-    if (val) {
-        startSocket();
-        console.log('socketManager: startSocket запущен');
-    } else {
-        stopSocket();
-    }
-}, { immediate: true });
+watch(
+    () => props.isReady,
+    (val) => {
+        console.log("socketManager: watch запущен");
+        if (val) {
+            startSocket();
+            console.log("socketManager: startSocket запущен");
+        } else {
+            stopSocket();
+        }
+    },
+    { immediate: true },
+);
 
 // Вместо AppState (React Native) используем Visibility API браузера
 const handleVisibility = () => {
     if (document.hidden) {
-        console.log('Вкладка скрыта');
+        console.log("Вкладка скрыта");
         // stopSocket(); //рвать соединение как в мобилке
     } else {
         //if (props.isReady) startSocket();
@@ -151,12 +163,11 @@ const handleVisibility = () => {
 };
 
 onMounted(() => {
-
-    document.addEventListener('visibilitychange', handleVisibility);
+    document.addEventListener("visibilitychange", handleVisibility);
 });
 
 onUnmounted(() => {
-    document.removeEventListener('visibilitychange', handleVisibility);
+    document.removeEventListener("visibilitychange", handleVisibility);
     stopSocket();
 });
 </script>

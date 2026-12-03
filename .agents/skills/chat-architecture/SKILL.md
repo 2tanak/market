@@ -57,3 +57,20 @@ description: >-
 - `make test_chat` — Feature и Node интеграционные тесты (`MessageRouteTest`, `MessageValidationTest`, `MessageDatabaseSaveTest`, `MessageRedisWriteTest`, `ForceQueueNodeErr`, `PingSuccessNodeOk`, `QueueStopOnStatusTwo`)
 - `make send_message` — Vitest тесты `SocketManager.vue` (`SocketMyMessage.spec.js`, `SocketFriendOpenChat.spec.js`, `SocketFriendElseClosed.spec.js` + `SendMessageAssertAndCleanupTest.php`)
 - `make online_status` — Vitest тесты онлайн/офлайн статусов (`OnlineStatusUliaOnline.spec.js`, `OnlineStatusUliaOffline.spec.js` + `OnlineStatusCleanupTest.php`)
+
+
+## 3. Сквозные цепочки (End-to-End Flows)
+
+### Цепочка 1: Отправка сообщения
+1. `Chat.vue` (`<form @submit.prevent="sendMessage">`) → вызывает `MessagesStore.sendMessage(text, partnerId)`.
+2. `MessagesStore.js` → `POST /api/message` (`{ partner_id, text }`).
+3. `Modules/Chat/routes/api.php` → `MessageController@message`.
+4. `MessageController@message` → создаёт/находит чат (`Chat::firstOrCreate`), сохраняет запись в `messages` со `status = 1`, диспатчит `event(new Privates($message))`.
+5. `server.js` (`subClient` ловит `laravel_database_action:privat`) → если получатель в `user_room_{partner_id}`, шлёт сокет-событие с `timeout(5000)` и ждёт `ack`; если оффлайн или таймаут — дёргает `POST /api/ping` → `CheckMessageDelivery::dispatch()->delay(30s)`.
+
+### Цепочка 2: Прочтение сообщений (Read Mark)
+1. `Chat.vue` (`watch` на `user_partner.chat_id`) → `fetchAndSyncMessages()` → запускает `startReadTimer()` (600 мс).
+2. По таймеру → `POST /api/mark-as-read` с массивом `message_ids` → вызывает `userStore.resetUnread(partnerId)`.
+3. `Modules/Chat/routes/api.php` → `MessageController@readStatus`.
+4. `MessageController@readStatus` → обновляет `messages.status = 3` по `message_ids`, кидает `event(new Privates(..., event_type: 'messages_read'))`.
+5. `server.js` → видит `event_type === 'messages_read'`, сразу шлёт событие в `user_room_{sender_id}` без ожидания `ack`, на фронте у отправителя галочки меняются на статус `3`.

@@ -181,6 +181,28 @@ online_status:
 	docker-compose exec -T php-fpm php artisan test Modules/Chat/tests/Feature/OnlineStatusCleanupTest.php || exit 1; \
 	exit $$NODE_STATUS
 
+# Проверка прочтения сообщений при открытии чата (startReadTimer -> /api/mark-as-read -> SocketManager + очередь) на фейковых данных
+read-mark:
+# Тест 1. Юлия открыла чат (Chat.vue -> startReadTimer), сообщения прочитались и улетели на /api/mark-as-read со status=3
+	@docker-compose exec -T php-fpm php Modules/Chat/tests/Integration/prepare_read_mark.php
+	@NODE_STATUS=0; \
+	docker-compose exec -T node npm run test -- Modules/Chat/tests/Integration/ReadMarkOpenChat.spec.js || NODE_STATUS=$$?; \
+	docker-compose exec -T php-fpm php artisan test Modules/Chat/tests/Feature/ReadMarkAssertAndCleanupTest.php || exit 1; \
+	exit $$NODE_STATUS
+# Тест 2. Уведомление messages_read со status=3 улетело отправителю в SocketManager.vue
+	@docker-compose exec -T php-fpm php Modules/Chat/tests/Integration/prepare_read_mark.php
+	@NODE_STATUS=0; \
+	docker-compose exec -T node npm run test -- Modules/Chat/tests/Integration/ReadMarkSenderNotification.spec.js || NODE_STATUS=$$?; \
+	docker-compose exec -T php-fpm php artisan test Modules/Chat/tests/Feature/ReadMarkAssertAndCleanupTest.php || exit 1; \
+	exit $$NODE_STATUS
+# Тест 3. Очередь CheckMessageDelivery деактивирована после прочтения чата (ключ msg_status и задача в jobs удалены воркером)
+	@docker-compose exec -T php-fpm php Modules/Chat/tests/Integration/prepare_read_mark.php
+	@docker-compose exec -d -T php-fpm php Modules/Chat/tests/Integration/test7_job_accelerator.php
+	@NODE_STATUS=0; \
+	docker-compose exec -T node npm run test -- Modules/Chat/tests/Integration/ReadMarkQueueDeactivated.spec.js || NODE_STATUS=$$?; \
+	docker-compose exec -T php-fpm php artisan test Modules/Chat/tests/Feature/ReadMarkAssertAndCleanupTest.php || exit 1; \
+	exit $$NODE_STATUS
+
 # Проверка работоспособности сервисов (queue-worker, node server, vite)
 check_service:
 	docker-compose exec -T php-fpm php artisan test tests/Feature/ServiceHealthTest.php

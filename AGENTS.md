@@ -80,3 +80,62 @@
 - Не записывать в этот файл пароли, токены, ключи API и другие секреты.
 - По просьбе пользователя пополнять и актуализировать этот файл новыми правилами и договоренностями по проекту, и **сразу автоматически делать коммит `AGENTS.md`** после каждого его изменения.
 - Отправлять коммиты на удалённую ветку (`git push`) только по явной просьбе пользователя.
+
+
+## Правила навигации и короткие алиасы файлов
+
+Если пользователь упоминает короткое имя файла (без полного пути), **НЕ запускай глобальный поиск (`find` / `grep`) по проекту** — сразу открывай точный путь из таблицы ниже:
+
+| Короткий алиас | Точный путь от корня проекта (`market/`) |
+| :--- | :--- |
+| `chat.vue` | `laravel/Modules/Chat/resources/assets/js/components/Chat.vue` |
+| `chats.vue` | `laravel/Modules/Chat/resources/assets/js/components/Chats.vue` |
+| `socketmanager` / `SocketManager.vue` | `laravel/resources/js/socket/SocketManager.vue` |
+| `socketservice` / `socketService.js` | `laravel/resources/js/socket/socketService.js` |
+| `server.js` | `laravel/server.js` |
+| `MessageController` | `laravel/Modules/Chat/app/Http/Controllers/MessageController.php` |
+| `MessagesController` | `laravel/Modules/Chat/app/Http/Controllers/MessagesController.php` |
+| `UsersController` | `laravel/Modules/Chat/app/Http/Controllers/UsersController.php` |
+| `TokenService` | `laravel/Modules/Auth/app/Services/TokenService.php` |
+| `CheckMessageDelivery` | `laravel/Modules/Chat/app/Jobs/CheckMessageDelivery.php` |
+| `chat api` / `routes` | `laravel/Modules/Chat/routes/api.php` |
+| `userStore` | `laravel/Modules/Chat/resources/assets/js/stores/userStore.js` |
+| `MessagesStore` | `laravel/Modules/Chat/resources/assets/js/stores/MessagesStore.js` |
+| `onlineStore` | `laravel/Modules/Chat/resources/assets/js/stores/onlineStore.js` |
+| `ChatTestSnapshot` | `laravel/Modules/Chat/tests/Support/ChatTestSnapshot.php` |
+
+
+## Правила сохранения архитектуры и сквозных цепочек (Flow)
+
+1. **Сначала читай Skills:** Перед анализом любого модуля или фичи сначала проверь `.agents/skills/<имя-модуля>/SKILL.md`. Если цепочка вызовов там уже описана — опирайся на неё и открывай только те файлы и строки, которые нужно изменить. Не перечитывай всю цепочку с нуля.
+2. **Фиксация новой цепочки за один проход:** Когда пользователь просит разобраться с новой фичей, починить сквозной баг или пишет «зафиксируй цепочку / обнови скилл», пройди путь один раз и запиши в `.agents/skills/<модуль>/SKILL.md` в формате сквозного потока:
+   - **Триггер в шаблоне (`*.vue`):** событие (`@click`, `watch`, `onMounted`) и вызываемая функция.
+   - **Фронтенд-слой (Store / Socket):** метод Pinia-стора, axios-запрос (метод + URL) или `socket.emit(...)`.
+   - **Backend-маршрут (`routes/api.php`):** HTTP-метод, URI, middleware (`auth:sanctum`) и экшен контроллера.
+   - **Контроллер и сервисы (`Controller@method`):** валидация (`FormRequest`), сервис/модель, изменение колонок в БД/Redis, события (`Event` / `Job`).
+   - **Обратный отклик:** что возвращается в JSON или улетает в сокет-канал и как обновляется UI.
+3. **Поддержка актуальности:** После любых правок в маршрутах, сигнатурах методов, статусах или событиях кратко обнови соответствующую цепочку в `SKILL.md`, чтобы карта не устаревала.
+
+
+
+## Автоматическое ведение карты архитектуры и цепочек (Autonomous Skills Sync)
+
+Ты обязан самостоятельно поддерживать актуальную карту всех сквозных цепочек проекта в `.agents/skills/` **без дополнительных напоминаний от пользователя**.
+
+### Триггеры срабатывания (делай это автоматически в конце задачи):
+1. **Создан новый функционал** (новый маршрут, метод контроллера, Vue-компонент, метод Store, сокет-событие, Job или новая цепочка взаимодействия).
+2. **Изменена существующая цепочка** (поменялись имена функций, аргументы, статусы, API-эндпоинты, события или схема БД/Redis).
+3. **Ты впервые разобрался в модуле/фиче**, которой ещё нет в `.agents/skills/`.
+
+### Алгоритм твоих действий:
+1. **Проверь наличие скилла:** посмотри папку `.agents/skills/<имя-модуля>-architecture/SKILL.md` (например: `chat-architecture`, `auth-architecture`, `entity-architecture`, `admin-architecture`).
+2. **Создай или обнови молча, без лишних вопросов:**
+   - Если скилла для этого модуля ещё нет — создай `.agents/skills/<модуль>-architecture/SKILL.md` с валидным YAML-заголовком (`name`, `description`) и таблицей алиасов файлов.
+   - Если скилл уже есть — допиши или обнови только затронутую цепочку в разделе `## Сквозные цепочки (End-to-End Flows)`.
+3. **Формат записи каждой цепочки (строго сжато, без воды):**
+   - `Шаблон (*.vue):` событие (`@click`, `watch`, `onMounted`) → имя функции
+   - `Frontend (Store / Socket):` метод стора / `axios` (`METHOD /api/...`) / `socket.emit(...)`
+   - `Route (api.php):` `METHOD /api/...` → `Controller@method`
+   - `Backend (Controller / Service / Job):` ключевая логика, изменения в БД/Redis, диспатч `Event` / `Job`
+   - `Отклик / UI:` возвращаемый JSON или сокет-событие и обновление стора
+4. **Краткий отчёт:** в финальном ответе пользователю одной строкой укажи, какой файл в `.agents/skills/` был создан или обновлён.

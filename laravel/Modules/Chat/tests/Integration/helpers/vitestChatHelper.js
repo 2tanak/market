@@ -78,3 +78,38 @@ export function waitMountedSocketReady(socket) {
         });
     });
 }
+
+export async function loadFakeReadMarkUsers(cmdRedis) {
+    const raw = await cmdRedis.get('laravel_database_read_mark:users');
+    if (!raw) {
+        throw new Error('Не найдены фейковые пользователи в Redis (read_mark:users)');
+    }
+    return JSON.parse(raw);
+}
+
+export function configureGlobalAxios(token) {
+    const prevBaseURL = axios.defaults.baseURL;
+    const prevAdapter = axios.defaults.adapter;
+    const prevAuth = axios.defaults.headers.common['Authorization'];
+    const prevAccept = axios.defaults.headers.common['Accept'];
+
+    axios.defaults.baseURL = API_URL;
+    axios.defaults.adapter = 'http';
+    axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+    axios.defaults.headers.common['Accept'] = 'application/json';
+
+    return () => {
+        axios.defaults.baseURL = prevBaseURL;
+        axios.defaults.adapter = prevAdapter;
+        if (prevAuth === undefined) {
+            delete axios.defaults.headers.common['Authorization'];
+        } else {
+            axios.defaults.headers.common['Authorization'] = prevAuth;
+        }
+        if (prevAccept === undefined) {
+            delete axios.defaults.headers.common['Accept'];
+        } else {
+            axios.defaults.headers.common['Accept'] = prevAccept;
+        }
+    };
+}
