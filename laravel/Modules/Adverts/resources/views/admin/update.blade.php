@@ -1,10 +1,6 @@
-@extends('admin::layouts.master')
-@section('title', $title)
-@section('css_block')
-@parent
-<link rel="stylesheet" href="/lib/tom-select/bootstrap5.min.css">
-<link rel="stylesheet" href="/lib/scropper/scropper.css">
-@endsection
+
+@extends('adverts::layouts.master')
+
 
 @section('content')
 <div class="content-update">
@@ -37,6 +33,7 @@
 @endsection
  @section('js_block')
    @parent
-   @vite(['Modules/Adverts/resources/assets/js/app.js'])
+ 
   @endsection
+
 

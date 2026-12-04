@@ -1,4 +1,9 @@
 @php
+    $options = old('options', is_array($model->options ?? null) ? $model->options : []);
+    if (! is_array($options)) {
+        $options = [];
+    }
+
     $types = [
         'text' => 'Текст (text)',
         'number' => 'Число (number)',
@@ -7,11 +12,6 @@
         'checkbox' => 'Флажок (checkbox)',
     ];
     $selectedType = old('type', $model->type ?: 'text');
-
-    $rawOptions = old('options', is_array($model->options) ? implode("\n", $model->options) : '');
-    if (is_array($rawOptions)) {
-        $rawOptions = implode("\n", $rawOptions);
-    }
 @endphp
 
 <div class="admin-form">
@@ -36,11 +36,7 @@
                 <strong>{{ $errors->first('type') }}</strong>
             </span>
         @endif
-        <select
-            name="type"
-            id="type"
-            class="form-select"
-            onchange="document.getElementById('attribute-options-group').style.display = this.value === 'select' ? 'flex' : 'none';">
+        <select name="type" id="type" class="form-select">
             @foreach ($types as $typeKey => $typeLabel)
                 <option value="{{ $typeKey }}" {{ (string) $selectedType === (string) $typeKey ? 'selected' : '' }}>
                     {{ $typeLabel }}
@@ -50,20 +46,22 @@
     </div>
     <br>
 
-    <div
-        id="attribute-options-group"
-        class="form-group"
-        style="{{ $selectedType === 'select' ? '' : 'display: none;' }}">
-        <label for="options">Варианты для списка (по одному на строку или через запятую)</label>
+    <div class="form-group" id="options-wrapper" style="{{ $selectedType === 'select' ? 'display: block;' : 'display: none;' }} margin-top: 15px;">
+        <label><b>Варианты списка</b></label>
         @if ($errors->has('options'))
             <span class="help-block">
                 <strong>{{ $errors->first('options') }}</strong>
             </span>
         @endif
-        <textarea
-            class="form-control form-textarea"
-            id="options"
-            name="options"
-            placeholder="Например:&#10;64 ГБ&#10;128 ГБ&#10;256 ГБ">{{ $rawOptions }}</textarea>
+        <div id="options-list">
+            @foreach ($options as $option)
+                <div class="option-row" style="display: flex; gap: 8px; margin-bottom: 8px;">
+                    <input type="text" name="options[]" value="{{ $option }}" class="form-control" placeholder="Значение...">
+                    <button type="button" class="btn btn-danger remove-option">✕</button>
+                </div>
+            @endforeach
+        </div>
+
+        <button type="button" id="add-option" class="btn btn-secondary" style="margin-top: 5px;">+ Добавить вариант</button>
     </div>
 </div>

@@ -5,8 +5,8 @@ namespace Modules\Adverts\Http\Controllers;
 use Illuminate\Routing\Controller;
 use Modules\Admin\Traits\MainCrudMethod;
 use Modules\Adverts\Actions\Category\DeleteAction as ModelDeleteAction;
-use Modules\Adverts\Actions\Category\UpdateAction as ModelCreateAction;
-use Modules\Adverts\Actions\Category\UpdateAction as ModelUpdateAction;
+use Modules\Adverts\Http\Controllers\CategoryUpdateAction as ModelCreateAction;
+use Modules\Adverts\Http\Controllers\CategoryUpdateAction as ModelUpdateAction;
 use Modules\Adverts\Model\Category\Model;
 use Modules\Adverts\Validations\CategoryValidation;
 

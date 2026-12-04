@@ -7,7 +7,7 @@
     $selectedParent = old('parent_id', $model->parent_id);
 
     $attributeOptions = $model->get_attr();
-    $oldAttributes = old('attributes');
+    $oldAttributes = old('attribute_ids');
     if (is_array($oldAttributes)) {
         $selectedAttributes = array_values(array_intersect_key($attributeOptions, array_flip($oldAttributes)));
     } else {
@@ -51,7 +51,7 @@
     <br>
 
     @include('admin::components.select', [
-        'title' => 'attributes[]',
+        'title' => 'attribute_ids[]',
         'id' => 'attributes',
         'class' => 'form-select',
         'multiple' => true,

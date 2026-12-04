@@ -2,7 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Adverts\Http\Controllers\AdvertsController;
-use Modules\Adverts\Http\Controllers\CategoryAttributesController;
+use Modules\Adverts\Http\Controllers\Api\CategoryAttributesController;
 
 Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('categories/{category}/attributes', [CategoryAttributesController::class, 'attributes'])

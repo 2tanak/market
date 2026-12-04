@@ -25,6 +25,37 @@ class Model extends ModelParent
 
     protected $filter_class = Filter::class;
 
+    public function setOptionsAttribute(mixed $value): void
+    {
+        if ($value === null || $value === '') {
+            $this->attributes['options'] = null;
+
+            return;
+        }
+
+        if (is_string($value)) {
+            $decoded = json_decode($value, true);
+            $items = (json_last_error() === JSON_ERROR_NONE && is_array($decoded))
+                ? $decoded
+                : (preg_split('/[\r\n,]+/', $value) ?: []);
+        } elseif (is_array($value)) {
+            $items = $value;
+        } else {
+            $this->attributes['options'] = null;
+
+            return;
+        }
+
+        $cleaned = array_values(array_filter(
+            array_map(static fn ($item) => trim((string) $item), $items),
+            static fn ($item) => $item !== ''
+        ));
+
+        $this->attributes['options'] = empty($cleaned)
+            ? null
+            : json_encode($cleaned, JSON_UNESCAPED_UNICODE);
+    }
+
     public function categories(): BelongsToMany
     {
         return $this->belongsToMany(Category::class, 'attribute_category', 'attribute_id', 'ads_category_id');

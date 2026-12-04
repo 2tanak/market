@@ -38,4 +38,60 @@
 
 @section('js_block')
 @parent
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const typeSelect = document.querySelector('[name="type"]');
+    const wrapper = document.getElementById('options-wrapper');
+    const list = document.getElementById('options-list');
+    const addBtn = document.getElementById('add-option');
+
+    if (!typeSelect || !wrapper || !list || !addBtn) {
+        return;
+    }
+
+    const createRow = (val = '') => {
+        const div = document.createElement('div');
+        div.className = 'option-row';
+        div.style.cssText = 'display: flex; gap: 8px; margin-bottom: 8px;';
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.name = 'options[]';
+        input.value = val;
+        input.className = 'form-control';
+        input.placeholder = 'Значение...';
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'btn btn-danger remove-option';
+        removeBtn.textContent = '✕';
+
+        div.appendChild(input);
+        div.appendChild(removeBtn);
+        list.appendChild(div);
+    };
+
+    const toggle = () => {
+		const optionTypes = ['select', 'checkbox'];
+		
+        const hasOptions = optionTypes.includes(typeSelect.value);
+        wrapper.style.display = hasOptions ? 'block' : 'none';
+        if (hasOptions && list.children.length === 0) {
+           createRow();
+        }
+    };
+
+    addBtn.addEventListener('click', () => createRow());
+
+    list.addEventListener('click', (e) => {
+        const removeBtn = e.target.closest('.remove-option');
+        if (removeBtn) {
+            removeBtn.closest('.option-row')?.remove();
+        }
+    });
+
+    typeSelect.addEventListener('change', toggle);
+    toggle();
+});
+</script>
 @endsection

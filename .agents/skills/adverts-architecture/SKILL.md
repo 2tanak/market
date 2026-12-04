@@ -11,8 +11,9 @@ description: Полная карта файлов, моделей, валида�
 | :--- | :--- | :--- |
 | `Adverts StartController` | `laravel/Modules/Adverts/app/Http/Controllers/StartController.php` | Админский CRUD-контроллер объявлений (`use MainCrudMethod`) |
 | `CategoryController` | `laravel/Modules/Adverts/app/Http/Controllers/CategoryController.php` | Админский CRUD-контроллер категорий `ads_categories` (`use MainCrudMethod`) |
-| `CategoryValidation` | `laravel/Modules/Adverts/app/Validations/CategoryValidation.php` | Правила валидации формы категорий (`name`, `slug`, `parent_id`) |
-| `Category UpdateAction` | `laravel/Modules/Adverts/app/Actions/Category/UpdateAction.php` | Сохранение/обновление `ads_categories`, автогенерация уникального `slug` и `relTrans` |
+| `CategoryUpdateAction` | `laravel/Modules/Adverts/app/Http/Controllers/CategoryUpdateAction.php` | Расширение `Actions\Category\UpdateAction`: синхронизация `attribute_ids` в `attribute_category` |
+| `CategoryValidation` | `laravel/Modules/Adverts/app/Validations/CategoryValidation.php` | Правила валидации формы категорий (`name`, `slug`, `parent_id`, `attribute_ids`) |
+| `Category UpdateAction` | `laravel/Modules/Adverts/app/Actions/Category/UpdateAction.php` | Базовое сохранение/обновление `ads_categories`, автогенерация уникального `slug` и `relTrans` |
 | `Category DeleteAction` | `laravel/Modules/Adverts/app/Actions/Category/DeleteAction.php` | Удаление категории и её переводов `relTrans` |
 | `categories views` | `laravel/Modules/Adverts/resources/views/admin/categories/` | Шаблоны CRUD категорий (`index`, `create`, `update`, `__form`) |
 | `AttributeController` | `laravel/Modules/Adverts/app/Http/Controllers/AttributeController.php` | Админский CRUD-контроллер атрибутов `attributes` (`use MainCrudMethod`) |
@@ -32,7 +33,7 @@ description: Полная карта файлов, моделей, валида�
 | `Adverts RouteServiceProvider` | `laravel/Modules/Adverts/app/Providers/RouteServiceProvider.php` | Привязка `Route::model('advert', Listing\Model::class)` и регистрация маршрутов |
 | `Adverts web routes` | `laravel/Modules/Adverts/routes/web.php` | Админские маршруты `Route::resource('adverts', StartController::class)` под `/admin` |
 | `Adverts api routes` | `laravel/Modules/Adverts/routes/api.php` | API-маршруты модуля (`GET /api/categories/{category}/attributes` и v1 resource) |
-| `CategoryAttributesController` | `laravel/Modules/Adverts/app/Http/Controllers/CategoryAttributesController.php` | Возвращает динамические атрибуты выбранной категории для Vue-формы |
+| `CategoryAttributesController` | `laravel/Modules/Adverts/app/Http/Controllers/Api/CategoryAttributesController.php` | API JSON-контроллер: возвращает динамические атрибуты выбранной категории для Vue-формы |
 | `AdminListingCreate.vue` | `laravel/Modules/Adverts/resources/assets/js/componets/AdminListingCreate.vue` | Vue 3 SFC-компонент динамических полей `properties[slug]` по `type` атрибута |
 | `adverts app.js` | `laravel/Modules/Adverts/resources/assets/js/app.js` | Точка входа Vite: регистрация `admin-listing-create` и монтирование на `#app` |
 | `adverts index.blade.php` | `laravel/Modules/Adverts/resources/views/admin/index.blade.php` | Таблица объявлений с пагинацией и меню действий |
@@ -74,13 +75,13 @@ description: Полная карта файлов, моделей, валида�
 - `Отклик / UI:` JSON `{ data: { category_id, attributes: [{ id, name, slug, type, options }] } }` → компонент рендерит инпуты `name="properties[slug]"` в зависимости от `type` (`select`, `number`/`integer`, `checkbox`, `text`) и подставляет сохранённые значения/ошибки валидации
 
 ### 6. CRUD категорий объявлений в админке
-- `Шаблон (sidebar.blade.php → adverts::admin.categories.*):` ссылка «Объявления → Категории» (`route('categories.index')`), список категорий (`index.blade.php`), форма создания/редактирования (`update.blade.php` + `__form.blade.php`: `name`, `slug`, `parent_id`, мультиселект `attributes[]` через `@include('admin::components.select')` с опциями из `$model->get_attr()` в `Category\Presenter`)
+- `Шаблон (sidebar.blade.php → adverts::admin.categories.*):` ссылка «Объявления → Категории» (`route('categories.index')`), список категорий (`index.blade.php`), форма создания/редактирования (`update.blade.php` с `TomSelect` + `__form.blade.php`: `name`, `slug`, `parent_id`, мультиселект `attribute_ids[]` через `@include('admin::components.select')` с опциями из `$model->get_attr()` в `Category\Presenter`)
 - `Route (Modules/Adverts/routes/web.php):` `Route::resource('categories', CategoryController::class)` под `/admin` (`auth.admin`, `Route::model('category', Category\Model::class)`)
-- `Backend (Controller / Validation / Action):` `CategoryController` (`MainCrudMethod`) → `CategoryValidation` → `Category\UpdateAction` (автогенерация уникального `slug`, `attributes()->sync(...)`) / `Category\DeleteAction` (`attributes()->detach()`)
+- `Backend (Controller / Validation / Action):` `CategoryController` (`MainCrudMethod`) → `CategoryValidation` → `Http\Controllers\CategoryUpdateAction` (наследник `Actions\Category\UpdateAction`, вызывает `parent::run()` и `$this->model->attributes()->sync($this->request->attribute_ids)`) / `Category\DeleteAction` (`attributes()->detach()`)
 - `Отклик / UI:` рендер `adverts::admin.categories.index` с пагинацией или редирект с flash-уведомлением `session('success')`
 
 ### 7. CRUD атрибутов объявлений в админке
-- `Шаблон (sidebar.blade.php → adverts::admin.attributes.*):` ссылка «Объявления → Атрибуты» (`route('attributes.index')`), список атрибутов (`index.blade.php`), форма создания/редактирования (`update.blade.php` + `__form.blade.php`: `name`, `slug`, `type`, `options`)
+- `Шаблон (sidebar.blade.php → adverts::admin.attributes.*):` ссылка «Объявления → Атрибуты» (`route('attributes.index')`), список атрибутов (`index.blade.php`), форма создания/редактирования (`update.blade.php` со скриптом добавления/удаления строк `options[]` + `__form.blade.php`: `name`, `slug`, `type`, динамические поля `options[]` для `select`)
 - `Route (Modules/Adverts/routes/web.php):` `Route::resource('attributes', AttributeController::class)` под `/admin` (`auth.admin`, `Route::model('attribute', Attribute\Model::class)`)
-- `Backend (Controller / Validation / Action):` `AttributeController` (`MainCrudMethod`) → `AttributeValidation` → `Attribute\UpdateAction` (автогенерация `slug`, нормализация `options` для `select`) / `Attribute\DeleteAction`
+- `Backend (Controller / Validation / Action / Model):` `AttributeController` (`MainCrudMethod`) → `AttributeValidation` → `Attribute\UpdateAction` (автогенерация `slug`, очистка `options` для `select`) → мутатор `Attribute\Model::setOptionsAttribute` (гарантирует хранение валидного JSON `JSON_UNESCAPED_UNICODE` или `null`) / `Attribute\DeleteAction`
 - `Отклик / UI:` рендер `adverts::admin.attributes.index` с пагинацией или редирект с flash-уведомлением `session('success')`

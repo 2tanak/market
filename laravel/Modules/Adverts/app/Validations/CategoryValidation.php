@@ -24,6 +24,8 @@ class CategoryValidation implements ValidationInterface
                 Rule::unique('ads_categories', 'slug')->ignore($id),
             ],
             'parent_id' => $parentRules,
+            'attribute_ids' => ['nullable', 'array'],
+            'attribute_ids.*' => ['integer', 'exists:attributes,id'],
             'attributes' => ['nullable', 'array'],
             'attributes.*' => ['integer', 'exists:attributes,id'],
         ];
@@ -38,6 +40,7 @@ class CategoryValidation implements ValidationInterface
             'slug.max' => 'Slug не должен превышать 255 символов.',
             'parent_id.exists' => 'Выбранная родительская категория не найдена.',
             'parent_id.not_in' => 'Категория не может быть родительской сама для себя.',
+            'attribute_ids.*.exists' => 'Выбран несуществующий атрибут.',
             'attributes.*.exists' => 'Выбран несуществующий атрибут.',
         ];
     }

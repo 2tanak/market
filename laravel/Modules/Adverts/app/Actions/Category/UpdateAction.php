@@ -28,10 +28,9 @@ class UpdateAction
         DB::transaction(function () {
             $validated = $this->validator
                 ? $this->validator->validated()
-                : $this->request->only(['name', 'slug', 'parent_id', 'attributes']);
+                : $this->request->only(['name', 'slug', 'parent_id']);
 
-            $attributeIds = $validated['attributes'] ?? [];
-            unset($validated['attributes']);
+            unset($validated['attributes'], $validated['attribute_ids']);
 
             if (array_key_exists('parent_id', $validated) && $validated['parent_id'] === '') {
                 $validated['parent_id'] = null;
@@ -58,10 +57,6 @@ class UpdateAction
             } else {
                 $this->model->fill($validated);
                 $this->model->save();
-            }
-
-            if (method_exists($this->model, 'attributes')) {
-                $this->model->attributes()->sync($attributeIds);
             }
         });
     }

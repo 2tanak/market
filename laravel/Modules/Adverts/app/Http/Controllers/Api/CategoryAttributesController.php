@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\Adverts\Http\Controllers;
+namespace Modules\Adverts\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;

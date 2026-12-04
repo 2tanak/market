@@ -1,10 +1,4 @@
-@extends('admin::layouts.master')
-@section('title', $title)
-@section('css_block')
-@parent
-<link rel="stylesheet" href="/lib/tom-select/bootstrap5.min.css">
-<link rel="stylesheet" href="/lib/scropper/scropper.css">
-@endsection
+@extends('adverts::layouts.master')
 
 @section('content')
 <div class="content-update">
@@ -38,4 +32,16 @@
 
 @section('js_block')
 @parent
+<script src="{{ asset('lib/tom-select/tom-select.complete.min.js') }}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const attributesSelect = document.getElementById('attributes');
+        if (attributesSelect && window.TomSelect) {
+            new TomSelect(attributesSelect, {
+                plugins: ['remove_button'],
+                create: false,
+            });
+        }
+    });
+</script>
 @endsection
