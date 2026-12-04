@@ -6,21 +6,18 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('attribute_category', function (Blueprint $table) {
             $table->id();
-            
-            $table->timestamps();
+            $table->foreignId('ads_category_id')->constrained('ads_categories')->cascadeOnDelete();
+            $table->foreignId('attribute_id')->constrained('attributes')->cascadeOnDelete();
+            $table->boolean('is_required')->default(false);
+            $table->unsignedSmallInteger('sort_order')->default(0);
+            $table->unique(['ads_category_id', 'attribute_id']);
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('attribute_category');
