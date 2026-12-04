@@ -15,6 +15,11 @@ description: Полная карта файлов, моделей, валида�
 | `Category UpdateAction` | `laravel/Modules/Adverts/app/Actions/Category/UpdateAction.php` | Сохранение/обновление `ads_categories`, автогенерация уникального `slug` и `relTrans` |
 | `Category DeleteAction` | `laravel/Modules/Adverts/app/Actions/Category/DeleteAction.php` | Удаление категории и её переводов `relTrans` |
 | `categories views` | `laravel/Modules/Adverts/resources/views/admin/categories/` | Шаблоны CRUD категорий (`index`, `create`, `update`, `__form`) |
+| `AttributeController` | `laravel/Modules/Adverts/app/Http/Controllers/AttributeController.php` | Админский CRUD-контроллер атрибутов `attributes` (`use MainCrudMethod`) |
+| `AttributeValidation` | `laravel/Modules/Adverts/app/Validations/AttributeValidation.php` | Правила валидации формы атрибутов (`name`, `slug`, `type`, `options`, `category_ids`) |
+| `Attribute UpdateAction` | `laravel/Modules/Adverts/app/Actions/Attribute/UpdateAction.php` | Сохранение/обновление `attributes`, нормализация `options`, автогенерация `slug` и `sync` категорий |
+| `Attribute DeleteAction` | `laravel/Modules/Adverts/app/Actions/Attribute/DeleteAction.php` | Отвязка категорий (`detach`), удаление переводов `relTrans` и атрибута |
+| `attributes views` | `laravel/Modules/Adverts/resources/views/admin/attributes/` | Шаблоны CRUD атрибутов (`index`, `create`, `update`, `__form`) |
 | `AdvertsController` | `laravel/Modules/Adverts/app/Http/Controllers/AdvertsController.php` | Базовый ресурсный контроллер (API v1 stub) |
 | `Listing Model` | `laravel/Modules/Adverts/app/Model/Listing/Model.php` | Модель таблицы `listings` (`category`, `user`, `files`, `relTrans`) |
 | `Listing Filter` | `laravel/Modules/Adverts/app/Model/Listing/Filter.php` | Фильтрация `listings` по `status` и `ads_category_id` |
@@ -69,7 +74,13 @@ description: Полная карта файлов, моделей, валида�
 - `Отклик / UI:` JSON `{ data: { category_id, attributes: [{ id, name, slug, type, options }] } }` → компонент рендерит инпуты `name="properties[slug]"` в зависимости от `type` (`select`, `number`/`integer`, `checkbox`, `text`) и подставляет сохранённые значения/ошибки валидации
 
 ### 6. CRUD категорий объявлений в админке
-- `Шаблон (sidebar.blade.php → adverts::admin.categories.*):` ссылка «Объявления → Категории» (`route('categories.index')`), список категорий (`index.blade.php`), форма создания/редактирования (`update.blade.php` + `__form.blade.php`: `name`, `slug`, `parent_id`)
+- `Шаблон (sidebar.blade.php → adverts::admin.categories.*):` ссылка «Объявления → Категории» (`route('categories.index')`), список категорий (`index.blade.php`), форма создания/редактирования (`update.blade.php` + `__form.blade.php`: `name`, `slug`, `parent_id`, мультиселект `attributes[]` через `@include('admin::components.select')` с опциями из `$model->get_attr()` в `Category\Presenter`)
 - `Route (Modules/Adverts/routes/web.php):` `Route::resource('categories', CategoryController::class)` под `/admin` (`auth.admin`, `Route::model('category', Category\Model::class)`)
-- `Backend (Controller / Validation / Action):` `CategoryController` (`MainCrudMethod`) → `CategoryValidation` → `Category\UpdateAction` (автогенерация уникального `slug` при пустом поле) / `Category\DeleteAction`
+- `Backend (Controller / Validation / Action):` `CategoryController` (`MainCrudMethod`) → `CategoryValidation` → `Category\UpdateAction` (автогенерация уникального `slug`, `attributes()->sync(...)`) / `Category\DeleteAction` (`attributes()->detach()`)
 - `Отклик / UI:` рендер `adverts::admin.categories.index` с пагинацией или редирект с flash-уведомлением `session('success')`
+
+### 7. CRUD атрибутов объявлений в админке
+- `Шаблон (sidebar.blade.php → adverts::admin.attributes.*):` ссылка «Объявления → Атрибуты» (`route('attributes.index')`), список атрибутов (`index.blade.php`), форма создания/редактирования (`update.blade.php` + `__form.blade.php`: `name`, `slug`, `type`, `options`)
+- `Route (Modules/Adverts/routes/web.php):` `Route::resource('attributes', AttributeController::class)` под `/admin` (`auth.admin`, `Route::model('attribute', Attribute\Model::class)`)
+- `Backend (Controller / Validation / Action):` `AttributeController` (`MainCrudMethod`) → `AttributeValidation` → `Attribute\UpdateAction` (автогенерация `slug`, нормализация `options` для `select`) / `Attribute\DeleteAction`
+- `Отклик / UI:` рендер `adverts::admin.attributes.index` с пагинацией или редирект с flash-уведомлением `session('success')`

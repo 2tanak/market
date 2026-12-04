@@ -4,6 +4,7 @@ namespace Modules\Adverts\Providers;
 
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Route;
+use Modules\Adverts\Model\Attribute\Model as AttributeModel;
 use Modules\Adverts\Model\Category\Model as CategoryModel;
 use Modules\Adverts\Model\Listing\Model;
 
@@ -20,6 +21,7 @@ class RouteServiceProvider extends ServiceProvider
     {
         Route::model('advert', Model::class);
         Route::model('category', CategoryModel::class);
+        Route::model('attribute', AttributeModel::class);
         parent::boot();
     }
 

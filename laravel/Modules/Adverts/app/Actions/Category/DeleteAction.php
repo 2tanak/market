@@ -19,6 +19,10 @@ class DeleteAction
 
     public function run(): void
     {
+        if (method_exists($this->model, 'attributes')) {
+            $this->model->attributes()->detach();
+        }
+
         if (method_exists($this->model, 'relTrans')) {
             $this->model->relTrans()->delete();
         }

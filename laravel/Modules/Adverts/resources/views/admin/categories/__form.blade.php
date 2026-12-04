@@ -5,6 +5,16 @@
         ->pluck('name', 'id');
 
     $selectedParent = old('parent_id', $model->parent_id);
+
+    $attributeOptions = $model->get_attr();
+    $oldAttributes = old('attributes');
+    if (is_array($oldAttributes)) {
+        $selectedAttributes = array_values(array_intersect_key($attributeOptions, array_flip($oldAttributes)));
+    } else {
+        $selectedAttributes = $model?->exists
+            ? $model->attributes()->pluck('attributes.name')->toArray()
+            : [];
+    }
 @endphp
 
 <div class="admin-form">
@@ -39,4 +49,14 @@
         </select>
     </div>
     <br>
+
+    @include('admin::components.select', [
+        'title' => 'attributes[]',
+        'id' => 'attributes',
+        'class' => 'form-select',
+        'multiple' => true,
+        'placeholder' => 'Выберите атрибуты...',
+        'option' => $attributeOptions,
+        'value' => $selectedAttributes,
+    ])
 </div>

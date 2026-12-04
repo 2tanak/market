@@ -31,6 +31,9 @@
       <a href="{{ route('categories.index') }}" class="{{ request()->routeIs('categories.*') ? 'active' : '' }}">
             Категории
       </a>
+      <a href="{{ route('attributes.index') }}" class="{{ request()->routeIs('attributes.*') ? 'active' : '' }}">
+            Атрибуты
+      </a>
       
     </div>
   </div>
