@@ -20,6 +20,21 @@
     </div>
   </div>
  <div class="menu-item">
+    <input type="radio" id="adverts" name="accordion" class="menu-radio">
+    <label for="adverts" class="menu-link">Объявления</label>
+    <div 
+	  class='submenu'
+	  >
+      <a href="{{ route('adverts.index') }}" class="{{ request()->routeIs('adverts.*') ? 'active' : '' }}">
+            Объявления
+      </a>
+      <a href="{{ route('categories.index') }}" class="{{ request()->routeIs('categories.*') ? 'active' : '' }}">
+            Категории
+      </a>
+      
+    </div>
+  </div>
+ <div class="menu-item">
     <input type="radio" id="chat" name="accordion" class="menu-radio">
     <label for="chat" class="menu-link">чаты</label>
     <div 

@@ -104,6 +104,11 @@
 | `onlineStore` | `laravel/Modules/Chat/resources/assets/js/stores/onlineStore.js` |
 | `ChatTestSnapshot` | `laravel/Modules/Chat/tests/Support/ChatTestSnapshot.php` |
 | `server.js` | `laravel/server.js` |
+| `AdvertsController` | `laravel\Modules\Adverts\app\Http\Controllers\StartController` |
+| `view adverts` | `laravel\Modules\Adverts\resources\views\admin\` |
+| `routes adverts` | `laravel\Modules\Adverts\routes\` |
+| `model adverts` | `laravel\Modules\Adverts\app\Model\` |
+| `admin sidebar` | `laravel\Modules\Admin\resources\views\__block\sidebar.blade` |
 
 
 ## Правила сохранения архитектуры и сквозных цепочек (Flow)

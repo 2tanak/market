@@ -1,8 +1,12 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\Adverts\Http\Controllers\AdvertsController;
+use Modules\Adverts\Http\Controllers\CategoryController;
+use Modules\Adverts\Http\Controllers\StartController;
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::resource('adverts', AdvertsController::class)->names('adverts');
+Route::group(['middleware' => ['auth.admin']], function () {
+    Route::prefix('admin')->group(function () {
+        Route::resource('adverts', StartController::class);
+        Route::resource('categories', CategoryController::class);
+    });
 });

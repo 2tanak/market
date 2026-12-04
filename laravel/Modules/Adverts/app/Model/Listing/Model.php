@@ -1,0 +1,85 @@
+<?php
+
+namespace Modules\Adverts\Model\Listing;
+
+use App\Models\User;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Modules\Adverts\Model\Category\Model as Category;
+use Modules\Entity\Model\File\Model as File;
+use Modules\Entity\ModelParent;
+
+class Model extends ModelParent
+{
+    use Presenter;
+
+    protected $table = 'listings';
+
+    protected $fillable = [
+        'user_id',
+        'ads_category_id',
+        'title',
+        'description',
+        'price',
+        'status',
+        'properties',
+    ];
+
+    protected $casts = [
+        'price' => 'integer',
+        'properties' => 'array',
+		
+    ];
+
+    protected $filter_class = Filter::class;
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class, 'ads_category_id');
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function files(): MorphMany
+    {
+        return $this->morphMany(File::class, 'fileable');
+    }
+
+    public function transable(): MorphTo
+    {
+        return $this->morphTo();
+    }
+	
+	public function setPropertiesAttribute($value)
+{
+    if (is_array($value)) {
+        $filtered = [];
+
+        foreach ($value as $key => $val) {
+            // 1. Пропускаем пустые строки и null
+            if ($val === null || $val === '') {
+                continue;
+            }
+
+            // 2. Если значение состоит только из цифр (как year или storage) — убираем кавычки намертво
+            if (is_numeric($val) && preg_match('/^\d+$/', $val)) {
+                $val = (int) $val;
+            }
+
+            $filtered[$key] = $val;
+        }
+
+        // Записываем в базу уже чистый, типизированный массив
+        $this->attributes['properties'] = json_encode($filtered);
+    } else {
+        $this->attributes['properties'] = $value;
+    }
+}
+	
+	
+	
+}

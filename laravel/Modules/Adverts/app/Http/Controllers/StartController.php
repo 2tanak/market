@@ -1,0 +1,34 @@
+<?php
+
+namespace Modules\Adverts\Http\Controllers;
+
+use Illuminate\Routing\Controller;
+use Modules\Admin\Traits\MainCrudMethod;
+use Modules\Adverts\Actions\DeleteAction as ModelDeleteAction;
+use Modules\Adverts\Actions\UpdateAction as ModelCreateAction;
+use Modules\Adverts\Actions\UpdateAction as ModelUpdateAction;
+use Modules\Adverts\Model\Listing\Model;
+use Modules\Adverts\Validations\AdvertsValidation;
+
+class StartController extends Controller
+{
+    use MainCrudMethod;
+
+    protected $informers = true;
+
+    protected $view_path = 'adverts::admin';
+
+    protected $route_path = 'adverts';
+
+    protected $title_path = 'title.adverts';
+
+    protected $def_model = Model::class;
+
+    protected $action_create = ModelCreateAction::class;
+
+    protected $action_update = ModelUpdateAction::class;
+
+    protected $action_delete = ModelDeleteAction::class;
+
+    protected $validator_class = AdvertsValidation::class;
+}

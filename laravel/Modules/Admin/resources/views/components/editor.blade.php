@@ -7,11 +7,9 @@
             </span>
         @endif
         
-        <textarea 
-		 class="form-control form-textarea" 
-		 id="{{ $id }}" 
-		 name="{{ $title }}">
-		  {{ $value ? $value : old($title) }}
-		 </textarea>
+        <textarea
+            class="form-control form-textarea"
+            id="{{ $id }}"
+            name="{{ $title }}">{{ $value ? $value : old($title) }}</textarea>
     </div>
 	<br>
