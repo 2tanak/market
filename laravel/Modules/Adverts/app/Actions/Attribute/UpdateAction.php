@@ -32,6 +32,8 @@ class UpdateAction
 
             if (empty($validated['slug'])) {
                 $validated['slug'] = $this->generateUniqueSlug($validated['name'] ?? 'attribute');
+            } elseif (preg_match('/[\p{Cyrillic}]/u', (string) $validated['slug'])) {
+                $validated['slug'] = $this->generateUniqueSlug((string) $validated['slug']);
             }
 
             $validated['options'] = $this->normalizeOptions(

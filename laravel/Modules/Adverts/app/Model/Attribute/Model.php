@@ -3,6 +3,7 @@
 namespace Modules\Adverts\Model\Attribute;
 
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Str;
 use Modules\Adverts\Model\Category\Model as Category;
 use Modules\Entity\ModelParent;
 
@@ -24,6 +25,28 @@ class Model extends ModelParent
     ];
 
     protected $filter_class = Filter::class;
+
+    public function setSlugAttribute(?string $value): void
+    {
+        if ($value === null) {
+            $this->attributes['slug'] = null;
+
+            return;
+        }
+
+        $value = trim($value);
+        if ($value === '') {
+            $this->attributes['slug'] = '';
+
+            return;
+        }
+
+        if (preg_match('/[\p{Cyrillic}]/u', $value)) {
+            $value = Str::slug($value, '_');
+        }
+
+        $this->attributes['slug'] = $value;
+    }
 
     public function setOptionsAttribute(mixed $value): void
     {

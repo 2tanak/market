@@ -92,6 +92,26 @@ class AttributesAdminCrudTest extends TestCase
             $deleteResponse = $this->actingAs($user)->delete(route('attributes.destroy', $created));
             $deleteResponse->assertRedirect(route('attributes.index'));
             $this->assertDatabaseMissing('attributes', ['id' => $created->id]);
+
+            // 9. Транслитерация кириллического slug при сохранении через форму и через модель
+            $cyrillicAttrName = 'Цвет кузова CRUD ' . uniqid();
+            $cyrillicStoreResponse = $this->actingAs($user)->post(route('attributes.store'), [
+                'name' => $cyrillicAttrName,
+                'slug' => 'Цвет кузова тест',
+                'type' => 'text',
+                'options' => '',
+            ]);
+            $cyrillicStoreResponse->assertRedirect(route('attributes.index'));
+
+            $cyrillicCreated = Attribute::where('name', $cyrillicAttrName)->first();
+            $this->assertNotNull($cyrillicCreated);
+            $this->assertSame('cvet_kuzova_test', $cyrillicCreated->slug);
+
+            $modelInstance = new Attribute(['slug' => 'Объём двигателя']);
+            $this->assertSame('obieem_dvigatelia', $modelInstance->slug);
+
+            $latinInstance = new Attribute(['slug' => 'engine-volume']);
+            $this->assertSame('engine-volume', $latinInstance->slug);
         } finally {
             DB::table('attributes')->where('id', '>', $maxAttributeIdBefore)->delete();
             DB::statement('ALTER TABLE attributes AUTO_INCREMENT = ' . ($maxAttributeIdBefore + 1));
