@@ -12,12 +12,12 @@ description: Полная карта файлов, моделей, валида�
 | `Adverts StartController` | `laravel/Modules/Adverts/app/Http/Controllers/StartController.php` | Админский CRUD-контроллер объявлений (`use MainCrudMethod`) |
 | `CategoryController` | `laravel/Modules/Adverts/app/Http/Controllers/CategoryController.php` | Админский CRUD-контроллер категорий `ads_categories` (`use MainCrudMethod`) |
 | `CategoryUpdateAction` | `laravel/Modules/Adverts/app/Http/Controllers/CategoryUpdateAction.php` | Расширение `Actions\Category\UpdateAction`: синхронизация `attribute_ids` в `attribute_category` |
-| `CategoryValidation` | `laravel/Modules/Adverts/app/Validations/CategoryValidation.php` | Правила валидации формы категорий (`name`, `slug`, `parent_id`, `attribute_ids`) |
+| `CategoryValidation` | `laravel/Modules/Adverts/app/Validations/CategoryValidation.php` | Правила валидации формы категорий (`name`, `slug` nullable/`alpha_dash`/`unique`, `parent_id` с `notIn($id)`, `attribute_ids.*` `distinct`) |
 | `Category UpdateAction` | `laravel/Modules/Adverts/app/Actions/Category/UpdateAction.php` | Базовое сохранение/обновление `ads_categories`, автогенерация уникального `slug` и `relTrans` |
 | `Category DeleteAction` | `laravel/Modules/Adverts/app/Actions/Category/DeleteAction.php` | Удаление категории и её переводов `relTrans` |
 | `categories views` | `laravel/Modules/Adverts/resources/views/admin/categories/` | Шаблоны CRUD категорий (`index`, `create`, `update`, `__form`) |
 | `AttributeController` | `laravel/Modules/Adverts/app/Http/Controllers/AttributeController.php` | Админский CRUD-контроллер атрибутов `attributes` (`use MainCrudMethod`) |
-| `AttributeValidation` | `laravel/Modules/Adverts/app/Validations/AttributeValidation.php` | Правила валидации формы атрибутов (`name`, `slug`, `type`, `options`, `category_ids`) |
+| `AttributeValidation` | `laravel/Modules/Adverts/app/Validations/AttributeValidation.php` | Правила валидации формы атрибутов (`name`, `slug` nullable/`alpha_dash`/`max:100`/`unique`, `type`, `options` requiredIf для `select`/`checkbox`, `options.*` `distinct`, `categories.*`) |
 | `Attribute UpdateAction` | `laravel/Modules/Adverts/app/Actions/Attribute/UpdateAction.php` | Сохранение/обновление `attributes`, нормализация `options`, автогенерация `slug` и `sync` категорий |
 | `Attribute DeleteAction` | `laravel/Modules/Adverts/app/Actions/Attribute/DeleteAction.php` | Отвязка категорий (`detach`), удаление переводов `relTrans` и атрибута |
 | `attributes views` | `laravel/Modules/Adverts/resources/views/admin/attributes/` | Шаблоны CRUD атрибутов (`index`, `create`, `update`, `__form`) |
@@ -27,7 +27,7 @@ description: Полная карта файлов, моделей, валида�
 | `Listing Presenter` | `laravel/Modules/Adverts/app/Model/Listing/Presenter.php` | Трейт представления и мультиязычных полей `title`, `description` |
 | `Category Model` | `laravel/Modules/Adverts/app/Model/Category/Model.php` | Модель таблицы `ads_categories` (`parent`, `children`, `listings`, `attributes`) |
 | `Attribute Model` | `laravel/Modules/Adverts/app/Model/Attribute/Model.php` | Модель таблицы `attributes` (`categories` через `attribute_category`) |
-| `AdvertsValidation` | `laravel/Modules/Adverts/app/Validations/AdvertsValidation.php` | Правила и сообщения валидации формы объявлений (`ValidationInterface`) |
+| `AdvertsValidation` | `laravel/Modules/Adverts/app/Validations/AdvertsValidation.php` | Базовые правила (`title`, `ads_category_id`, `price`, `status`, `description` nullable, `properties`) + динамическая валидация `properties.{slug}` по `attribute_category.is_required` и `type` |
 | `Adverts UpdateAction` | `laravel/Modules/Adverts/app/Actions/UpdateAction.php` | Создание и обновление записи в `listings` и переводов `relTrans` |
 | `Adverts DeleteAction` | `laravel/Modules/Adverts/app/Actions/DeleteAction.php` | Удаление записи `listings` вместе с `files` и `relTrans` |
 | `Adverts RouteServiceProvider` | `laravel/Modules/Adverts/app/Providers/RouteServiceProvider.php` | Привязка `Route::model('advert', Listing\Model::class)` и регистрация маршрутов |
@@ -54,6 +54,7 @@ description: Полная карта файлов, моделей, валида�
 - `Route (Modules/Adverts/routes/web.php):` `POST /admin/adverts` (`auth.admin`) → `StartController@store` (`MainCreateMethod::store`)
 - `Backend (Validation / Action):` `AdvertsValidation` проверяет `ads_category_id`, `title`, `description`, `price`, `status` → `Modules\Adverts\Actions\UpdateAction::run()` подставляет `user_id` текущего пользователя, дефолтный `status = 'active'` и сохраняет запись в `listings` в транзакции
 - `Отклик / UI:` редирект на `route('adverts.index')` с flash-уведомлением `session('success')`
+- `Тесты:` `make check_listing` → `laravel/Modules/Adverts/tests/Feature/AdvertsAdminCrudTest.php` (CRUD + JSON `properties` + виртуальные колонки `search_*` + динамическая валидация + откат БД через `ChatTestSnapshot`)
 
 ### 3. Редактирование объявления
 - `Шаблон (adverts::admin.index → adverts::admin.update):` клик «Изменить» (`GET /admin/adverts/{advert}/edit`) → отправка формы `PUT {{ route('adverts.update', $model) }}`
@@ -66,6 +67,7 @@ description: Полная карта файлов, моделей, валида�
 - `Route (Modules/Adverts/routes/web.php):` `DELETE /admin/adverts/{advert}` (`auth.admin`, `Route::model('advert', Listing\Model::class)`) → `StartController@destroy` (`MainDeleteMethod::destroy`)
 - `Backend (Action):` `Modules\Adverts\Actions\DeleteAction::run()` очищает связанные `files` и `relTrans`, удаляет запись из `listings`
 - `Отклик / UI:` редирект на `route('adverts.index')` с flash-уведомлением `session('success')`
+- `Тесты:` `make check_listing` → `laravel/Modules/Adverts/tests/Feature/AdvertsAdminCrudTest.php` (CRUD + JSON `properties` + виртуальные колонки `search_*` + динамическая валидация + откат БД через `ChatTestSnapshot`)
 
 ### 5. Динамическая подгрузка полей `properties` по выбранной категории
 - `Шаблон (__form.blade.php):` `<div id="app">`, `<select id="ads_category_id" onchange="window.dispatchEvent(new CustomEvent('category-changed', {detail: this.value}))">`, лоадер `#dynamic-attributes-loader` и контейнер `#dynamic-attributes-root` (`data-saved`, `data-errors`) с `<admin-listing-create>`
@@ -79,9 +81,11 @@ description: Полная карта файлов, моделей, валида�
 - `Route (Modules/Adverts/routes/web.php):` `Route::resource('categories', CategoryController::class)` под `/admin` (`auth.admin`, `Route::model('category', Category\Model::class)`)
 - `Backend (Controller / Validation / Action):` `CategoryController` (`MainCrudMethod`) → `CategoryValidation` → `Http\Controllers\CategoryUpdateAction` (наследник `Actions\Category\UpdateAction`, вызывает `parent::run()` и `$this->model->attributes()->sync($this->request->attribute_ids)`) / `Category\DeleteAction` (`attributes()->detach()`)
 - `Отклик / UI:` рендер `adverts::admin.categories.index` с пагинацией или редирект с flash-уведомлением `session('success')`
+- `Тесты:` `make check_category` → `laravel/Modules/Adverts/tests/Feature/CategoriesAdminCrudTest.php` (CRUD + синхронизация `attribute_category` + валидация + откат БД через `ChatTestSnapshot`)
 
 ### 7. CRUD атрибутов объявлений в админке
-- `Шаблон (sidebar.blade.php → adverts::admin.attributes.*):` ссылка «Объявления → Атрибуты» (`route('attributes.index')`), список атрибутов (`index.blade.php`), форма создания/редактирования (`update.blade.php` со скриптом добавления/удаления строк `options[]` + `__form.blade.php`: `name`, `slug`, `type`, динамические поля `options[]` для `select`)
+- `Шаблон (sidebar.blade.php → adverts::admin.attributes.*):` ссылка «Объявления → Атрибуты» (`route('attributes.index')`), список атрибутов (`index.blade.php`), форма создания/редактирования (`update.blade.php` со скриптом добавления/удаления строк `options[]` + `__form.blade.php`: `name`, `<select name="slug">` со значениями из `Attribute\Model::DEFAULT_SLUGS`, `type`, динамические поля `options[]` для `select`)
 - `Route (Modules/Adverts/routes/web.php):` `Route::resource('attributes', AttributeController::class)` под `/admin` (`auth.admin`, `Route::model('attribute', Attribute\Model::class)`)
 - `Backend (Controller / Validation / Action / Model):` `AttributeController` (`MainCrudMethod`) → `AttributeValidation` → `Attribute\UpdateAction` (автогенерация/транслитерация уникального `slug`, очистка `options` для `select`) → мутаторы `Attribute\Model::setSlugAttribute` (транслитерация кириллического `slug` в латиницу через `Str::slug(..., '_')`) и `setOptionsAttribute` (гарантирует хранение валидного JSON `JSON_UNESCAPED_UNICODE` или `null`) / `Attribute\DeleteAction`
 - `Отклик / UI:` рендер `adverts::admin.attributes.index` с пагинацией или редирект с flash-уведомлением `session('success')`
+- `Тесты:` `make check_attribute` → `laravel/Modules/Adverts/tests/Feature/AttributesAdminCrudTest.php` (CRUD + валидация + откат БД через `ChatTestSnapshot`)

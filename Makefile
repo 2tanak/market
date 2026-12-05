@@ -208,6 +208,21 @@ read-mark:
 check_service:
 	docker-compose exec -T php-fpm php artisan test tests/Feature/ServiceHealthTest.php
 
+# Проверка CRUD и валидации атрибутов модуля Adverts (создание, обновление, удаление, откат БД)
+check_attribute:
+	docker-compose exec -T php-fpm php artisan test Modules/Adverts/tests/Feature/AttributesAdminCrudTest.php
+
+# Проверка CRUD и валидации категорий модуля Adverts (создание, обновление, удаление, pivot attribute_category, откат БД)
+check_category:
+	docker-compose exec -T php-fpm php artisan test Modules/Adverts/tests/Feature/CategoriesAdminCrudTest.php
+
+# Проверка CRUD, валидации и виртуальных колонок объявлений модуля Adverts (создание, обновление, удаление, properties, откат БД)
+check_listing:
+	docker-compose exec -T php-fpm php artisan test Modules/Adverts/tests/Feature/AdvertsAdminCrudTest.php
+
+# Последовательный запуск всех тестов модуля Adverts (атрибуты, категории, объявления)
+test_adverts: check_attribute check_category check_listing
+
 # Живая пошаговая трассировка цепочки чата в консоли терминала (Ctrl+C для выхода)
 trace_chat:
 	docker-compose exec node node --env-file=./.env scripts/trace_chat.js

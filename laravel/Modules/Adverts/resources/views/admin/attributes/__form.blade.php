@@ -12,6 +12,12 @@
         'checkbox' => 'Флажок (checkbox)',
     ];
     $selectedType = old('type', $model->type ?: 'text');
+
+    $slugs = $model::DEFAULT_SLUGS;
+    $selectedSlug = old('slug', $model->slug);
+    if (! empty($selectedSlug) && ! array_key_exists($selectedSlug, $slugs)) {
+        $slugs[$selectedSlug] = $selectedSlug;
+    }
 @endphp
 
 <div class="admin-form">
@@ -22,12 +28,23 @@
         'maxlength' => 255,
     ])
 
-    @include('admin::components.input', [
-        'title' => 'slug',
-        'value' => old('slug', $model->slug),
-        'placeholder' => 'Оставьте пустым для автогенерации...',
-        'maxlength' => 255,
-    ])
+    <div class="form-group">
+        <label for="slug">Slug</label>
+        @if ($errors->has('slug'))
+            <span class="help-block">
+                <strong>{{ $errors->first('slug') }}</strong>
+            </span>
+        @endif
+        <select name="slug" id="slug" class="form-select">
+            <option value="">-- Оставьте пустым для автогенерации --</option>
+            @foreach ($slugs as $slugKey => $slugLabel)
+                <option value="{{ $slugKey }}" {{ (string) $selectedSlug === (string) $slugKey ? 'selected' : '' }}>
+                    {{ $slugLabel }}
+                </option>
+            @endforeach
+        </select>
+    </div>
+    <br>
 
     <div class="form-group">
         <label for="type">Тип поля</label>
@@ -46,7 +63,7 @@
     </div>
     <br>
 
-    <div class="form-group" id="options-wrapper" style="{{ $selectedType === 'select' ? 'display: block;' : 'display: none;' }} margin-top: 15px;">
+    <div class="form-group" id="options-wrapper" style="display: none; margin-top: 15px;">
         <label><b>Варианты списка</b></label>
         @if ($errors->has('options'))
             <span class="help-block">

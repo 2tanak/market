@@ -64,7 +64,7 @@ class UpdateAction
 
     protected function normalizeOptions(mixed $rawOptions, ?string $type): ?array
     {
-        if ($type !== 'select' || $rawOptions === null || $rawOptions === '') {
+        if (! in_array($type, ['select', 'checkbox'], true) || $rawOptions === null || $rawOptions === '') {
             return null;
         }
 

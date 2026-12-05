@@ -13,6 +13,13 @@ class Model extends ModelParent
 
     protected $table = 'attributes';
 
+    public const DEFAULT_SLUGS = [
+        'year' => 'year',
+        'release_form' => 'release_form',
+        'storage' => 'storage',
+        'model' => 'model',
+    ];
+
     protected $fillable = [
         'name',
         'slug',

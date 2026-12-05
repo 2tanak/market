@@ -40,7 +40,8 @@ class Model extends ModelParent
 
     public function attributes(): BelongsToMany
     {
-        return $this->belongsToMany(Attribute::class, 'attribute_category', 'ads_category_id', 'attribute_id');
+        return $this->belongsToMany(Attribute::class, 'attribute_category', 'ads_category_id', 'attribute_id')
+            ->withPivot(['is_required', 'sort_order']);
     }
 
     public function getNameSpace()

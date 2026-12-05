@@ -36,6 +36,10 @@ class UpdateAction
                 $validated['status'] = $this->model->status ?: 'active';
             }
 
+            if (! array_key_exists('description', $validated) || $validated['description'] === null) {
+                $validated['description'] = '';
+            }
+
             if ($this->model->exists && app()->getLocale() && app()->getLocale() !== env('APP_LOCALE')) {
                 $this->model->relTrans()->updateOrCreate(
                     [

@@ -105,11 +105,11 @@
 | `onlineStore` | `laravel/Modules/Chat/resources/assets/js/stores/onlineStore.js` |
 | `ChatTestSnapshot` | `laravel/Modules/Chat/tests/Support/ChatTestSnapshot.php` |
 | `server.js` | `laravel/server.js` |
-| `AdvertsController` | `laravel\Modules\Adverts\app\Http\Controllers\StartController` |
+| `AdvertsController` | `laravel\Modules\Adverts\app\Http\Controllers\StartController.php` |
 | `view adverts` | `laravel\Modules\Adverts\resources\views\admin\` |
 | `routes adverts` | `laravel\Modules\Adverts\routes\` |
 | `model adverts` | `laravel\Modules\Adverts\app\Model\` |
-| `admin sidebar` | `laravel\Modules\Admin\resources\views\__block\sidebar.blade` |
+| `admin sidebar` | `laravel\Modules\Admin\resources\views\__block\sidebar.blade.php` |
 
 
 ## Правила сохранения архитектуры и сквозных цепочек (Flow)
@@ -146,3 +146,6 @@
    - `Backend (Controller / Service / Job):` ключевая логика, изменения в БД/Redis, диспатч `Event` / `Job`
    - `Отклик / UI:` возвращаемый JSON или сокет-событие и обновление стора
 4. **Краткий отчёт:** в финальном ответе пользователю одной строкой укажи, какой файл в `.agents/skills/` был создан или обновлён.
+
+
+- `make test_adverts` (команда **«проверить тесты adverts»**) — последовательный запуск тестов модуля `Adverts`: `make check_attribute && make check_category && make check_listing` (или напрямую через `docker-compose exec -T php-fpm php artisan test --group=check_attribute,check_category,check_listing`).

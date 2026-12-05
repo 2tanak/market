@@ -2,20 +2,49 @@
 
 namespace Modules\Adverts\Validations;
 
+use Illuminate\Validation\Rule;
 use Modules\Admin\Validations\ValidationInterface;
+use Modules\Adverts\Model\Category\Model as Category;
 
 class AdvertsValidation implements ValidationInterface
 {
     public function rules(array $data, $id = null): array
     {
-        return [
-            'ads_category_id' => ['required', 'integer', 'exists:ads_categories,id'],
+        $rules = [
             'title' => ['required', 'string', 'max:255'],
-            'description' => ['required', 'string'],
-            'price' => ['required', 'integer', 'min:0'],
-            'status' => ['nullable', 'string', 'in:active,inactive,sold'],
+            'ads_category_id' => ['required', 'integer', 'exists:ads_categories,id'],
+            'price' => ['required', 'numeric', 'min:0'],
+            'status' => ['required', 'string', Rule::in(['active', 'inactive', 'sold'])],
+            'description' => ['nullable', 'string'],
             'properties' => ['nullable', 'array'],
         ];
+
+        if (! empty($data['ads_category_id']) && is_numeric($data['ads_category_id'])) {
+            $category = Category::with('attributes')->find((int) $data['ads_category_id']);
+
+            if ($category) {
+                foreach ($category->attributes as $attribute) {
+                    $isRequired = (bool) ($attribute->pivot?->is_required ?? false);
+                    $attrRules = [$isRequired ? 'required' : 'nullable'];
+
+                    match ($attribute->type) {
+                        'text' => array_push($attrRules, 'string', 'max:255'),
+                        'number' => array_push($attrRules, 'numeric'),
+                        'integer' => array_push($attrRules, 'integer'),
+                        'select' => array_push(
+                            $attrRules,
+                            'string',
+                            Rule::in(is_array($attribute->options) ? $attribute->options : [])
+                        ),
+                        default => null,
+                    };
+
+                    $rules['properties.' . $attribute->slug] = $attrRules;
+                }
+            }
+        }
+
+        return $rules;
     }
 
     public function messages(): array
@@ -25,11 +54,12 @@ class AdvertsValidation implements ValidationInterface
             'ads_category_id.exists' => 'Выбранная категория не найдена.',
             'title.required' => 'Укажите заголовок объявления.',
             'title.max' => 'Заголовок не должен превышать 255 символов.',
-            'description.required' => 'Введите описание объявления.',
             'price.required' => 'Укажите цену.',
-            'price.integer' => 'Цена должна быть целым числом.',
+            'price.numeric' => 'Цена должна быть числом.',
             'price.min' => 'Цена не может быть отрицательной.',
+            'status.required' => 'Выберите статус объявления.',
             'status.in' => 'Недопустимый статус объявления.',
+            'properties.array' => 'Характеристики должны быть переданы массивом.',
         ];
     }
 }
