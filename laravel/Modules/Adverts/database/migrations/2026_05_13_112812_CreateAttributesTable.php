@@ -20,12 +20,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('attribute_category', function (Blueprint $table) {
-            $table->id();
-            // Указываем жесткую привязку к ads_categories
-            $table->foreignId('ads_category_id')->constrained('ads_categories')->onDelete('cascade');
-            $table->foreignId('attribute_id')->constrained('attributes')->onDelete('cascade');
-        });
+       
     }
 
     /**
