@@ -75,7 +75,7 @@ migrate:
 	docker-compose exec php-fpm php artisan migrate
 	docker-compose exec php-fpm php artisan migrate:fresh --seed
 	docker-compose exec php-fpm php artisan module:make-migration create_attribute_category_table Adverts
-	
+	docker-compose exec php-fpm php artisan module:make-migration add_release_form_to_listings_table Adverts
 clear:
 	docker-compose exec php-fpm php artisan optimize:clear
 	docker-compose exec php-fpm php artisan config:clear

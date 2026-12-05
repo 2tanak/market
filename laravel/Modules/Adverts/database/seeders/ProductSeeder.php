@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\Adverts\Database\Seeders;
+namespace Modules\Adverts\database\seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;

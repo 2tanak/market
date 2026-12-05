@@ -3,6 +3,8 @@
 namespace Modules\Adverts\Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Modules\Adverts\database\seeders\ProductSeeder;
+
 
 class AdvertsDatabaseSeeder extends Seeder
 {
