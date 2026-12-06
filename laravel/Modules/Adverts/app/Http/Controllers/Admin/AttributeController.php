@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\Adverts\Http\Controllers;
+namespace Modules\Adverts\Http\Controllers\Admin;
 
 use Illuminate\Routing\Controller;
 use Modules\Admin\Traits\MainCrudMethod;

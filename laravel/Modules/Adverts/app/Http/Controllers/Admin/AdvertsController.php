@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\Adverts\Http\Controllers;
+namespace Modules\Adverts\Http\Controllers\Admin;
 
 use Illuminate\Routing\Controller;
 use Modules\Admin\Traits\MainCrudMethod;
@@ -10,7 +10,7 @@ use Modules\Adverts\Actions\UpdateAction as ModelUpdateAction;
 use Modules\Adverts\Model\Listing\Model;
 use Modules\Adverts\Validations\AdvertsValidation;
 
-class StartController extends Controller
+class AdvertsController extends Controller
 {
     use MainCrudMethod;
 

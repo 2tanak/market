@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\Adverts\Http\Controllers;
+namespace Modules\Adverts\Http\Controllers\Admin\Extends\Action;
 
 use Modules\Adverts\Actions\Category\UpdateAction as BaseUpdateAction;
 
