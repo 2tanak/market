@@ -14,10 +14,22 @@ class Model extends ModelParent
     protected $table = 'attributes';
 
     public const DEFAULT_SLUGS = [
-        'year' => 'year',
-        'release_form' => 'release_form',
-        'storage' => 'storage',
-        'model' => 'model',
+        'year' => 'Год',
+        'release_form' => 'Форма выпуска',
+		'rooms' => 'Количество комнат',
+		'storage' => 'Объем памяти',
+        'model' => 'Модель',
+		'brand'=> 'Бренд / Марка',
+		'condition'=> 'Состояние',
+		'ram'=> 'Оперативная память',
+		'skin_type'=> 'Тип кожи',
+		'volume'=> 'Объём в мл',
+		'gender'=> 'мужчина/женщина',
+		'deal_type'=> 'Тип сделки (Продажа / Аренда)',
+		'property_type'=> 'Тип недвижимости (Квартира / Дом /',
+		'area²'=> 'Площадь в м²',
+		'floor'=> 'Этаж',
+		
     ];
 
     protected $fillable = [

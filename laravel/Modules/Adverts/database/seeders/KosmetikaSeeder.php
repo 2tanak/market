@@ -6,7 +6,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 
-class ProductSeeder extends Seeder
+class KosmetikaSeeder extends Seeder
 {
     /**
      * Run the database seeds.
@@ -15,7 +15,7 @@ class ProductSeeder extends Seeder
     {
         // 1. Укажи путь к твоему SQL файлу.
         // Совет: положи messages.sql в Modules/Chat/Database/Seeders/sql/messages.sql
-        $path = base_path('Modules/Adverts/database/bd/product.sql');
+        $path = base_path('Modules/Adverts/database/bd/kosmetika.sql');
 
         if (! File::exists($path)) {
             $this->command->error("Файл базы не найден по пути: {$path}");
