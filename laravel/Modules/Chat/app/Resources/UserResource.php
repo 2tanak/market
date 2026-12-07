@@ -40,7 +40,7 @@ class UserResource extends JsonResource
 
             // Бонус: отдаем chat_id на самый верх, чтобы фронтенд знал номер комнаты при клике на карточку!
             'chat_id' => $this->current_chat_id,
-            // 'product_id' => $this->product_id,
+            'listing_id' => $this->listing_id,
 
         ];
     }

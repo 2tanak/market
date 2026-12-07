@@ -8,11 +8,11 @@ use Modules\Auth\Model\Users\Model as Users;
 
 class ChatController extends Controller
 {
-    public function chat(Request $request, ?Users $user = null)
+    public function chat(Request $request, ?Users $user_partner = null)
     {
         // dd($user);
         return view('chat::chat', [
-            'user' => $user,
+            'user_partner' => $user_partner,
 
         ]);
     }

@@ -14,11 +14,14 @@ export default defineStore('user', {
     hasMore: false,
   }),
   actions: {
-    async fetchUsers(page = 1) {
+    async fetchUsers(page = 1, listingId = null) {
       this.loading = true;
       try {
         const response = await axios.get('/api/users', {
-          params: { page: page },
+          params: {
+            page: page,
+            ...(listingId ? { listing_id: listingId } : {}),
+          },
           headers: {
             'Accept': 'application/json',
           },
@@ -43,7 +46,13 @@ export default defineStore('user', {
 
         this.loading = false;
         if (this.users.length > 0 && this.user_partner?.id) {
-          const indexUser = this.users.findIndex(u => u.id === this.user_partner.id);
+          const indexUser = this.users.findIndex(u => {
+            const sameUser = Number(u.id) === Number(this.user_partner.id);
+            if (this.user_partner.listing_id) {
+              return sameUser && Number(u.listing_id) === Number(this.user_partner.listing_id);
+            }
+            return sameUser;
+          });
           if (indexUser !== -1) {
             this.user_partner = this.users[indexUser];
           }
@@ -117,7 +126,12 @@ export default defineStore('user', {
       }
     },
     updateUserLastMessage(partnerId, lastMessage, chatId = null) {
-      const indexUser = this.users.findIndex(u => Number(u.id) === Number(partnerId));
+      const indexUser = this.users.findIndex(u => {
+        if (chatId) {
+          return Number(u.chat_id) === Number(chatId);
+        }
+        return Number(u.id) === Number(partnerId);
+      });
 
       if (indexUser !== -1) {
         const existingUser = this.users[indexUser];

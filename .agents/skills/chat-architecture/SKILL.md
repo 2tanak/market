@@ -14,7 +14,7 @@ description: >-
 ### Backend (`laravel/`)
 - `Modules/Auth/app/Services/TokenService.php` — `verify_token($user, 'web-access')`: выдаёт/проверяет токен Sanctum в `personal_access_tokens` (TTL 24ч) и кэширует plain-токен в Redis по ключу `user:{id}:token`.
 - `Modules/Chat/routes/api.php` — API-маршруты под `auth:sanctum`:
-  - `GET /api/users` → `UsersController@index` (список собеседников с `current_chat_id`, `unread_count_custom` и последним сообщением через `UserResource`).
+  - `GET /api/users` → `UsersController@index` (список собеседников с `current_chat_id`, `listing_id`, `unread_count_custom` и последним сообщением через `UserResource`; поддерживает опциональный query-параметр `listing_id` для фильтрации `chats.listing_id`).
   - `GET /api/messages/{chat_id}/{created_at}/{newm}/{page?}` → `MessagesController@messages` (пагинация по `60` сообщений, сортировка `ORDER BY id DESC` в `Model/Messages/Filter.php`).
   - `POST /api/message` → `MessageController@message` (валидация, `Chat::firstOrCreate`, запись сообщения со `status = 1`, вызов `event(new Privates(...))`).
   - `POST /api/ping` → `MessageController@forceQueue` (старт оффлайн-очереди: `msg_status:{id} = 1` в Redis + `CheckMessageDelivery::dispatch($msgId)->delay(30s)`).
@@ -43,7 +43,7 @@ description: >-
 - `resources/js/socket/SocketManager.vue` — единственный менеджер сокета на странице (`<socket :is-ready="true">` в `chat::layouts.master`):
   - слушает `status_update` → `userStore.updateUserOnlineStatus(data)`;
   - слушает `laravel_database_action:privat` → `handleIncomingMessage(data.message, ack)` (3 ветки: моё сообщение, сообщение от друга при открытом чате → `ack({ status: 3 })`, блок `else` при закрытом чате → `ack({ status: 2 })`).
-- `components/Chats.vue` — левая колонка контактов (`userStore.fetchUsers`, переход по клику на `/chat/{id}`, `@scroll` вызывает `handleActivity` с throttle 2000 мс).
+- `components/Chats.vue` — левая колонка контактов (принимает `:user_partner`, читает `listing_id` из `window.location.search`, прокидывает его только в `userStore.setUser` для `Chat.vue`, а список контактов по умолчанию грузит через `userStore.fetchUsers(page)` без `listing_id`; переход по клику на `/chat/{id}`, `@scroll` вызывает `handleActivity` с throttle 2000 мс).
 - `components/Chat.vue` — правая область диалога:
   - `@mousedown="activity"` и `@scroll="handleScroll"` вызывают `handleActivity(socket, isOnlineStore)` (throttle 2000 мс в `utils/chat.js`);
   - при смене `user_partner.chat_id` загружает 60 сообщений (`await fetchAndSyncMessages()`) и запускает `startReadTimer()` (600 мс → `POST /api/mark-as-read` → `userStore.resetUnread(partnerId)`).
@@ -58,6 +58,7 @@ description: >-
 - `make send_message` — Vitest тесты `SocketManager.vue` (`SocketMyMessage.spec.js`, `SocketFriendOpenChat.spec.js`, `SocketFriendElseClosed.spec.js` + `SendMessageAssertAndCleanupTest.php`)
 - `make online_status` — Vitest тесты онлайн/офлайн статусов (`OnlineStatusUliaOnline.spec.js`, `OnlineStatusUliaOffline.spec.js` + `OnlineStatusCleanupTest.php`)
 - `make read-mark` — Vitest тесты прочтения сообщений на изолированных фейковых пользователях (`ReadMarkOpenChat.spec.js`, `ReadMarkSenderNotification.spec.js`, `ReadMarkQueueDeactivated.spec.js` + `prepare_read_mark.php` и `ReadMarkAssertAndCleanupTest.php`)
+- `make test_advert_chat` — Feature-тесты цепочки перехода с объявления в чат (`AdvertChatFlowTest.php`: валидация и выборка `/api/users?listing_id=1`, `GET /chat/{user_partner}?listing_id=1` → `chat::chat`, первое и повторное сообщение через `POST /api/message` с откатом БД через `ChatTestSnapshot`)
 
 
 ## 3. Сквозные цепочки (End-to-End Flows)

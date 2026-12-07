@@ -63,7 +63,7 @@ import useOnlineStore from '@chat/stores/onlineStore.js';
 import { handleActivity } from '@chat/utils/chat.js';
 
 export default {
-  props: ['user'],
+  props: ['user_partner'],
 
   setup() {
     const userStore = useUserStore();
@@ -72,9 +72,13 @@ export default {
   },
 
   data() {
+    const params = new URLSearchParams(window.location.search);
+    const rawListingId = params.get('listing_id');
+
     return {
       page: 1,
       socket: null,
+      listingId: rawListingId ? Number(rawListingId) : null,
     };
   },
 
@@ -91,8 +95,11 @@ export default {
   },
 
   mounted() {
-    if (this.user?.id) {
-      this.userStore.setUser(this.user);
+    if (this.user_partner?.id) {
+      this.userStore.setUser({
+        ...this.user_partner,
+        ...(this.listingId ? { listing_id: this.listingId } : {}),
+      });
     }
 
     this.userStore.fetchUsers(this.page);

@@ -174,10 +174,11 @@
                     </div>
 
                     <div class="seller-contact-card__actions">
-                        <a href="#" class="seller-contact-card__btn-msg" style="display: flex; align-items: center; justify-content: center;">
+					@if ($listing->user_id && auth()->id() !== $listing->user_id)
+                        <a href="{{ route('chat', ['user_partner' => $listing->user_id, 'listing_id' => $listing->id]) }}" class="seller-contact-card__btn-msg" style="display: flex; align-items: center; justify-content: center;">
                             Сообщение
                         </a>
-
+                      @endif
                         <div class="seller-contact-card__phone-row">
                             <div class="seller-contact-card__phone-left">
                                 <span class="seller-contact-card__phone-icon">

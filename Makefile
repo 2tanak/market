@@ -205,6 +205,10 @@ read-mark:
 	docker-compose exec -T php-fpm php artisan test Modules/Chat/tests/Feature/ReadMarkAssertAndCleanupTest.php || exit 1; \
 	exit $$NODE_STATUS
 
+# Проверка цепочки перехода с объявления в чат: валидация /api/users, GET /chat/{user_partner}?listing_id=..., первое и повторное сообщение /api/message (с откатом БД)
+test_advert_chat:
+	docker-compose exec -T php-fpm php artisan test Modules/Chat/tests/Feature/AdvertChatFlowTest.php
+
 # Проверка работоспособности сервисов (queue-worker, node server, vite)
 check_service:
 	docker-compose exec -T php-fpm php artisan test tests/Feature/ServiceHealthTest.php

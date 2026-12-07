@@ -4,6 +4,7 @@ namespace Modules\Chat\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 use Modules\Chat\Model\Chats\Model as Chat;
 use Modules\Chat\Model\Messages\Model as Message;
 use Modules\Chat\Resources\UserResource;
@@ -12,10 +13,24 @@ class UsersController extends Controller
 {
     public function index(Request $request)
     {
-        $myId = (int) auth()->id();
-        $page = $request->integer('page', 1);
+        $validator = Validator::make($request->all(), [
+            'page' => 'nullable|integer|min:1',
+            'listing_id' => 'nullable|integer|min:1|exists:listings,id',
+        ]);
 
-        $chats = Chat::with([
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => 'error',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $validated = $validator->validated();
+        $myId = (int) auth()->id();
+        $page = isset($validated['page']) ? (int) $validated['page'] : 1;
+        $listingId = isset($validated['listing_id']) ? (int) $validated['listing_id'] : null;
+
+        $chatsQuery = Chat::with([
             'buyer',
             'seller',
             'lastMessage',
@@ -23,7 +38,13 @@ class UsersController extends Controller
             ->where(function ($query) use ($myId) {
                 $query->where('buyer_id', $myId)
                     ->orWhere('seller_id', $myId);
-            })
+            });
+
+        if ($listingId !== null) {
+            $chatsQuery->where('chats.listing_id', $listingId);
+        }
+
+        $chats = $chatsQuery
             ->selectRaw(
                 'chats.*,
                 (
