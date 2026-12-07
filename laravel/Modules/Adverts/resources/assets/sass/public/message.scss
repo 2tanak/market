@@ -1,0 +1,148 @@
+.seller-contact-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 24px 28px;
+  color: #002f34;
+}
+
+.seller-contact-card__heading {
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 16px;
+  color: #002f34;
+}
+
+.seller-contact-card__profile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.seller-contact-card__avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #e5e9ec;
+}
+
+.seller-contact-card__avatar img,
+.seller-contact-card__avatar svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.seller-contact-card__name {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.25;
+  margin-bottom: 4px;
+  color: #002f34;
+}
+
+.seller-contact-card__meta {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #6b7280;
+}
+
+/* Правый блок с кнопками */
+.seller-contact-card__actions {
+  width: 340px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.seller-contact-card__btn-msg {
+  width: 100%;
+  height: 48px;
+  background-color: #002f34;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  border: 2px solid #002f34;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.seller-contact-card__btn-msg:hover {
+  background-color: #00434a;
+  border-color: #00434a;
+}
+
+.seller-contact-card__phone-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.seller-contact-card__phone-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.seller-contact-card__phone-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background-color: #23e5db;
+  color: #002f34;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.seller-contact-card__phone-num {
+  font-size: 16px;
+  font-weight: 700;
+  color: #002f34;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.seller-contact-card__btn-show {
+  height: 44px;
+  padding: 0 24px;
+  background-color: #ffffff;
+  color: #002f34;
+  font-size: 15px;
+  font-weight: 700;
+  border: 2px solid #002f34;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.seller-contact-card__btn-show:hover {
+  background-color: #002f34;
+  color: #ffffff;
+}
+
+/* Адаптив под мобилку */
+@media (max-width: 768px) {
+  .seller-contact-card {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 20px;
+  }
+
+  .seller-contact-card__actions {
+    width: 100%;
+  }
+}

@@ -50,7 +50,7 @@
         </div>
 
         <div class="advert-layout">
-            {{-- Левая колонка: галерея, характеристики, описание, вложения --}}
+            {{-- Левая колонка: галерея, характеристики, описание, вложения, связь с продавцом --}}
             <div class="advert-main">
                 {{-- Галерея / фото --}}
                 <section class="advert-card advert-gallery">
@@ -150,6 +150,50 @@
                         </ul>
                     </section>
                 @endif
+
+                {{-- Связаться с продавцом --}}
+                <section class="seller-contact-card">
+                    <div class="seller-contact-card__info">
+                        <div class="seller-contact-card__heading">Связаться с продавцом</div>
+
+                        <div class="seller-contact-card__profile">
+                            <a href="#" class="seller-contact-card__avatar">
+                                <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <circle cx="32" cy="32" r="32" fill="#E5E9EC"/>
+                                    <circle cx="32" cy="25" r="11" fill="#95A5A6"/>
+                                    <path d="M13 54C16.5 44.5 23.5 40 32 40C40.5 40 47.5 44.5 51 54" fill="#4A6569"/>
+                                </svg>
+                            </a>
+
+                            <div class="seller-contact-card__details">
+                                <a href="#" class="seller-contact-card__name">Меруерт</a>
+                                <div class="seller-contact-card__meta">на сайте с февраль 2020 г.</div>
+                                <div class="seller-contact-card__meta">Онлайн 26 ноября 2026 г.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="seller-contact-card__actions">
+                        <a href="#" class="seller-contact-card__btn-msg" style="display: flex; align-items: center; justify-content: center;">
+                            Сообщение
+                        </a>
+
+                        <div class="seller-contact-card__phone-row">
+                            <div class="seller-contact-card__phone-left">
+                                <span class="seller-contact-card__phone-icon">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                                    </svg>
+                                </span>
+                                <span class="seller-contact-card__phone-num">xxx xxx xxx</span>
+                            </div>
+
+                            <button type="button" class="seller-contact-card__btn-show">
+                                показать
+                            </button>
+                        </div>
+                    </div>
+                </section>
             </div>
 
             {{-- Правая колонка: цена, автор, данные категории и навигация --}}
