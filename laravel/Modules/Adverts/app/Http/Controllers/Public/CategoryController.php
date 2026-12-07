@@ -4,11 +4,28 @@ namespace Modules\Adverts\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
+use Modules\Adverts\Model\Category\Model as Category;
+use Modules\Adverts\Model\Listing\Model as Listing;
 
 class CategoryController extends Controller
 {
-    public function categories(): View
+    public function categories(Request $request, Category $cat): View
     {
-        return view('adverts::public.category');
+        $items = Listing::filter($request)
+            ->where('ads_category_id', $cat->id)
+            ->latest()
+            ->paginate(20)
+            ->withQueryString();
+			
+			
+
+        return view('adverts::public.category', [
+            'category' => $cat,
+            'items' => $items,
+			 'ar_bread' => [
+                '' => $cat->name,
+            ],
+        ]);
     }
 }

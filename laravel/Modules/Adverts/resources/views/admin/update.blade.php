@@ -1,6 +1,9 @@
 
 @extends('adverts::layouts.master')
-
+@section('css_block')
+  @parent
+    @vite(['Modules/Adverts/resources/assets/sass/main.scss'])
+  @endsection
 
 @section('content')
 <div class="content-update">

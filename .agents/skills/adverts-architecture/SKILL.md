@@ -91,7 +91,20 @@ description: Полная карта файлов, моделей, валида�
 - `Отклик / UI:` рендер `adverts::admin.attributes.index` с пагинацией или редирект с flash-уведомлением `session('success')`
 - `Тесты:` `make check_attribute` → `laravel/Modules/Adverts/tests/Feature/AttributesAdminCrudTest.php` (CRUD + валидация + откат БД через `ChatTestSnapshot`)
 
-### 8. Публичная страница категорий
-- `Route (Modules/Adverts/routes/web.php):` `GET /admin/category` (`auth.admin`) → `Modules\Adverts\Http\Controllers\Public\CategoryController@categories`
-- `Backend (Controller):` `Public\CategoryController::categories()` возвращает представление `adverts::public.category`
-- `Отклик / UI:` рендер `laravel/Modules/Adverts/resources/views/public/category.blade.php`
+### 8. Публичная страница категории (выборка объявлений по `slug`)
+- `Route (Modules/Adverts/routes/web.php):` `GET /category/{cat:slug}` (`adverts.category`, публичный без `auth.admin`) → `Modules\Adverts\Http\Controllers\Public\CategoryController@categories` (параметр назван `cat`, чтобы не конфликтовать с явной привязкой `Route::model('category', ...)` по `id` в `RouteServiceProvider`)
+- `Backend (Controller / Model):` неявная привязка `Category $cat` по `slug` → `Listing::filter($request)->where('ads_category_id', $cat->id)->latest()->paginate(20)->withQueryString()`
+- `Отклик / UI:` рендер `adverts::public.category` ([category.blade.php](file:///home/kanat/projects/market/laravel/Modules/Adverts/resources/views/public/category.blade.php)) со списком объявлений и пагинацией `partials.custom-pagination`
+
+## Паттерны и закономерности модуля `Adverts`
+
+- **Модели (`Modules\Adverts\Model\<Entity>\`):** каждая сущность оформляется папкой с 3 файлами — `Model.php` (наследует `Modules\Entity\ModelParent`, подключает `use Presenter;`, указывает `protected $filter_class = Filter::class;`), `Filter.php` (наследует `Modules\Entity\Services\ModelFilter`), `Presenter.php` (трейт с `getTransField(...)` и хелперами).
+- **Контроллеры (`Modules\Adverts\Http\Controllers\`):**
+  - `Admin\*Controller` — админский CRUD через `use MainCrudMethod`.
+  - `Api\*Controller` — JSON API-контроллеры (`extends App\Http\Controllers\Controller`).
+  - `Public\*Controller` — публичные контроллеры (`extends App\Http\Controllers\Controller`), выборки списков через `Model::filter($request)->...->latest()->paginate(20)`.
+- **Привязка моделей в маршрутах:** в `RouteServiceProvider::boot()` зарегистрированы явные биндеры `Route::model('advert' | 'category' | 'attribute', ...)` по `id`. Для публичных маршрутов с неявной привязкой по `slug` использовать отдельное имя параметра (например, `{cat:slug}`), чтобы явный биндер `category` не перехватывал запрос.
+- **Шаблоны (`resources/views/`):**
+  - `admin/` — `@extends('admin::layouts.master')`.
+  - `public/` — `<x-adverts::layouts.master>`.
+  - Пагинация везде выводится через `{{ $items->links('partials.custom-pagination') }}`.

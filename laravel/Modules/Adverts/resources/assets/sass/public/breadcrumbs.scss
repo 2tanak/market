@@ -1,0 +1,35 @@
+.breadcrumbs {
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: var(--color-text-muted);
+
+  &__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__item {
+    display: inline-flex;
+    align-items: center;
+
+    &:not(:last-child)::after {
+      content: '/';
+      margin-left: 6px;
+      color: #9ca3af;
+    }
+
+    &--active {
+      color: var(--color-text);
+    }
+  }
+
+  &__link {
+    transition: color 0.15s;
+
+    &:hover {
+      color: var(--color-accent);
+    }
+  }
+}
