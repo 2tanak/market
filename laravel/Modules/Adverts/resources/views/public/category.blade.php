@@ -41,14 +41,14 @@
                 <ul class="listings-list">
                     @foreach ($items as $item)
                         <li class="listing-item">
-                            <a href="#" class="listing-thumb">
+                            <a href="{{ route('advert', $item) }}" class="listing-thumb">
                                 {{-- Когда появятся фото, заменишь на <img src="..." alt=""> --}}
                                 <span>Нет фото</span>
                             </a>
 
                             <div class="listing-body">
                                 <div class="listing-header">
-                                    <a href="#" class="listing-title">{{ $item->title }}</a>
+                                    <a href="{{ route('advert', $item) }}" class="listing-title">{{ $item->title }}</a>
                                     <span class="listing-price">
                                         {{ number_format((int) $item->price, 0, '.', ' ') }} ₸
                                     </span>

@@ -3,12 +3,14 @@
 <!-- Шапка сайта -->
 
 <header class="main-header">
-  <!-- Иконка бургера (связана с чекбоксом через id) -->
-  <div class="header container">
+
+<div class="header container">
+  <!-- Иконка бургера (связана с чекбоксом через id)
+  
   <label for="burger-toggle" class="burger-btn">
     <span></span>
   </label>
- 
+  -->
   
   
   

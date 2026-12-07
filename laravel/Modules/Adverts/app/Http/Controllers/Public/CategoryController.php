@@ -28,4 +28,10 @@ class CategoryController extends Controller
             ],
         ]);
     }
+	
+	
+	
+	
+	
+	
 }

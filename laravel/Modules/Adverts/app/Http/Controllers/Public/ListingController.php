@@ -1,0 +1,40 @@
+<?php
+
+namespace Modules\Adverts\Http\Controllers\Public;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Contracts\View\View;
+use Modules\Adverts\Model\Attribute\Model as Attribute;
+use Modules\Adverts\Model\Listing\Model as Listing;
+
+class ListingController extends Controller
+{
+    public function show(Listing $listing): View
+    {
+        $listing->load([
+            'category.attributes',
+            'user',
+            'files',
+        ]);
+
+        $attributeLabels = Attribute::DEFAULT_SLUGS;
+
+        if ($listing->category && $listing->category->attributes) {
+            foreach ($listing->category->attributes as $attribute) {
+                $attributeLabels[$attribute->slug] = $attribute->name;
+            }
+        }
+
+        $arBread = [];
+        if ($listing->category) {
+            $arBread[route('adverts.category', $listing->category)] = $listing->category->name;
+        }
+        $arBread[''] = $listing->title;
+
+        return view('adverts::public.advert', [
+            'listing' => $listing,
+            'attributeLabels' => $attributeLabels,
+            'ar_bread' => $arBread,
+        ]);
+    }
+}

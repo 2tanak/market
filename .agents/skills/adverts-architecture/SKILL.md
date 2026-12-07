@@ -12,6 +12,7 @@ description: Полная карта файлов, моделей, валида�
 | `Admin AdvertsController` | `laravel/Modules/Adverts/app/Http/Controllers/Admin/AdvertsController.php` | Админский CRUD-контроллер объявлений (`use MainCrudMethod`) |
 | `CategoryController` | `laravel/Modules/Adverts/app/Http/Controllers/Admin/CategoryController.php` | Админский CRUD-контроллер категорий `ads_categories` (`use MainCrudMethod`) |
 | `Public CategoryController` | `laravel/Modules/Adverts/app/Http/Controllers/Public/CategoryController.php` | Публичный контроллер категорий (`categories()` → `adverts::public.category`) |
+| `Public ListingController` | `laravel/Modules/Adverts/app/Http/Controllers/Public/ListingController.php` | Публичный контроллер детального просмотра объявления (`show(Listing $listing)` → `adverts::public.advert`) |
 | `CategoryUpdateAction` | `laravel/Modules/Adverts/app/Http/Controllers/Admin/Extends/Action/CategoryUpdateAction.php` | Расширение `Actions\Category\UpdateAction`: синхронизация `attribute_ids` в `attribute_category` |
 | `CategoryValidation` | `laravel/Modules/Adverts/app/Validations/CategoryValidation.php` | Правила валидации формы категорий (`name`, `slug` nullable/`alpha_dash`/`unique`, `parent_id` с `notIn($id)`, `attribute_ids.*` `distinct`) |
 | `Category UpdateAction` | `laravel/Modules/Adverts/app/Actions/Category/UpdateAction.php` | Базовое сохранение/обновление `ads_categories`, автогенерация уникального `slug` и `relTrans` |
@@ -92,9 +93,15 @@ description: Полная карта файлов, моделей, валида�
 - `Тесты:` `make check_attribute` → `laravel/Modules/Adverts/tests/Feature/AttributesAdminCrudTest.php` (CRUD + валидация + откат БД через `ChatTestSnapshot`)
 
 ### 8. Публичная страница категории (выборка объявлений по `slug`)
-- `Route (Modules/Adverts/routes/web.php):` `GET /category/{cat:slug}` (`adverts.category`, публичный без `auth.admin`) → `Modules\Adverts\Http\Controllers\Public\CategoryController@categories` (параметр назван `cat`, чтобы не конфликтовать с явной привязкой `Route::model('category', ...)` по `id` в `RouteServiceProvider`)
+- `Route (Modules/Adverts/routes/web.php):` `GET /categories/{cat:slug}` (`adverts.category`, публичный без `auth.admin`) → `Modules\Adverts\Http\Controllers\Public\CategoryController@categories` (параметр назван `cat`, чтобы не конфликтовать с явной привязкой `Route::model('category', ...)` по `id` в `RouteServiceProvider`)
 - `Backend (Controller / Model):` неявная привязка `Category $cat` по `slug` → `Listing::filter($request)->where('ads_category_id', $cat->id)->latest()->paginate(20)->withQueryString()`
-- `Отклик / UI:` рендер `adverts::public.category` ([category.blade.php](file:///home/kanat/projects/market/laravel/Modules/Adverts/resources/views/public/category.blade.php)) со списком объявлений и пагинацией `partials.custom-pagination`
+- `Отклик / UI:` рендер `adverts::public.category` ([category.blade.php](file:///home/kanat/projects/market/laravel/Modules/Adverts/resources/views/public/category.blade.php)) со списком объявлений (ссылки превью и заголовка ведут на `route('advert', $item)`) и пагинацией `partials.custom-pagination`
+
+### 9. Публичная страница детального просмотра объявления
+- `Шаблон (adverts::public.category):` клик по превью или заголовку карточки объявления → `{{ route('advert', $item) }}`
+- `Route (Modules/Adverts/routes/web.php):` `GET /advert/{listing}` (`advert`, публичный без `auth.admin`, неявная привязка по `id`; параметр назван `listing`, чтобы не пересекаться с явным биндером `Route::model('advert', ...)`) → `Modules\Adverts\Http\Controllers\Public\ListingController@show`
+- `Backend (Controller / Model):` неявная привязка `Listing $listing` → догрузка связей `category.attributes`, `user`, `files`, сборка карты названий атрибутов `$attributeLabels` (`Attribute::DEFAULT_SLUGS` + атрибуты категории) и хлебных крошек `$ar_bread`
+- `Отклик / UI:` рендер `adverts::public.advert` ([advert.blade.php](file:///home/kanat/projects/market/laravel/Modules/Adverts/resources/views/public/advert.blade.php), стили в `resources/assets/sass/public/advert.scss`) с выводом всех данных объявления: заголовок, ID, статус, цена, галерея/файлы, характеристики (`properties`), описание, продавец (`user`), категория, даты создания/обновления и кнопка возврата в категорию
 
 ## Паттерны и закономерности модуля `Adverts`
 
