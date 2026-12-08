@@ -68,32 +68,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
-/*--закрываем плашку удалить/изменит у соседа--*/
-document.addEventListener('DOMContentLoaded', () => {
-    const dropdowns = document.querySelectorAll('.action-dropdown');
+/*--закрываем плашку удалить/изменит у соседа (через делегирование для динамически подгружаемых списков)--*/
+document.addEventListener('click', (event) => {
+    const trigger = event.target.closest('.btn-action-trigger');
+    const currentDropdown = trigger ? trigger.closest('.action-dropdown') : null;
+    const isCurrentActive = currentDropdown ? currentDropdown.classList.contains('active') : false;
 
-    dropdowns.forEach(dropdown => {
-        const trigger = dropdown.querySelector('.btn-action-trigger');
-
-        trigger.addEventListener('click', (event) => {
-            // Останавливаем всплытие, чтобы клик по бургеру не ловил документ ниже
-            event.stopPropagation(); 
-
-            // Находим, активно ли текущее меню до клика
-            const isCurrentActive = dropdown.classList.contains('active');
-
-            // Сначала ЗАКРЫВАЕМ ВСЕ открытые меню у соседей
-            dropdowns.forEach(d => d.classList.remove('active'));
-
-            // Если текущее меню не было активно — ОТКРЫВАЕМ его
-            if (!isCurrentActive) {
-                dropdown.classList.add('active');
-            }
-        });
+    // Закрываем все открытые меню
+    document.querySelectorAll('.action-dropdown.active').forEach((dropdown) => {
+        dropdown.classList.remove('active');
     });
 
-    // Если кликнуть в любое другое место экрана — закрываем вообще все меню
-    document.addEventListener('click', () => {
-        dropdowns.forEach(d => d.classList.remove('active'));
-    });
+    // Если кликнули по неактивному триггеру — открываем его меню
+    if (currentDropdown && !isCurrentActive) {
+        currentDropdown.classList.add('active');
+    }
 });
