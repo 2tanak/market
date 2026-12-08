@@ -2,6 +2,11 @@
 
 @section('title', $title)
 
+@section('css_block')
+    @parent
+    @vite(['Modules/Adverts/resources/assets/sass/admin/adverts.scss'])
+@endsection
+
 @section('content')
 <div class="row">
     <div class="col-md-9">

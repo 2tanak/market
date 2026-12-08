@@ -60,7 +60,7 @@ description: Полная карта файлов, моделей, валида�
 - `Route (Modules/Adverts/routes/web.php):` `POST /admin/adverts` (`auth.admin`) → `Admin\AdvertsController@store` (`MainCreateMethod::store`)
 - `Backend (Validation / Action):` `AdvertsValidation` проверяет `ads_category_id`, `title`, `description`, `price`, `status` → `Modules\Adverts\Actions\UpdateAction::run()` подставляет `user_id` текущего пользователя, дефолтный `status = 'active'` и сохраняет запись в `listings` в транзакции
 - `Отклик / UI:` редирект на `route('adverts.index')` с flash-уведомлением `session('success')`
-- `Тесты:` `make check_listing` → `laravel/Modules/Adverts/tests/Feature/AdvertsAdminCrudTest.php` (CRUD + JSON `properties` + виртуальные колонки `search_*` + динамическая валидация + откат БД через `ChatTestSnapshot`)
+- `Тесты:` `make check_listing` → `laravel/Modules/Adverts/tests/Feature/AdvertsAdminCrudTest.php` (CRUD + JSON `properties` + виртуальные колонки `search_*` + динамическая валидация + откат БД через `ChatTestSnapshot`); `make check_features_advert` → `laravel/Modules/Adverts/tests/Feature/AdvertFeaturesCrudTest.php` (сохранение, обновление, очистка, удаление и валидация `features` в `feature_listing` с откатом БД)
 
 ### 3. Редактирование объявления
 - `Шаблон (adverts::admin.index → adverts::admin.update):` клик «Изменить» (`GET /admin/adverts/{advert}/edit`) → отправка формы `PUT {{ route('adverts.update', $model) }}`
@@ -73,7 +73,7 @@ description: Полная карта файлов, моделей, валида�
 - `Route (Modules/Adverts/routes/web.php):` `DELETE /admin/adverts/{advert}` (`auth.admin`, `Route::model('advert', Listing\Model::class)`) → `Admin\AdvertsController@destroy` (`MainDeleteMethod::destroy`)
 - `Backend (Action):` `Modules\Adverts\Actions\DeleteAction::run()` очищает связанные `files` и `relTrans`, удаляет запись из `listings`
 - `Отклик / UI:` редирект на `route('adverts.index')` с flash-уведомлением `session('success')`
-- `Тесты:` `make check_listing` → `laravel/Modules/Adverts/tests/Feature/AdvertsAdminCrudTest.php` (CRUD + JSON `properties` + виртуальные колонки `search_*` + динамическая валидация + откат БД через `ChatTestSnapshot`)
+- `Тесты:` `make check_listing` → `laravel/Modules/Adverts/tests/Feature/AdvertsAdminCrudTest.php` (CRUD + JSON `properties` + виртуальные колонки `search_*` + динамическая валидация + откат БД через `ChatTestSnapshot`); `make check_features_advert` → `laravel/Modules/Adverts/tests/Feature/AdvertFeaturesCrudTest.php` (сохранение, обновление, очистка, удаление и валидация `features` в `feature_listing` с откатом БД)
 
 ### 5. Динамическая подгрузка полей `properties` по выбранной категории
 - `Шаблон (__form.blade.php):` `<div id="app">`, `<select id="ads_category_id" onchange="window.dispatchEvent(new CustomEvent('category-changed', {detail: this.value}))">`, лоадер `#dynamic-attributes-loader` и контейнер `#dynamic-attributes-root` (`data-saved`, `data-errors`) с `<admin-listing-create>`

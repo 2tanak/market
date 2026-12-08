@@ -45,12 +45,12 @@
 
         <!-- Общий блок вывода ошибок для динамических характеристик -->
         @if ($errors->has('properties.*'))
-            <div class="alert alert-danger-light" style="margin-top: 15px; padding: 10px; border-left: 3px solid #a94442; background-color: #fdf7f7;">
-                <p style="margin-bottom: 5px; color: #a94442;"><b>Пожалуйста, исправьте ошибки в характеристиках:</b></p>
-                <ul style="margin-bottom: 0; padding-left: 20px;">
+            <div class="alert alert-danger-light adverts-properties-errors">
+                <p class="adverts-properties-errors__title"><b>Пожалуйста, исправьте ошибки в характеристиках:</b></p>
+                <ul class="adverts-properties-errors__list">
                     @foreach ($errors->get('properties.*') as $propertyErrors)
                         @foreach ($propertyErrors as $error)
-                            <li style="color: #a94442; font-weight: bold;">{{ $error }}</li>
+                            <li class="adverts-properties-errors__item">{{ $error }}</li>
                         @endforeach
                     @endforeach
                 </ul>
@@ -60,17 +60,17 @@
 
     @if ($model->getFeatureCategories()->isNotEmpty())
         <div id="real-estate-features-block"
-             class="form-group"
-             style="margin-top: 15px; {{ $model->isRealEstateCategory() ? '' : 'display: none;' }}">
+             class="form-group adverts-features"
+             style="{{ $model->isRealEstateCategory() ? '' : 'display: none;' }}">
             <label><b>Удобства и оснащение</b></label>
 
             @foreach ($model->getFeatureCategories() as $fCat)
                 @if ($fCat->features->isNotEmpty())
-                    <div style="margin-top: 10px; padding: 12px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff;">
-                        <div style="font-weight: 600; margin-bottom: 8px; color: #334155;">{{ $fCat->name }}</div>
-                        <div style="display: flex; flex-wrap: wrap; gap: 14px;">
+                    <div class="adverts-features__card">
+                        <div class="adverts-features__title">{{ $fCat->name }}</div>
+                        <div class="adverts-features__list">
                             @foreach ($fCat->features as $feat)
-                                <label style="font-weight: 400; display: inline-flex; align-items: center; gap: 6px; margin: 0; cursor: pointer;">
+                                <label class="adverts-features__item">
                                     <input type="checkbox"
                                            name="features[]"
                                            value="{{ $feat->id }}"
@@ -136,34 +136,3 @@
         'id' => 'editor',
     ])
 </div>
-
-<style>
-    .attributes-loader {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin-top: 14px;
-        padding: 10px 14px;
-        border: 1px solid #cbd5e1;
-        border-radius: 6px;
-        background-color: #f8fafc;
-        color: #475569;
-        font-size: 14px;
-    }
-
-    .attributes-loader__spinner {
-        width: 18px;
-        height: 18px;
-        border: 2px solid #cbd5e1;
-        border-top-color: #2563eb;
-        border-radius: 50%;
-        animation: attributes-loader-spin 0.7s linear infinite;
-        flex-shrink: 0;
-    }
-
-    @keyframes attributes-loader-spin {
-        to {
-            transform: rotate(360deg);
-        }
-    }
-</style>

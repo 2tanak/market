@@ -226,8 +226,12 @@ check_category:
 check_listing:
 	docker-compose exec -T php-fpm php artisan test Modules/Adverts/tests/Feature/AdvertsAdminCrudTest.php
 
-# Последовательный запуск всех тестов модуля Adverts (атрибуты, категории, объявления)
-test_adverts: check_attribute check_category check_listing
+# Проверка сохранения, обновления и удаления удобств (features) объявлений модуля Adverts (pivot feature_listing, откат БД)
+check_features_advert:
+	docker-compose exec -T php-fpm php artisan test Modules/Adverts/tests/Feature/AdvertFeaturesCrudTest.php
+
+# Последовательный запуск всех тестов модуля Adverts (атрибуты, категории, объявления, удобства)
+test_adverts: check_attribute check_category check_listing check_features_advert
 
 # Живая пошаговая трассировка цепочки чата в консоли терминала (Ctrl+C для выхода)
 trace_chat:
