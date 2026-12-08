@@ -4,9 +4,11 @@ namespace Modules\Adverts\Model\Listing;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Modules\Adverts\Model\Category\Model as Category;
+use Modules\Adverts\Model\Feature\Model as Feature;
 use Modules\Entity\Model\File\Model as File;
 use Modules\Entity\ModelParent;
 
@@ -47,6 +49,12 @@ class Model extends ModelParent
     public function files(): MorphMany
     {
         return $this->morphMany(File::class, 'fileable');
+    }
+
+    public function features(): BelongsToMany
+    {
+        return $this->belongsToMany(Feature::class, 'feature_listing', 'listing_id', 'feature_id')
+            ->orderBy('sort_order');
     }
 
     public function transable(): MorphTo
