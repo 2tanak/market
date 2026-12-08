@@ -31,7 +31,7 @@ class ListingController extends Controller
         }
         $arBread[''] = $listing->title;
 
-        return view('adverts::public.advert', [
+        return view('adverts::public.advert-single', [
             'listing' => $listing,
             'attributeLabels' => $attributeLabels,
             'ar_bread' => $arBread,
