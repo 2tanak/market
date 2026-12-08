@@ -1,23 +1,12 @@
 <?php
 
-namespace Modules\Adverts\Actions;
+namespace Modules\Adverts\Http\Controllers\Admin\Extends\Action;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Modules\Entity\Actions\Base\DeleteAction as BaseDeleteAction;
 
-class DeleteAction
+class AdvertDeleteAction extends BaseDeleteAction
 {
-    protected Model $model;
-
-    protected Request $request;
-
-    public function __construct(Model $model, Request $request)
-    {
-        $this->model = $model;
-        $this->request = $request;
-    }
-
     public function run(): void
     {
         if (method_exists($this->model, 'files')) {
@@ -35,6 +24,10 @@ class DeleteAction
             $this->model->relTrans()->delete();
         }
 
-        $this->model->delete();
+        if (method_exists($this->model, 'features')) {
+            $this->model->features()->detach();
+        }
+
+        parent::run();
     }
 }

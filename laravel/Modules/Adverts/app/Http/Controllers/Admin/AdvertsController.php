@@ -4,9 +4,9 @@ namespace Modules\Adverts\Http\Controllers\Admin;
 
 use Illuminate\Routing\Controller;
 use Modules\Admin\Traits\MainCrudMethod;
-use Modules\Adverts\Actions\DeleteAction as ModelDeleteAction;
-use Modules\Adverts\Actions\UpdateAction as ModelCreateAction;
-use Modules\Adverts\Actions\UpdateAction as ModelUpdateAction;
+use Modules\Adverts\Http\Controllers\Admin\Extends\Action\AdvertDeleteAction as ModelDeleteAction;
+use Modules\Adverts\Http\Controllers\Admin\Extends\Action\AdvertUpdateAction as ModelCreateAction;
+use Modules\Adverts\Http\Controllers\Admin\Extends\Action\AdvertUpdateAction as ModelUpdateAction;
 use Modules\Adverts\Model\Listing\Model;
 use Modules\Adverts\Validations\AdvertsValidation;
 
@@ -16,7 +16,7 @@ class AdvertsController extends Controller
 
     protected $informers = true;
 
-    protected $view_path = 'adverts::admin';
+    protected $view_path = 'adverts::admin.adverts';
 
     protected $route_path = 'adverts';
 

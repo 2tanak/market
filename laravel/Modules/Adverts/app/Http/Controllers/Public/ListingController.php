@@ -15,7 +15,12 @@ class ListingController extends Controller
             'category.attributes',
             'user',
             'files',
+            'features.category',
         ]);
+
+        $groupedFeatures = $listing->features
+            ->sortBy(fn ($f) => ($f->category?->sort_order ?? 999) * 1000 + $f->sort_order)
+            ->groupBy(fn ($f) => $f->category?->name ?? 'Основные удобства');
 
         $attributeLabels = Attribute::DEFAULT_SLUGS;
 
@@ -33,6 +38,7 @@ class ListingController extends Controller
 
         return view('adverts::public.advert-single', [
             'listing' => $listing,
+            'groupedFeatures' => $groupedFeatures,
             'attributeLabels' => $attributeLabels,
             'ar_bread' => $arBread,
         ]);

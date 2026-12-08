@@ -17,7 +17,7 @@
                 class="need_validate_form" novalidate>
         @endif
 
-            @include('adverts::admin.__form')
+            @include('adverts::admin.adverts.__form')
 
             <input type="hidden" name="_token" value="{{ csrf_token() }}">
             <input type="hidden" name="lang" value="{{ app()->getLocale() }}">

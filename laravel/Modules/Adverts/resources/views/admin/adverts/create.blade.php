@@ -13,7 +13,7 @@
                         $disabled = true;
                     @endphp
 
-                    @include('adverts::admin.__form')
+                    @include('adverts::admin.adverts.__form')
                     <br><br>
                     <button type="submit" class="btn btn-primary pull-left">@lang('button.save')</button>
                     <input type="hidden" name="_token" value="{{ csrf_token() }}">

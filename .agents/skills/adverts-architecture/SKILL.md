@@ -12,7 +12,7 @@ description: Полная карта файлов, моделей, валида�
 | `Admin AdvertsController` | `laravel/Modules/Adverts/app/Http/Controllers/Admin/AdvertsController.php` | Админский CRUD-контроллер объявлений (`use MainCrudMethod`) |
 | `CategoryController` | `laravel/Modules/Adverts/app/Http/Controllers/Admin/CategoryController.php` | Админский CRUD-контроллер категорий `ads_categories` (`use MainCrudMethod`) |
 | `Public CategoryController` | `laravel/Modules/Adverts/app/Http/Controllers/Public/CategoryController.php` | Публичный контроллер категорий (`categories()` → `adverts::public.category`) |
-| `Public ListingController` | `laravel/Modules/Adverts/app/Http/Controllers/Public/ListingController.php` | Публичный контроллер детального просмотра объявления (`show(Listing $listing)` → `adverts::public.advert`) |
+| `Public ListingController` | `laravel/Modules/Adverts/app/Http/Controllers/Public/ListingController.php` | Публичный контроллер детального просмотра объявления (`show(Listing $listing)` → `adverts::public.advert-single`) |
 | `CategoryUpdateAction` | `laravel/Modules/Adverts/app/Http/Controllers/Admin/Extends/Action/CategoryUpdateAction.php` | Расширение `Actions\Category\UpdateAction`: синхронизация `attribute_ids` в `attribute_category` |
 | `CategoryValidation` | `laravel/Modules/Adverts/app/Validations/CategoryValidation.php` | Правила валидации формы категорий (`name`, `slug` nullable/`alpha_dash`/`unique`, `parent_id` с `notIn($id)`, `attribute_ids.*` `distinct`) |
 | `Category UpdateAction` | `laravel/Modules/Adverts/app/Actions/Category/UpdateAction.php` | Базовое сохранение/обновление `ads_categories`, автогенерация уникального `slug` и `relTrans` |
@@ -24,23 +24,25 @@ description: Полная карта файлов, моделей, валида�
 | `Attribute DeleteAction` | `laravel/Modules/Adverts/app/Actions/Attribute/DeleteAction.php` | Отвязка категорий (`detach`), удаление переводов `relTrans` и атрибута |
 | `attributes views` | `laravel/Modules/Adverts/resources/views/admin/attributes/` | Шаблоны CRUD атрибутов (`index`, `create`, `update`, `__form`) |
 | `AdvertsController` | `laravel/Modules/Adverts/app/Http/Controllers/AdvertsController.php` | Базовый ресурсный контроллер (API v1 stub) |
-| `Listing Model` | `laravel/Modules/Adverts/app/Model/Listing/Model.php` | Модель таблицы `listings` (`category`, `user`, `files`, `relTrans`) |
+| `Listing Model` | `laravel/Modules/Adverts/app/Model/Listing/Model.php` | Модель таблицы `listings` (`category`, `user`, `files`, `features`, `relTrans`) |
+| `FeatureCategory Model` | `laravel/Modules/Adverts/app/Model/FeatureCategory/Model.php` | Модель категорий удобств `feature_categories` (`features`) |
+| `Feature Model` | `laravel/Modules/Adverts/app/Model/Feature/Model.php` | Модель удобств `features` (`category`, `listings` через `feature_listing`) |
 | `Listing Filter` | `laravel/Modules/Adverts/app/Model/Listing/Filter.php` | Фильтрация `listings` по `status` и `ads_category_id` |
 | `Listing Presenter` | `laravel/Modules/Adverts/app/Model/Listing/Presenter.php` | Трейт представления и мультиязычных полей `title`, `description` |
 | `Category Model` | `laravel/Modules/Adverts/app/Model/Category/Model.php` | Модель таблицы `ads_categories` (`parent`, `children`, `listings`, `attributes`) |
 | `Attribute Model` | `laravel/Modules/Adverts/app/Model/Attribute/Model.php` | Модель таблицы `attributes` (`categories` через `attribute_category`) |
-| `AdvertsValidation` | `laravel/Modules/Adverts/app/Validations/AdvertsValidation.php` | Базовые правила (`title`, `ads_category_id`, `price`, `status`, `description` nullable, `properties`) + динамическая валидация `properties.{slug}` по `attribute_category.is_required` и `type` |
-| `Adverts UpdateAction` | `laravel/Modules/Adverts/app/Actions/UpdateAction.php` | Создание и обновление записи в `listings` и переводов `relTrans` |
-| `Adverts DeleteAction` | `laravel/Modules/Adverts/app/Actions/DeleteAction.php` | Удаление записи `listings` вместе с `files` и `relTrans` |
+| `AdvertsValidation` | `laravel/Modules/Adverts/app/Validations/AdvertsValidation.php` | Базовые правила (`title`, `ads_category_id`, `price`, `status`, `description` nullable, `properties`, `features`/`features.*`) + динамическая валидация `properties.{slug}` по `attribute_category.is_required` и `type` |
+| `Adverts UpdateAction` | `laravel/Modules/Adverts/app/Http/Controllers/Admin/Extends/Action/AdvertUpdateAction.php` | Расширение `Entity\Actions\Base\UpdateAction`: подстановка `user_id`, нормализация `description`, сохранение в `listings` и синхронизация `features` |
+| `Adverts DeleteAction` | `laravel/Modules/Adverts/app/Http/Controllers/Admin/Extends/Action/AdvertDeleteAction.php` | Расширение `Entity\Actions\Base\DeleteAction`: очистка `files`, `relTrans`, `features` и удаление записи из `listings` |
 | `Adverts RouteServiceProvider` | `laravel/Modules/Adverts/app/Providers/RouteServiceProvider.php` | Привязка `Route::model('advert', Listing\Model::class)` и регистрация маршрутов |
 | `Adverts web routes` | `laravel/Modules/Adverts/routes/web.php` | Админские маршруты `Route::resource('adverts', Admin\AdvertsController::class)` под `/admin` |
 | `Adverts api routes` | `laravel/Modules/Adverts/routes/api.php` | API-маршруты модуля (`GET /api/categories/{category}/attributes` и v1 resource) |
 | `CategoryAttributesController` | `laravel/Modules/Adverts/app/Http/Controllers/Api/CategoryAttributesController.php` | API JSON-контроллер: возвращает динамические атрибуты выбранной категории для Vue-формы |
 | `AdminListingCreate.vue` | `laravel/Modules/Adverts/resources/assets/js/componets/AdminListingCreate.vue` | Vue 3 SFC-компонент динамических полей `properties[slug]` по `type` атрибута |
 | `adverts app.js` | `laravel/Modules/Adverts/resources/assets/js/app.js` | Точка входа Vite: регистрация `admin-listing-create` и монтирование на `#app` |
-| `adverts index.blade.php` | `laravel/Modules/Adverts/resources/views/admin/index.blade.php` | Таблица объявлений с пагинацией и меню действий |
-| `adverts update.blade.php` | `laravel/Modules/Adverts/resources/views/admin/update.blade.php` | Шаблон создания/редактирования объявления |
-| `adverts __form.blade.php` | `laravel/Modules/Adverts/resources/views/admin/__form.blade.php` | Поля формы (`title`, `ads_category_id`, `price`, `status`, `description`) |
+| `adverts index.blade.php` | `laravel/Modules/Adverts/resources/views/admin/adverts/index.blade.php` | Таблица объявлений с пагинацией и меню действий |
+| `adverts update.blade.php` | `laravel/Modules/Adverts/resources/views/admin/adverts/update.blade.php` | Шаблон создания/редактирования объявления |
+| `adverts __form.blade.php` | `laravel/Modules/Adverts/resources/views/admin/adverts/__form.blade.php` | Поля формы (`title`, `ads_category_id`, чекбоксы `features[]` для категории `id=3`, `price`, `status`, `description`) |
 | `sidebar.blade.php` | `laravel/Modules/Admin/resources/views/__block/sidebar.blade.php` | Боковое меню админ-панели со ссылкой `route('adverts.index')` |
 
 ## Сквозные цепочки (End-to-End Flows)
@@ -100,8 +102,8 @@ description: Полная карта файлов, моделей, валида�
 ### 9. Публичная страница детального просмотра объявления
 - `Шаблон (adverts::public.category):` клик по превью или заголовку карточки объявления → `{{ route('advert', $item) }}`
 - `Route (Modules/Adverts/routes/web.php):` `GET /advert/{listing}` (`advert`, публичный без `auth.admin`, неявная привязка по `id`; параметр назван `listing`, чтобы не пересекаться с явным биндером `Route::model('advert', ...)`) → `Modules\Adverts\Http\Controllers\Public\ListingController@show`
-- `Backend (Controller / Model):` неявная привязка `Listing $listing` → догрузка связей `category.attributes`, `user`, `files`, сборка карты названий атрибутов `$attributeLabels` (`Attribute::DEFAULT_SLUGS` + атрибуты категории) и хлебных крошек `$ar_bread`
-- `Отклик / UI:` рендер `adverts::public.advert` ([advert.blade.php](file:///home/kanat/projects/market/laravel/Modules/Adverts/resources/views/public/advert.blade.php), стили в `resources/assets/sass/public/advert.scss`) с выводом всех данных объявления: заголовок, ID, статус, цена, галерея/файлы, характеристики (`properties`), описание, продавец (`user`), категория, даты создания/обновления и кнопка возврата в категорию
+- `Backend (Controller / Model):` неявная привязка `Listing $listing` → догрузка связей `category.attributes`, `user`, `files`, `features.category`, группировка удобств по категориям `$groupedFeatures`, сборка карты названий атрибутов `$attributeLabels` (`Attribute::DEFAULT_SLUGS` + атрибуты категории) и хлебных крошек `$ar_bread`
+- `Отклик / UI:` рендер `adverts::public.advert-single` ([advert-single.blade.php](file:///home/kanat/projects/market/laravel/Modules/Adverts/resources/views/public/advert-single.blade.php), стили в `resources/assets/sass/public/advert.scss`) с выводом всех данных объявления: заголовок, ID, статус, цена, галерея/файлы, характеристики (`properties`), описание, удобства по категориям (`$groupedFeatures`), карточка арендодателя с заявкой, отзывы и кнопка возврата в категорию
 
 ## Паттерны и закономерности модуля `Adverts`
 

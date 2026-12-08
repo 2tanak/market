@@ -69,6 +69,53 @@
 @endif
 	
     </div>
+
+    @php
+        $featureCategories = \Modules\Adverts\Model\FeatureCategory\Model::with('features')
+            ->orderBy('sort_order')
+            ->get();
+
+        $selectedFeatures = old(
+            'features',
+            $model?->exists ? $model->features()->pluck('features.id')->toArray() : []
+        );
+    @endphp
+
+    @if ($featureCategories->isNotEmpty())
+        <div id="real-estate-features-block"
+             class="form-group"
+             style="margin-top: 15px; {{ (int) $selectedCategory === 3 ? '' : 'display: none;' }}">
+            <label><b>Удобства и оснащение</b></label>
+
+            @foreach ($featureCategories as $fCat)
+                @if ($fCat->features->isNotEmpty())
+                    <div style="margin-top: 10px; padding: 12px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff;">
+                        <div style="font-weight: 600; margin-bottom: 8px; color: #334155;">{{ $fCat->name }}</div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 14px;">
+                            @foreach ($fCat->features as $feat)
+                                <label style="font-weight: 400; display: inline-flex; align-items: center; gap: 6px; margin: 0; cursor: pointer;">
+                                    <input type="checkbox"
+                                           name="features[]"
+                                           value="{{ $feat->id }}"
+                                           {{ in_array($feat->id, $selectedFeatures) ? 'checked' : '' }}>
+                                    <span>{{ $feat->name }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+            @endforeach
+        </div>
+
+        <script>
+            window.addEventListener('category-changed', function (event) {
+                const block = document.getElementById('real-estate-features-block');
+                if (block) {
+                    block.style.display = String(event.detail) === '3' ? 'block' : 'none';
+                }
+            });
+        </script>
+    @endif
     <br>
 
     <div class="form-group">

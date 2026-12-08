@@ -8,9 +8,9 @@ use Storage;
 
 class DeleteAction
 {
-    private $model = false;
+    protected $model = false;
 
-    private $request = false;
+    protected $request = false;
 
     public function __construct(Model $model, Request $request)
     {
