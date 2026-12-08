@@ -812,3 +812,31 @@
     flex-direction: column;
   }
 }
+.attributes-loader {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 14px;
+        padding: 10px 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        background-color: #f8fafc;
+        color: #475569;
+        font-size: 14px;
+    }
+
+    .attributes-loader__spinner {
+        width: 18px;
+        height: 18px;
+        border: 2px solid #cbd5e1;
+        border-top-color: #2563eb;
+        border-radius: 50%;
+        animation: attributes-loader-spin 0.7s linear infinite;
+        flex-shrink: 0;
+    }
+
+    @keyframes attributes-loader-spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }

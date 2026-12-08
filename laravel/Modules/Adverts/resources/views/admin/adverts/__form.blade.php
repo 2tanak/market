@@ -1,14 +1,3 @@
-@php
-     $categories = \Modules\Adverts\Model\Category\Model::orderBy('name')->pluck('name', 'id');
-    $selectedCategory = old('ads_category_id', $model->ads_category_id);
-    $selectedStatus = old('status', $model->status ?: 'active');
-    $statuses = [
-        'active' => 'Активно',
-        'inactive' => 'Неактивно',
-        'sold' => 'Продано',
-    ];
-@endphp
-
 <div class="admin-form">
     @include('admin::components.input', [
         'title' => 'title',
@@ -18,27 +7,28 @@
     ])
 
     <div id="app">
-	<div>
-    <label for="ads_category_id"><b>Category</b></label>
-    @if ($errors->has('ads_category_id'))
-    <span class="help-block">
-      <strong style='color:#a94442'>{{ $errors->first('ads_category_id') }}</strong>
-    </span>
-    @endif
-    <!-- При изменении стреляем событием, которое поймает наш SFC-компонент -->
-       <select 
-		  name="ads_category_id" 
-		  id="ads_category_id" 
-		  class="form-select" 
-		  onchange="window.dispatchEvent(new CustomEvent('category-changed', {detail: this.value}))">
-      <option value="">-- Выберите категорию --</option>
-      @foreach($categories as $id => $name)
-        <option value="{{ $id }}" {{ (isset($model->ads_category_id) && $model->ads_category_id == $id) ? 'selected' : (old('ads_category_id') == $id? 'selected' : '') }}>
-          {{ $name }}
-        </option>
-      @endforeach
-    </select>
-	</div>
+        <div>
+            <label for="ads_category_id"><b>Category</b></label>
+            @if ($errors->has('ads_category_id'))
+                <span class="help-block">
+                    <strong style="color:#a94442">{{ $errors->first('ads_category_id') }}</strong>
+                </span>
+            @endif
+            <!-- При изменении стреляем событием, которое поймает наш SFC-компонент -->
+            <select
+                name="ads_category_id"
+                id="ads_category_id"
+                class="form-select"
+                onchange="window.dispatchEvent(new CustomEvent('category-changed', {detail: this.value}))">
+                <option value="">-- Выберите категорию --</option>
+                @foreach ($model->getCategories() as $id => $name)
+                    <option value="{{ $id }}" {{ (string) $model->getSelectedCategory() === (string) $id ? 'selected' : '' }}>
+                        {{ $name }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
         <!-- Лоадер на время загрузки динамических характеристик -->
         <div id="dynamic-attributes-loader" class="attributes-loader" style="display: none;">
             <span class="attributes-loader__spinner" aria-hidden="true"></span>
@@ -46,48 +36,35 @@
         </div>
 
         <!-- Сюда Vue 3 смонтирует наш изолированный SFC-компонент -->
-<div
-    id="dynamic-attributes-root"
-    data-saved="{{ json_encode(old('properties', $model->properties ?? null)) }}"
-    data-errors="{{ json_encode($errors->getMessages()) }}">
-  <admin-listing-create></admin-listing-create>
-</div>
-	
-	
-	<!-- НАДЁЖНЫЙ ОБЩИЙ БЛОК ВЫВОДА ОШИБКИ ДЛЯ ДИНАМИЧЕСКИХ ХАРАКТЕРИСТИК -->
-@if ($errors->has('properties.*'))
-  <div class="alert alert-danger-light" style="margin-top: 15px; padding: 10px; border-left: 3px solid #a94442; background-color: #fdf7f7;">
-    <p style="margin-bottom: 5px; color: #a94442;"><b>Пожалуйста, исправьте ошибки в характеристиках:</b></p>
-    <ul style="margin-bottom: 0; padding-left: 20px;">
-      @foreach ($errors->get('properties.*') as $propertyErrors)
-        @foreach ($propertyErrors as $error)
-          <li style="color: #a94442; font-weight: bold;">{{ $error }}</li>
-        @endforeach
-      @endforeach
-    </ul>
-  </div>
-@endif
-	
+        <div
+            id="dynamic-attributes-root"
+            data-saved="{{ json_encode(old('properties', $model->properties ?? null)) }}"
+            data-errors="{{ json_encode($errors->getMessages()) }}">
+            <admin-listing-create></admin-listing-create>
+        </div>
+
+        <!-- Общий блок вывода ошибок для динамических характеристик -->
+        @if ($errors->has('properties.*'))
+            <div class="alert alert-danger-light" style="margin-top: 15px; padding: 10px; border-left: 3px solid #a94442; background-color: #fdf7f7;">
+                <p style="margin-bottom: 5px; color: #a94442;"><b>Пожалуйста, исправьте ошибки в характеристиках:</b></p>
+                <ul style="margin-bottom: 0; padding-left: 20px;">
+                    @foreach ($errors->get('properties.*') as $propertyErrors)
+                        @foreach ($propertyErrors as $error)
+                            <li style="color: #a94442; font-weight: bold;">{{ $error }}</li>
+                        @endforeach
+                    @endforeach
+                </ul>
+            </div>
+        @endif
     </div>
 
-    @php
-        $featureCategories = \Modules\Adverts\Model\FeatureCategory\Model::with('features')
-            ->orderBy('sort_order')
-            ->get();
-
-        $selectedFeatures = old(
-            'features',
-            $model?->exists ? $model->features()->pluck('features.id')->toArray() : []
-        );
-    @endphp
-
-    @if ($featureCategories->isNotEmpty())
+    @if ($model->getFeatureCategories()->isNotEmpty())
         <div id="real-estate-features-block"
              class="form-group"
-             style="margin-top: 15px; {{ (int) $selectedCategory === 3 ? '' : 'display: none;' }}">
+             style="margin-top: 15px; {{ $model->isRealEstateCategory() ? '' : 'display: none;' }}">
             <label><b>Удобства и оснащение</b></label>
 
-            @foreach ($featureCategories as $fCat)
+            @foreach ($model->getFeatureCategories() as $fCat)
                 @if ($fCat->features->isNotEmpty())
                     <div style="margin-top: 10px; padding: 12px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff;">
                         <div style="font-weight: 600; margin-bottom: 8px; color: #334155;">{{ $fCat->name }}</div>
@@ -97,7 +74,7 @@
                                     <input type="checkbox"
                                            name="features[]"
                                            value="{{ $feat->id }}"
-                                           {{ in_array($feat->id, $selectedFeatures) ? 'checked' : '' }}>
+                                           {{ $model->hasFeature($feat->id) ? 'checked' : '' }}>
                                     <span>{{ $feat->name }}</span>
                                 </label>
                             @endforeach
@@ -144,8 +121,8 @@
             </span>
         @endif
         <select name="status" id="status" class="form-select">
-            @foreach ($statuses as $statusKey => $statusLabel)
-                <option value="{{ $statusKey }}" {{ (string) $selectedStatus === (string) $statusKey ? 'selected' : '' }}>
+            @foreach ($model->getStatuses() as $statusKey => $statusLabel)
+                <option value="{{ $statusKey }}" {{ $model->getSelectedStatus() === (string) $statusKey ? 'selected' : '' }}>
                     {{ $statusLabel }}
                 </option>
             @endforeach

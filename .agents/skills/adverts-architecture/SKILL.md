@@ -28,7 +28,7 @@ description: Полная карта файлов, моделей, валида�
 | `FeatureCategory Model` | `laravel/Modules/Adverts/app/Model/FeatureCategory/Model.php` | Модель категорий удобств `feature_categories` (`features`) |
 | `Feature Model` | `laravel/Modules/Adverts/app/Model/Feature/Model.php` | Модель удобств `features` (`category`, `listings` через `feature_listing`) |
 | `Listing Filter` | `laravel/Modules/Adverts/app/Model/Listing/Filter.php` | Фильтрация `listings` по `status` и `ads_category_id` |
-| `Listing Presenter` | `laravel/Modules/Adverts/app/Model/Listing/Presenter.php` | Трейт представления и мультиязычных полей `title`, `description` |
+| `Listing Presenter` | `laravel/Modules/Adverts/app/Model/Listing/Presenter.php` | Трейт представления: мультиязычные `title`/`description`, хелперы формы (`getCategories`, `getSelectedCategory`, `isRealEstateCategory`, `getStatuses`, `getSelectedStatus`, `getFeatureCategories`, `getSelectedFeatures`, `hasFeature`) |
 | `Category Model` | `laravel/Modules/Adverts/app/Model/Category/Model.php` | Модель таблицы `ads_categories` (`parent`, `children`, `listings`, `attributes`) |
 | `Attribute Model` | `laravel/Modules/Adverts/app/Model/Attribute/Model.php` | Модель таблицы `attributes` (`categories` через `attribute_category`) |
 | `AdvertsValidation` | `laravel/Modules/Adverts/app/Validations/AdvertsValidation.php` | Базовые правила (`title`, `ads_category_id`, `price`, `status`, `description` nullable, `properties`, `features`/`features.*`) + динамическая валидация `properties.{slug}` по `attribute_category.is_required` и `type` |
@@ -39,7 +39,8 @@ description: Полная карта файлов, моделей, валида�
 | `Adverts api routes` | `laravel/Modules/Adverts/routes/api.php` | API-маршруты модуля (`GET /api/categories/{category}/attributes` и v1 resource) |
 | `CategoryAttributesController` | `laravel/Modules/Adverts/app/Http/Controllers/Api/CategoryAttributesController.php` | API JSON-контроллер: возвращает динамические атрибуты выбранной категории для Vue-формы |
 | `AdminListingCreate.vue` | `laravel/Modules/Adverts/resources/assets/js/componets/AdminListingCreate.vue` | Vue 3 SFC-компонент динамических полей `properties[slug]` по `type` атрибута |
-| `adverts app.js` | `laravel/Modules/Adverts/resources/assets/js/app.js` | Точка входа Vite: регистрация `admin-listing-create` и монтирование на `#app` |
+| `AdminAdvertsFilter.vue` | `laravel/Modules/Adverts/resources/assets/js/componets/AdminAdvertsFilter.vue` | Vue 3 SFC-компонент живого поиска и фильтрации по категории на странице списка объявлений |
+| `adverts app.js` | `laravel/Modules/Adverts/resources/assets/js/app.js` | Точка входа Vite: регистрация `admin-listing-create`, `admin-adverts-filter` и монтирование на `#app` |
 | `adverts index.blade.php` | `laravel/Modules/Adverts/resources/views/admin/adverts/index.blade.php` | Таблица объявлений с пагинацией и меню действий |
 | `adverts update.blade.php` | `laravel/Modules/Adverts/resources/views/admin/adverts/update.blade.php` | Шаблон создания/редактирования объявления |
 | `adverts __form.blade.php` | `laravel/Modules/Adverts/resources/views/admin/adverts/__form.blade.php` | Поля формы (`title`, `ads_category_id`, чекбоксы `features[]` для категории `id=3`, `price`, `status`, `description`) |
@@ -47,11 +48,12 @@ description: Полная карта файлов, моделей, валида�
 
 ## Сквозные цепочки (End-to-End Flows)
 
-### 1. Просмотр списка объявлений в админке
-- `Шаблон (sidebar.blade.php):` клик по ссылке «Объявления → Список» → `{{ route('adverts.index') }}`
+### 1. Просмотр и живой поиск списка объявлений в админке
+- `Шаблон (sidebar.blade.php → adverts::admin.adverts.index):` клик «Объявления → Список» → `{{ route('adverts.index') }}`; сверху смонтирован `<div id="app"><admin-adverts-filter></div>`, ниже — `<div id="adverts-list-container">` с Blade-таблицей и пагинацией
+- `Frontend (AdminAdvertsFilter.vue):` при выборе категории (`ads_category_id`), вводе текста (`q`, debounce 300 мс) или клике по пагинации делает `axios.get('/admin/adverts', { params })`, вырезает `#adverts-list-container` через `DOMParser`, обновляет DOM и URL (`history.replaceState`)
 - `Route (Modules/Adverts/routes/web.php):` `GET /admin/adverts` (`middleware: web, auth.admin`) → `Modules\Adverts\Http\Controllers\Admin\AdvertsController@index` (`MainListMethod::index`)
-- `Backend (Controller / Model):` `Listing\Model::filter($request)->latest()->paginate(...)` с фильтрацией в `Listing\Filter`
-- `Отклик / UI:` рендер `adverts::admin.index` в layout `admin::layouts.master` с выводом названия, категории (`$i->category?->name`), цены, описания, даты и `partials.custom-pagination`
+- `Backend (Controller / Model):` `Listing\Model::filter($request)->latest()->paginate(...)->withQueryString()` с фильтрацией по `status`, `ads_category_id` и `q` (`title`/`description`) в `Listing\Filter`
+- `Отклик / UI:` рендер `adverts::admin.adverts.index` в layout `admin::layouts.master` с выводом названия, категории (`$i->category?->name`), цены, описания, даты и `partials.custom-pagination`
 
 ### 2. Создание объявления
 - `Шаблон (adverts::admin.index → adverts::admin.update):` клик «добавить» (`GET /admin/adverts/create`) → отправка формы `POST {{ route('adverts.store') }}` из `__form.blade.php`

@@ -10,7 +10,10 @@ trait MainListMethod
     {
         // Добавьте обратный слэш перед Throwable, чтобы обратиться к глобальному классу PHP
 
-        $items = $this->def_model::filter($request)->latest()->paginate(env('PAGINATION_LIMIT', 5));
+        $items = $this->def_model::filter($request)
+            ->latest()
+            ->paginate(env('PAGINATION_LIMIT', 5))
+            ->withQueryString();
 
         $title = trans($this->title_path.'.index');
 

@@ -1,11 +1,15 @@
 import '@base_resources/bootstrap.js'; // Подтягиваем Axios и базовые настройки
 import { createApp } from 'vue';
-import AdminListingCreate from './componets/AdminListingCreate.vue'; 
+import AdminAdvertsFilter from './componets/AdminAdvertsFilter.vue';
+import AdminListingCreate from './componets/AdminListingCreate.vue';
 
 const app = createApp({});
 
-// Регистрируем компонент формы объявлений
+// Регистрируем компоненты админки объявлений
 app.component('admin-listing-create', AdminListingCreate);
+app.component('admin-adverts-filter', AdminAdvertsFilter);
 
 // Монтируем Vue на контейнер #app на страницах объявлений
-app.mount('#app');
+if (document.getElementById('app')) {
+    app.mount('#app');
+}
