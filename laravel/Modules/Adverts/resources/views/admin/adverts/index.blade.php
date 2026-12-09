@@ -1,6 +1,4 @@
-@extends('admin::layouts.master')
-
-@section('title', $title)
+@extends('adverts::layouts.master')
 
 @section('css_block')
     @parent
@@ -79,9 +77,4 @@
     </div>
 </div>
 
-@endsection
-
-@section('js_block')
-    @parent
-    @vite(['Modules/Adverts/resources/assets/js/app.js'])
 @endsection

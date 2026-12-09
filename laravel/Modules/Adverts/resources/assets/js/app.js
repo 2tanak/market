@@ -2,12 +2,14 @@ import '@base_resources/bootstrap.js'; // Подтягиваем Axios и баз
 import { createApp } from 'vue';
 import AdminAdvertsFilter from './componets/AdminAdvertsFilter.vue';
 import AdminListingCreate from './componets/AdminListingCreate.vue';
+import AdminPropertyRooms from './componets/AdminPropertyRooms.vue';
 
 const app = createApp({});
 
 // Регистрируем компоненты админки объявлений
 app.component('admin-listing-create', AdminListingCreate);
 app.component('admin-adverts-filter', AdminAdvertsFilter);
+app.component('admin-property-rooms', AdminPropertyRooms);
 
 // Монтируем Vue на контейнер #app на страницах объявлений
 if (document.getElementById('app')) {

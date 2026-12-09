@@ -24,11 +24,15 @@ description: Полная карта файлов, моделей, валида�
 | `Attribute DeleteAction` | `laravel/Modules/Adverts/app/Actions/Attribute/DeleteAction.php` | Отвязка категорий (`detach`), удаление переводов `relTrans` и атрибута |
 | `attributes views` | `laravel/Modules/Adverts/resources/views/admin/attributes/` | Шаблоны CRUD атрибутов (`index`, `create`, `update`, `__form`) |
 | `AdvertsController` | `laravel/Modules/Adverts/app/Http/Controllers/AdvertsController.php` | Базовый ресурсный контроллер (API v1 stub) |
-| `Listing Model` | `laravel/Modules/Adverts/app/Model/Listing/Model.php` | Модель таблицы `listings` (`category`, `user`, `files`, `features`, `relTrans`) |
+| `Listing Model` | `laravel/Modules/Adverts/app/Model/Listing/Model.php` | Модель таблицы `listings` (`category`, `user`, `files`, `features`, `propertyTypes`, `relTrans`) |
+| `RoomType Model` | `laravel/Modules/Adverts/app/Model/RoomType/Model.php` | Модель справочника типов размещения `room_types` (`propertyTypes`) |
+| `ListingPropertyType Model` | `laravel/Modules/Adverts/app/Model/ListingPropertyType/Model.php` | Модель выбранных типов размещения объявления `listing_property_types` (`listing`, `roomType`, `rooms`) |
+| `ListingRoom Model` | `laravel/Modules/Adverts/app/Model/ListingRoom/Model.php` | Модель вложенных комнат `listing_rooms` (`propertyType`, `files`) |
+| `RoomTypesSeeder` | `laravel/Modules/Adverts/database/seeders/RoomTypesSeeder.php` | Сидер справочника `room_types` и демо-данных `listing_property_types` + `listing_rooms` для недвижимости (`ads_category_id = 3`) |
 | `FeatureCategory Model` | `laravel/Modules/Adverts/app/Model/FeatureCategory/Model.php` | Модель категорий удобств `feature_categories` (`features`) |
 | `Feature Model` | `laravel/Modules/Adverts/app/Model/Feature/Model.php` | Модель удобств `features` (`category`, `listings` через `feature_listing`) |
 | `Listing Filter` | `laravel/Modules/Adverts/app/Model/Listing/Filter.php` | Фильтрация `listings` по `status` и `ads_category_id` |
-| `Listing Presenter` | `laravel/Modules/Adverts/app/Model/Listing/Presenter.php` | Трейт представления: мультиязычные `title`/`description`, хелперы формы (`getCategories`, `getSelectedCategory`, `isRealEstateCategory`, `getStatuses`, `getSelectedStatus`, `getFeatureCategories`, `getSelectedFeatures`, `hasFeature`) |
+| `Listing Presenter` | `laravel/Modules/Adverts/app/Model/Listing/Presenter.php` | Трейт представления: мультиязычные `title`/`description`, хелперы формы (`getCategories`, `getSelectedCategory`, `isRealEstateCategory`, `getStatuses`, `getSelectedStatus`, `getFeatureCategories`, `getSelectedFeatures`, `hasFeature`, `getRoomTypesList`, `getFormPropertyTypes`) |
 | `Category Model` | `laravel/Modules/Adverts/app/Model/Category/Model.php` | Модель таблицы `ads_categories` (`parent`, `children`, `listings`, `attributes`) |
 | `Attribute Model` | `laravel/Modules/Adverts/app/Model/Attribute/Model.php` | Модель таблицы `attributes` (`categories` через `attribute_category`) |
 | `AdvertsValidation` | `laravel/Modules/Adverts/app/Validations/AdvertsValidation.php` | Базовые правила (`title`, `ads_category_id`, `price`, `status`, `description` nullable, `properties`, `features`/`features.*`) + динамическая валидация `properties.{slug}` по `attribute_category.is_required` и `type` |
@@ -39,11 +43,12 @@ description: Полная карта файлов, моделей, валида�
 | `Adverts api routes` | `laravel/Modules/Adverts/routes/api.php` | API-маршруты модуля (`GET /api/categories/{category}/attributes` и v1 resource) |
 | `CategoryAttributesController` | `laravel/Modules/Adverts/app/Http/Controllers/Api/CategoryAttributesController.php` | API JSON-контроллер: возвращает динамические атрибуты выбранной категории для Vue-формы |
 | `AdminListingCreate.vue` | `laravel/Modules/Adverts/resources/assets/js/componets/AdminListingCreate.vue` | Vue 3 SFC-компонент динамических полей `properties[slug]` по `type` атрибута |
+| `AdminPropertyRooms.vue` | `laravel/Modules/Adverts/resources/assets/js/componets/AdminPropertyRooms.vue` | Vue 3 SFC-компонент управления типами размещения (`propertyTypes`) и вложенными комнатами (`rooms`) с поддержкой `v-model` и `name="property_types[...]"` |
 | `AdminAdvertsFilter.vue` | `laravel/Modules/Adverts/resources/assets/js/componets/AdminAdvertsFilter.vue` | Vue 3 SFC-компонент живого поиска и фильтрации по категории на странице списка объявлений |
-| `adverts app.js` | `laravel/Modules/Adverts/resources/assets/js/app.js` | Точка входа Vite: регистрация `admin-listing-create`, `admin-adverts-filter` и монтирование на `#app` |
+| `adverts app.js` | `laravel/Modules/Adverts/resources/assets/js/app.js` | Точка входа Vite: регистрация `admin-listing-create`, `admin-adverts-filter`, `admin-property-rooms` и монтирование на `#app` |
 | `adverts index.blade.php` | `laravel/Modules/Adverts/resources/views/admin/adverts/index.blade.php` | Таблица объявлений с пагинацией и меню действий |
 | `adverts update.blade.php` | `laravel/Modules/Adverts/resources/views/admin/adverts/update.blade.php` | Шаблон создания/редактирования объявления |
-| `adverts __form.blade.php` | `laravel/Modules/Adverts/resources/views/admin/adverts/__form.blade.php` | Поля формы (`title`, `ads_category_id`, чекбоксы `features[]` для категории `id=3`, `price`, `status`, `description`) |
+| `adverts __form.blade.php` | `laravel/Modules/Adverts/resources/views/admin/adverts/__form.blade.php` | Поля формы (`title`, `ads_category_id`, `<admin-property-rooms>` и чекбоксы `features[]` для категории `id=3`, `price`, `status`, `description`) |
 | `sidebar.blade.php` | `laravel/Modules/Admin/resources/views/__block/sidebar.blade.php` | Боковое меню админ-панели со ссылкой `route('adverts.index')` |
 
 ## Сквозные цепочки (End-to-End Flows)

@@ -6,3 +6,8 @@
 
 @vite(['Modules/Admin/resources/assets/sass/tom_select.scss'])
 @endsection
+
+@section('js_block')
+    @parent
+    @vite(['Modules/Adverts/resources/assets/js/app.js'])
+@endsection

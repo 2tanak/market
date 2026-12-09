@@ -56,6 +56,15 @@
                 </ul>
             </div>
         @endif
+		
+        <div id="real-estate-property-rooms-block"
+             class="form-group"
+             style="margin-top: 15px; {{ $model->isRealEstateCategory() ? '' : 'display: none;' }}">
+            <admin-property-rooms
+                :model-value="{{ json_encode($model->getFormPropertyTypes()) }}"
+                :room-types="{{ json_encode($model->getRoomTypesList()) }}"
+            ></admin-property-rooms>
+        </div>
     </div>
 
     @if ($model->getFeatureCategories()->isNotEmpty())
@@ -83,16 +92,21 @@
                 @endif
             @endforeach
         </div>
-
-        <script>
-            window.addEventListener('category-changed', function (event) {
-                const block = document.getElementById('real-estate-features-block');
-                if (block) {
-                    block.style.display = String(event.detail) === '3' ? 'block' : 'none';
-                }
-            });
-        </script>
     @endif
+
+    <script>
+        window.addEventListener('category-changed', function (event) {
+            const isRealEstate = String(event.detail) === '3';
+            const featuresBlock = document.getElementById('real-estate-features-block');
+            if (featuresBlock) {
+                featuresBlock.style.display = isRealEstate ? 'block' : 'none';
+            }
+            const roomsBlock = document.getElementById('real-estate-property-rooms-block');
+            if (roomsBlock) {
+                roomsBlock.style.display = isRealEstate ? 'block' : 'none';
+            }
+        });
+    </script>
     <br>
 
     <div class="form-group">

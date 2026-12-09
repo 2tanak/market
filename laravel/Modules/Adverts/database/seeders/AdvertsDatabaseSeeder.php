@@ -4,8 +4,10 @@ namespace Modules\Adverts\Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Modules\Adverts\database\seeders\ElektronikaSeeder;
+use Modules\Adverts\database\seeders\FeaturesSeeder;
 use Modules\Adverts\database\seeders\KosmetikaSeeder;
 use Modules\Adverts\database\seeders\NedvizhimostSeeder;
+use Modules\Adverts\database\seeders\RoomTypesSeeder;
 
 class AdvertsDatabaseSeeder extends Seeder
 {
@@ -16,8 +18,10 @@ class AdvertsDatabaseSeeder extends Seeder
     {
         $this->call([
             ElektronikaSeeder::class,
-			KosmetikaSeeder::class,
-			NedvizhimostSeeder::class,
+            KosmetikaSeeder::class,
+            NedvizhimostSeeder::class,
+            FeaturesSeeder::class,
+            RoomTypesSeeder::class,
         ]);
     }
 }

@@ -5,10 +5,12 @@ namespace Modules\Adverts\Model\Listing;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Modules\Adverts\Model\Category\Model as Category;
 use Modules\Adverts\Model\Feature\Model as Feature;
+use Modules\Adverts\Model\ListingPropertyType\Model as ListingPropertyType;
 use Modules\Entity\Model\File\Model as File;
 use Modules\Entity\ModelParent;
 
@@ -54,6 +56,12 @@ class Model extends ModelParent
     public function features(): BelongsToMany
     {
         return $this->belongsToMany(Feature::class, 'feature_listing', 'listing_id', 'feature_id')
+            ->orderBy('sort_order');
+    }
+
+    public function propertyTypes(): HasMany
+    {
+        return $this->hasMany(ListingPropertyType::class, 'listing_id')
             ->orderBy('sort_order');
     }
 
