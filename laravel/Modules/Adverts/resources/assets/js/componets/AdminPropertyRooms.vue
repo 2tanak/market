@@ -22,11 +22,6 @@
                 :name="`property_types[${typeIndex}][id]`"
                 :value="item.id"
             />
-            <input
-                type="hidden"
-                :name="`property_types[${typeIndex}][name]`"
-                :value="item.name"
-            />
 
             <!-- Строка самого типа -->
             <div class="type-row">
@@ -35,7 +30,6 @@
                     <select
                         v-model="item.room_type_id"
                         :name="`property_types[${typeIndex}][room_type_id]`"
-                        @change="onRoomTypeChange(item)"
                     >
                         <option value="">Выберите тип</option>
                         <option
@@ -174,16 +168,10 @@ const props = defineProps({
 
 const items = ref(props.modelValue);
 
-const onRoomTypeChange = (item) => {
-    const matched = props.roomTypes.find((rt) => rt.id === Number(item.room_type_id));
-    item.name = matched ? matched.name : '';
-};
-
 const addPropertyType = () => {
     items.value.push({
         id: null,
         room_type_id: '',
-        name: '',
         num: 1,
         persons: 1,
         price: 0,

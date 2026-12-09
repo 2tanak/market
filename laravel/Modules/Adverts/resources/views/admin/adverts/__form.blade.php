@@ -57,14 +57,14 @@
             </div>
         @endif
 		
-        <div id="real-estate-property-rooms-block"
-             class="form-group"
-             style="margin-top: 15px; {{ $model->isRealEstateCategory() ? '' : 'display: none;' }}">
-            <admin-property-rooms
-                :model-value="{{ json_encode($model->getFormPropertyTypes()) }}"
-                :room-types="{{ json_encode($model->getRoomTypesList()) }}"
-            ></admin-property-rooms>
-        </div>
+   <div id="real-estate-property-rooms-block"
+     class="form-group"
+     style="margin-top: 15px; {{ $model->isRealEstateCategory() ? '' : 'display: none;' }}">
+    <admin-property-rooms
+        :model-value='@json(old("property_types", $model->getFormPropertyTypes()))'
+        :room-types='@json($model->getRoomTypesList())'
+    ></admin-property-rooms>
+</div>
     </div>
 
     @if ($model->getFeatureCategories()->isNotEmpty())
