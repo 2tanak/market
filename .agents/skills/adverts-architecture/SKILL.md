@@ -9,7 +9,9 @@ description: Полная карта файлов, моделей, валида�
 
 | Короткий алиас | Точный путь от корня проекта (`market/`) | Назначение |
 | :--- | :--- | :--- |
-| `Admin AdvertsController` | `laravel/Modules/Adverts/app/Http/Controllers/Admin/AdvertsController.php` | Админский CRUD-контроллер объявлений (`use MainCrudMethod`) |
+| `Admin AdvertsController` | `laravel/Modules/Adverts/app/Http/Controllers/Admin/AdvertsController.php` | Базовый админский CRUD-контроллер объявлений (`use MainCrudMethod`, экшены `Entity\Actions\Base\UpdateAction` / `DeleteAction`, `AdvertsValidation`) |
+| `NedvijimostController` | `laravel/Modules/Adverts/app/Http/Controllers/Admin/Extends/Controllers/NedvijimostController.php` | Контроллер недвижимости (`extends AdvertsController`, экшены `AdvertUpdateAction` / `AdvertDeleteAction`, `NedvijimostValidation`) |
+| `AdvertCategoryDispatch` | `laravel/Modules/Adverts/app/Http/Middleware/AdvertCategoryDispatch.php` | Middleware на `adverts`: по `ads_category_id` (новому или текущему у модели) подменяет контроллер маршрута на спец-контроллер категории (`3 => NedvijimostController`) без HTTP-редиректа |
 | `CategoryController` | `laravel/Modules/Adverts/app/Http/Controllers/Admin/CategoryController.php` | Админский CRUD-контроллер категорий `ads_categories` (`use MainCrudMethod`) |
 | `Public CategoryController` | `laravel/Modules/Adverts/app/Http/Controllers/Public/CategoryController.php` | Публичный контроллер категорий (`categories()` → `adverts::public.category`) |
 | `Public ListingController` | `laravel/Modules/Adverts/app/Http/Controllers/Public/ListingController.php` | Публичный контроллер детального просмотра объявления (`show(Listing $listing)` → `adverts::public.advert-single`) |
@@ -35,11 +37,12 @@ description: Полная карта файлов, моделей, валида�
 | `Listing Presenter` | `laravel/Modules/Adverts/app/Model/Listing/Presenter.php` | Трейт представления: мультиязычные `title`/`description`, хелперы формы (`getCategories`, `getSelectedCategory`, `isRealEstateCategory`, `getStatuses`, `getSelectedStatus`, `getFeatureCategories`, `getSelectedFeatures`, `hasFeature`, `getRoomTypesList`, `getFormPropertyTypes`) |
 | `Category Model` | `laravel/Modules/Adverts/app/Model/Category/Model.php` | Модель таблицы `ads_categories` (`parent`, `children`, `listings`, `attributes`) |
 | `Attribute Model` | `laravel/Modules/Adverts/app/Model/Attribute/Model.php` | Модель таблицы `attributes` (`categories` через `attribute_category`) |
-| `AdvertsValidation` | `laravel/Modules/Adverts/app/Validations/AdvertsValidation.php` | Базовые правила (`title`, `ads_category_id`, `price`, `status`, `description` nullable, `properties`, `features`/`features.*`) + динамическая валидация `properties.{slug}` по `attribute_category.is_required` и `type` |
-| `Adverts UpdateAction` | `laravel/Modules/Adverts/app/Http/Controllers/Admin/Extends/Action/AdvertUpdateAction.php` | Расширение `Entity\Actions\Base\UpdateAction`: подстановка `user_id`, нормализация `description`, сохранение в `listings` и синхронизация `features` |
-| `Adverts DeleteAction` | `laravel/Modules/Adverts/app/Http/Controllers/Admin/Extends/Action/AdvertDeleteAction.php` | Расширение `Entity\Actions\Base\DeleteAction`: очистка `files`, `relTrans`, `features` и удаление записи из `listings` |
-| `Adverts RouteServiceProvider` | `laravel/Modules/Adverts/app/Providers/RouteServiceProvider.php` | Привязка `Route::model('advert', Listing\Model::class)` и регистрация маршрутов |
-| `Adverts web routes` | `laravel/Modules/Adverts/routes/web.php` | Админские маршруты `Route::resource('adverts', Admin\AdvertsController::class)` под `/admin` |
+| `AdvertsValidation` | `laravel/Modules/Adverts/app/Validations/AdvertsValidation.php` | Базовые универсальные правила объявления (`title`, `ads_category_id`, `price`, `status`, `description`, `properties`) + динамическая валидация `properties.{slug}` по `attribute_category.is_required` и `type` |
+| `NedvijimostValidation` | `laravel/Modules/Adverts/app/Validations/NedvijimostValidation.php` | Валидация недвижимости (`extends AdvertsValidation`): `features`/`features.*`, `property_types` + вложенные `rooms` для категории `id=3` |
+| `Adverts UpdateAction` | `laravel/Modules/Adverts/app/Http/Controllers/Admin/Extends/Action/AdvertUpdateAction.php` | Экшен недвижимости (`extends Entity\Actions\Base\UpdateAction`): синхронизация `features` и очистка `features`/`propertyTypes` вне категории `id=3` |
+| `Adverts DeleteAction` | `laravel/Modules/Adverts/app/Http/Controllers/Admin/Extends/Action/AdvertDeleteAction.php` | Экшен удаления недвижимости (`extends Entity\Actions\Base\DeleteAction`): очистка `files`, `relTrans`, `features`, `propertyTypes` и удаление записи из `listings` |
+| `Adverts RouteServiceProvider` | `laravel/Modules/Adverts/app/Providers/RouteServiceProvider.php` | Привязка `Route::model('advert' | 'nedvijimost' | 'category' | 'attribute', ...)` и регистрация маршрутов |
+| `Adverts web routes` | `laravel/Modules/Adverts/routes/web.php` | Админские маршруты `adverts` (с middleware `AdvertCategoryDispatch`), `nedvijimost`, `categories`, `attributes` под `/admin` |
 | `Adverts api routes` | `laravel/Modules/Adverts/routes/api.php` | API-маршруты модуля (`GET /api/categories/{category}/attributes` и v1 resource) |
 | `CategoryAttributesController` | `laravel/Modules/Adverts/app/Http/Controllers/Api/CategoryAttributesController.php` | API JSON-контроллер: возвращает динамические атрибуты выбранной категории для Vue-формы |
 | `AdminListingCreate.vue` | `laravel/Modules/Adverts/resources/assets/js/componets/AdminListingCreate.vue` | Vue 3 SFC-компонент динамических полей `properties[slug]` по `type` атрибута |

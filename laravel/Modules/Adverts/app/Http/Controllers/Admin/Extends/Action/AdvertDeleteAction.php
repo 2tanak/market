@@ -28,6 +28,10 @@ class AdvertDeleteAction extends BaseDeleteAction
             $this->model->features()->detach();
         }
 
+        if (method_exists($this->model, 'propertyTypes')) {
+            $this->model->propertyTypes()->delete();
+        }
+
         parent::run();
     }
 }

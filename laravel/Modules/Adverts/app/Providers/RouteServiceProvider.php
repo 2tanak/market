@@ -20,6 +20,7 @@ class RouteServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Route::model('advert', Model::class);
+        Route::model('nedvijimost', Model::class);
         Route::model('category', CategoryModel::class);
         Route::model('attribute', AttributeModel::class);
         parent::boot();

@@ -17,8 +17,6 @@ class AdvertsValidation implements ValidationInterface
             'status' => ['required', 'string', Rule::in(['active', 'inactive', 'sold'])],
             'description' => ['nullable', 'string'],
             'properties' => ['nullable', 'array'],
-            'features' => ['nullable', 'array'],
-            'features.*' => ['integer', 'exists:features,id'],
         ];
 
         if (! empty($data['ads_category_id']) && is_numeric($data['ads_category_id'])) {

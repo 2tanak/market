@@ -38,6 +38,19 @@ class Model extends ModelParent
 
     protected $filter_class = Filter::class;
 
+    protected static function booted(): void
+    {
+        static::saving(function (self $listing) {
+            if (! $listing->exists && empty($listing->user_id)) {
+                $listing->user_id = auth()->id();
+            }
+
+            if ($listing->description === null) {
+                $listing->description = '';
+            }
+        });
+    }
+
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class, 'ads_category_id');

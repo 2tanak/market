@@ -4,11 +4,11 @@ namespace Modules\Adverts\Http\Controllers\Admin;
 
 use Illuminate\Routing\Controller;
 use Modules\Admin\Traits\MainCrudMethod;
-use Modules\Adverts\Http\Controllers\Admin\Extends\Action\AdvertDeleteAction as ModelDeleteAction;
-use Modules\Adverts\Http\Controllers\Admin\Extends\Action\AdvertUpdateAction as ModelCreateAction;
-use Modules\Adverts\Http\Controllers\Admin\Extends\Action\AdvertUpdateAction as ModelUpdateAction;
 use Modules\Adverts\Model\Listing\Model;
 use Modules\Adverts\Validations\AdvertsValidation;
+use Modules\Entity\Actions\Base\DeleteAction as ModelDeleteAction;
+use Modules\Entity\Actions\Base\UpdateAction as ModelCreateAction;
+use Modules\Entity\Actions\Base\UpdateAction as ModelUpdateAction;
 
 class AdvertsController extends Controller
 {
