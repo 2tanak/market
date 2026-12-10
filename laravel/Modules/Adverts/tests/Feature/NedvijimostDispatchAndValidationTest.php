@@ -4,8 +4,8 @@ namespace Modules\Adverts\Tests\Feature;
 
 use Illuminate\Support\Facades\DB;
 use Modules\Adverts\Http\Controllers\Admin\AdvertsController;
-use Modules\Adverts\Http\Controllers\Admin\Extends\Action\AdvertDeleteAction;
-use Modules\Adverts\Http\Controllers\Admin\Extends\Action\AdvertUpdateAction;
+use Modules\Adverts\Http\Controllers\Admin\Extends\Action\Nedvijimost\DeleteAction as NedvijimostDeleteAction;
+use Modules\Adverts\Http\Controllers\Admin\Extends\Action\Nedvijimost\UpdateAction as NedvijimostUpdateAction;
 use Modules\Adverts\Http\Controllers\Admin\Extends\Controllers\NedvijimostController;
 use Modules\Adverts\Model\Feature\Model as Feature;
 use Modules\Adverts\Model\FeatureCategory\Model as FeatureCategory;
@@ -112,9 +112,9 @@ class NedvijimostDispatchAndValidationTest extends TestCase
             $controller = $route->getController();
 
             $this->assertInstanceOf(NedvijimostController::class, $controller);
-            $this->assertSame(AdvertUpdateAction::class, (new ReflectionProperty($controller, 'action_create'))->getValue($controller));
-            $this->assertSame(AdvertUpdateAction::class, (new ReflectionProperty($controller, 'action_update'))->getValue($controller));
-            $this->assertSame(AdvertDeleteAction::class, (new ReflectionProperty($controller, 'action_delete'))->getValue($controller));
+            $this->assertSame(NedvijimostUpdateAction::class, (new ReflectionProperty($controller, 'action_create'))->getValue($controller));
+            $this->assertSame(NedvijimostUpdateAction::class, (new ReflectionProperty($controller, 'action_update'))->getValue($controller));
+            $this->assertSame(NedvijimostDeleteAction::class, (new ReflectionProperty($controller, 'action_delete'))->getValue($controller));
 
             $created = Listing::where('title', $title)->firstOrFail();
             $this->assertDatabaseHas('feature_listing', [

@@ -21,6 +21,7 @@ class Model extends ModelParent
     protected $table = 'listings';
 
     protected $fillable = [
+	    'id',
         'user_id',
         'ads_category_id',
         'title',

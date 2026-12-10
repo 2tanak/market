@@ -37,6 +37,8 @@ class UpdateAction
             } else {
                 $this->saveMain($validated);
             }
+
+            $this->afterSave();
         });
     }
 
@@ -45,4 +47,6 @@ class UpdateAction
         $this->model->fill($data);
         $this->model->save();
     }
+
+    protected function afterSave(): void {}
 }
