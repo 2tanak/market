@@ -231,8 +231,12 @@ check_listing:
 check_features_advert:
 	docker-compose exec -T php-fpm php artisan test Modules/Adverts/tests/Feature/AdvertFeaturesCrudTest.php
 
-# Последовательный запуск всех тестов модуля Adverts (атрибуты, категории, объявления, удобства)
-test_adverts: check_attribute check_category check_listing check_features_advert
+# Проверка диспетчеризации недвижимости (NedvijimostController / Extends\Action) и валидации смены категории при наличии features/propertyTypes
+check_nedvijimost:
+	docker-compose exec -T php-fpm php artisan test Modules/Adverts/tests/Feature/NedvijimostDispatchAndValidationTest.php
+
+# Последовательный запуск всех тестов модуля Adverts (атрибуты, категории, объявления, удобства, недвижимость)
+test_adverts: check_attribute check_category check_listing check_features_advert check_nedvijimost
 
 # Живая пошаговая трассировка цепочки чата в консоли терминала (Ctrl+C для выхода)
 trace_chat:

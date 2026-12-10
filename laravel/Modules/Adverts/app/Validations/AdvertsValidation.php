@@ -5,6 +5,7 @@ namespace Modules\Adverts\Validations;
 use Illuminate\Validation\Rule;
 use Modules\Admin\Validations\ValidationInterface;
 use Modules\Adverts\Model\Category\Model as Category;
+use Modules\Adverts\Model\Listing\Model as Listing;
 
 class AdvertsValidation implements ValidationInterface
 {
@@ -12,7 +13,25 @@ class AdvertsValidation implements ValidationInterface
     {
         $rules = [
             'title' => ['required', 'string', 'max:255'],
-            'ads_category_id' => ['required', 'integer', 'exists:ads_categories,id'],
+            'ads_category_id' => [
+                'required',
+                'integer',
+                'exists:ads_categories,id',
+                function ($attribute, $value, $fail) use ($id) {
+                    if (! $id || (int) $value === 3) {
+                        return;
+                    }
+
+                    $listing = Listing::find($id);
+                    if (
+                        $listing
+                        && (int) $listing->ads_category_id === 3
+                        && ($listing->features()->exists() || $listing->propertyTypes()->exists())
+                    ) {
+                        $fail('Нельзя сменить категорию «Недвижимость», пока у объявления есть привязанные удобства или типы размещения.');
+                    }
+                },
+            ],
             'price' => ['required', 'numeric', 'min:0'],
             'status' => ['required', 'string', Rule::in(['active', 'inactive', 'sold'])],
             'description' => ['nullable', 'string'],

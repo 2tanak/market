@@ -219,9 +219,28 @@ class AdvertFeaturesCrudTest extends TestCase
 
             $this->assertSame(0, DB::table('feature_listing')->where('listing_id', $listing->id)->count());
 
-            // 3. Привязываем удобство и переводим объявление из категории 3 в категорию 1 — должно отвязаться
+            // 3. При наличии привязанных удобств перевод из категории 3 в категорию 1 блокируется валидацией
             $listing->features()->sync([$feature1->id]);
             $this->assertSame(1, DB::table('feature_listing')->where('listing_id', $listing->id)->count());
+
+            $this->actingAs($user)
+                ->from(route('adverts.edit', $listing))
+                ->put(route('adverts.update', $listing), [
+                    'title' => $listing->title,
+                    'ads_category_id' => 1,
+                    'price' => 190000,
+                    'status' => 'active',
+                    'description' => 'Перевод в другую категорию',
+                ])
+                ->assertRedirect(route('adverts.edit', $listing))
+                ->assertSessionHasErrors(['ads_category_id']);
+
+            $listing->refresh();
+            $this->assertSame(3, (int) $listing->ads_category_id);
+            $this->assertSame(1, DB::table('feature_listing')->where('listing_id', $listing->id)->count());
+
+            // 4. После снятия удобств перевод из категории 3 в категорию 1 проходит успешно
+            $listing->features()->detach();
 
             $this->actingAs($user)
                 ->put(route('adverts.update', $listing), [
@@ -229,13 +248,13 @@ class AdvertFeaturesCrudTest extends TestCase
                     'ads_category_id' => 1,
                     'price' => 190000,
                     'status' => 'active',
-                    'description' => 'Перевод в другую категорию',
-                    'features' => [$feature1->id],
+                    'description' => 'Перевод в другую категорию без удобств',
                 ])
                 ->assertRedirect()
                 ->assertSessionHasNoErrors();
 
-            $this->assertSame(0, DB::table('feature_listing')->where('listing_id', $listing->id)->count());
+            $listing->refresh();
+            $this->assertSame(1, (int) $listing->ads_category_id);
         });
     }
 
