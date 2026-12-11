@@ -1,8 +1,66 @@
-/* Конструктор типов размещения и комнат в форме админки */
+/* Ссылки управления типами размещения и комнатами в форме админки */
+.admin-rooms-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+}
+
+.admin-rooms-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: 1px solid #2563eb;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+        background: #dbeafe;
+        text-decoration: none;
+    }
+
+    &--saved {
+        border-color: #cbd5e1;
+        background: #f8fafc;
+        color: #334155;
+
+        &:hover {
+            background: #f1f5f9;
+        }
+    }
+}
+
+/* Модальное окно по центру экрана */
+.admin-rooms-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1050;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(15, 23, 42, 0.5);
+}
+
+.admin-rooms-modal {
+    width: 100%;
+    max-width: 780px;
+    max-height: 85vh;
+    overflow-y: auto;
+    border-radius: 10px;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+}
+
+/* Конструктор типов размещения и комнат */
 .admin-rooms-builder {
     border: 1px solid #e2e6ec;
-    border-radius: 8px;
-    padding: 16px;
+    border-radius: 10px;
+    padding: 18px;
     background: #fff;
 
     .builder-header {
@@ -14,6 +72,22 @@
         h3 {
             margin: 0;
             font-size: 16px;
+        }
+    }
+
+    .btn-close-modal {
+        width: 32px;
+        height: 32px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        background: #fff;
+        color: #475569;
+        font-size: 20px;
+        line-height: 1;
+        cursor: pointer;
+
+        &:hover {
+            background: #f1f5f9;
         }
     }
 
@@ -29,7 +103,7 @@
         border: 1px solid #d1d5db;
         border-radius: 6px;
         padding: 12px;
-        margin-bottom: 12px;
+        margin-bottom: 14px;
         background: #fcfcfd;
     }
 
@@ -98,13 +172,54 @@
         }
     }
 
+    .modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+    }
+
+    .btn-cancel {
+        height: 36px;
+        padding: 0 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        background: #fff;
+        color: #334155;
+        cursor: pointer;
+    }
+
     .btn-add-type {
-        height: 34px;
-        padding: 0 12px;
+        height: 36px;
+        padding: 0 16px;
         border: none;
-        border-radius: 4px;
+        border-radius: 6px;
         background: #2563eb;
         color: #fff;
+        font-weight: 500;
         cursor: pointer;
+    }
+
+    .saved-type-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        margin-bottom: 8px;
+        background: #fcfcfd;
+    }
+
+    .saved-type-info {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        font-size: 13px;
+        color: #334155;
+
+        small {
+            color: #64748b;
+        }
     }
 }
