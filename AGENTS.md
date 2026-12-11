@@ -163,3 +163,36 @@
 
 
 - `make test_adverts` (команда **«проверить тесты adverts»**) — последовательный запуск тестов модуля `Adverts`: `make check_attribute && make check_category && make check_listing` (или напрямую через `docker-compose exec -T php-fpm php artisan test --group=check_attribute,check_category,check_listing`).
+
+## Настройка headless Chrome и Chrome DevTools MCP (WSL2 / Linux без GUI)
+
+Если пользователь просит открыть/проверить страницу в браузере, а MCP-сервер `chrome-devtools-headless` не настроен или недоступен (например, на новом компьютере / в чистом WSL2 без X-сервера):
+
+1. **Установить Google Chrome на хост WSL2 / Linux:**
+   ```bash
+   curl -L -o /tmp/chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb && sudo apt update && sudo apt install -y /tmp/chrome.deb && rm -f /tmp/chrome.deb && google-chrome --version
+   ```
+2. **Установить `nodejs` и `npm` на хост WSL2** (нужен именно на хосте для запуска `npx chrome-devtools-mcp@latest`; Docker-контейнеру `node` это не мешает):
+   ```bash
+   sudo apt update && sudo apt install -y nodejs npm && node -v && npx -v
+   ```
+3. **Запустить headless Chrome на порту `9222` с отдельным `--user-data-dir`** (в Chrome 144+ флаг `--remote-debugging-port` запрещён на дефолтном профиле; в `market` этот запуск уже встроен в `./start.sh`, вызываемый из `make start` / `make sh`):
+   ```bash
+   nohup google-chrome --headless=new --no-sandbox --disable-gpu --remote-debugging-port=9222 --user-data-dir=/tmp/chrome-mcp &>/tmp/chrome-mcp.log &
+   ```
+4. **Прописать MCP-сервер строго в глобальный конфиг `~/.gemini/config/mcp_config.json`** (не в `~/.gemini/antigravity/mcp_config.json`!) под отдельным именем `chrome-devtools-headless` (чтобы не конфликтовал со встроенным `chrome-devtools` с `--autoConnect`, который ищет GUI-профиль `DevToolsActivePort`):
+   ```json
+   {
+     "mcpServers": {
+       "chrome-devtools-headless": {
+         "command": "npx",
+         "args": [
+           "-y",
+           "chrome-devtools-mcp@latest",
+           "--browser-url=http://127.0.0.1:9222"
+         ]
+       }
+     }
+   }
+   ```
+5. **Перезапустить Antigravity** и открыть **новый чат** — после этого MCP-сервер `chrome-devtools-headless` сразу подключается к `http://127.0.0.1:9222`.
