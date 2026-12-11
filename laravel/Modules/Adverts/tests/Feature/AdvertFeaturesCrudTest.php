@@ -93,13 +93,12 @@ class AdvertFeaturesCrudTest extends TestCase
         $this->withDatabaseRollback(function (User $user): void {
             [$featureCategory, $feature1, $feature2, $feature3] = $this->createFakeFeatures();
 
-            // На форме создания рендерится блок удобств и наши чекбоксы
+            // На форме создания рендерится блок удобств с Vue-компонентом admin-features
             $createResponse = $this->actingAs($user)->get(route('adverts.create'));
             $createResponse->assertOk();
             $createResponse->assertSee('id="real-estate-features-block"', false);
-            $createResponse->assertSee('name="features[]"', false);
-            $createResponse->assertSee($featureCategory->name);
-            $createResponse->assertSee($feature1->name);
+            $createResponse->assertSee('<admin-features', false);
+            $createResponse->assertSee(':categories=', false);
 
             // Создаём объявление «Недвижимость» (ads_category_id = 3) с выбранными удобствами
             $title = 'Фейк недвижимость с удобствами ' . uniqid();
@@ -135,11 +134,12 @@ class AdvertFeaturesCrudTest extends TestCase
                 'feature_id' => $feature3->id,
             ]);
 
-            // На странице редактирования объявления недвижимости блок виден и галочки отмечены
+            // На странице редактирования объявления недвижимости блок виден и выбранные ID переданы в :selected
             $editResponse = $this->actingAs($user)->get(route('adverts.edit', $created));
             $editResponse->assertOk();
             $editResponse->assertSee('id="real-estate-features-block"', false);
-            $editResponse->assertSee('value="' . $feature1->id . '"', false);
+            $editResponse->assertSee('<admin-features', false);
+            $editResponse->assertSee(':selected="[' . $feature1->id . ',' . $feature2->id . ']"', false);
 
             // Для другой категории (ads_category_id = 1) удобства не привязываются
             $otherTitle = 'Фейк электроника без удобств ' . uniqid();

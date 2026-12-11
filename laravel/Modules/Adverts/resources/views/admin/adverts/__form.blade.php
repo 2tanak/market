@@ -65,34 +65,18 @@
         :room-types='@json($model->getRoomTypesList())'
     ></admin-property-rooms>
 </div>
+
+        @if ($model->getFeatureCategories()->isNotEmpty())
+            <div id="real-estate-features-block"
+                 class="form-group adverts-features"
+                 style="{{ $model->isRealEstateCategory() ? '' : 'display: none;' }}">
+                <admin-features
+                    :categories="{{ json_encode($model->getFeatureCategories()->toArray()) }}"
+                    :selected="{{ json_encode($model->getSelectedFeatures()) }}"
+                ></admin-features>
+            </div>
+        @endif
     </div>
-
-    @if ($model->getFeatureCategories()->isNotEmpty())
-        <div id="real-estate-features-block"
-             class="form-group adverts-features"
-             style="{{ $model->isRealEstateCategory() ? '' : 'display: none;' }}">
-            <label><b>Удобства и оснащение</b></label>
-
-            @foreach ($model->getFeatureCategories() as $fCat)
-                @if ($fCat->features->isNotEmpty())
-                    <div class="adverts-features__card">
-                        <div class="adverts-features__title">{{ $fCat->name }}</div>
-                        <div class="adverts-features__list">
-                            @foreach ($fCat->features as $feat)
-                                <label class="adverts-features__item">
-                                    <input type="checkbox"
-                                           name="features[]"
-                                           value="{{ $feat->id }}"
-                                           {{ $model->hasFeature($feat->id) ? 'checked' : '' }}>
-                                    <span>{{ $feat->name }}</span>
-                                </label>
-                            @endforeach
-                        </div>
-                    </div>
-                @endif
-            @endforeach
-        </div>
-    @endif
 
     <script>
         window.addEventListener('category-changed', function (event) {
