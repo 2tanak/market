@@ -119,7 +119,7 @@
                             </div>
 
                             <div class="row-actions">
-                                <button type="button" @click="addDraftRoom">+ Комната</button>
+                                <button type="button" class="btn-add-room" @click="addDraftRoom">+ Добавить комнату</button>
                             </div>
                         </div>
 
