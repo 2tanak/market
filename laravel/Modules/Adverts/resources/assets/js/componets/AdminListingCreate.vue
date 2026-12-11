@@ -20,6 +20,7 @@
       <!-- Тип: NUMBER / INTEGER -->
       <input v-else-if="attr.type === 'number' || attr.type === 'integer'"
              type="number"
+             step="any"
              :name="`properties[${attr.slug}]`"
              :id="attr.slug"
              v-model="values[attr.slug]"

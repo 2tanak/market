@@ -1,0 +1,5 @@
+
+DevTools listening on ws://127.0.0.1:9222/devtools/browser/7ef6c454-1598-47fc-8153-64e7d926aaa7
+[42744:42744:1211/112345.306787:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.Properties.GetAll: object_path= /org/freedesktop/UPower/devices/DisplayDevice: org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.UPower was not provided by any .service files
+Created TensorFlow Lite XNNPACK delegate for CPU.
+[42744:42744:1211/115443.868581:ERROR:chrome/browser/ui/webui/ntp/new_tab_ui.cc:54] Requested load of chrome://newtab/ for incorrect profile type.

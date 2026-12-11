@@ -7,56 +7,8 @@
     ])
 
     <div id="app">
-        <div>
-            <label for="ads_category_id"><b>Category</b></label>
-            @if ($errors->has('ads_category_id'))
-                <span class="help-block">
-                    <strong style="color:#a94442">{{ $errors->first('ads_category_id') }}</strong>
-                </span>
-            @endif
-            <!-- При изменении стреляем событием, которое поймает наш SFC-компонент -->
-            <select
-                name="ads_category_id"
-                id="ads_category_id"
-                class="form-select"
-                onchange="window.dispatchEvent(new CustomEvent('category-changed', {detail: this.value}))">
-                <option value="">-- Выберите категорию --</option>
-                @foreach ($model->getCategories() as $id => $name)
-                    <option value="{{ $id }}" {{ (string) $model->getSelectedCategory() === (string) $id ? 'selected' : '' }}>
-                        {{ $name }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
+        @include('adverts::admin.components.categories.categories')
 
-        <!-- Лоадер на время загрузки динамических характеристик -->
-        <div id="dynamic-attributes-loader" class="attributes-loader" style="display: none;">
-            <span class="attributes-loader__spinner" aria-hidden="true"></span>
-            <span class="attributes-loader__text">Загрузка характеристик...</span>
-        </div>
-
-        <!-- Сюда Vue 3 смонтирует наш изолированный SFC-компонент -->
-        <div
-            id="dynamic-attributes-root"
-            data-saved="{{ json_encode(old('properties', $model->properties ?? null)) }}"
-            data-errors="{{ json_encode($errors->getMessages()) }}">
-            <admin-listing-create></admin-listing-create>
-        </div>
-
-        <!-- Общий блок вывода ошибок для динамических характеристик -->
-        @if ($errors->has('properties.*'))
-            <div class="alert alert-danger-light adverts-properties-errors">
-                <p class="adverts-properties-errors__title"><b>Пожалуйста, исправьте ошибки в характеристиках:</b></p>
-                <ul class="adverts-properties-errors__list">
-                    @foreach ($errors->get('properties.*') as $propertyErrors)
-                        @foreach ($propertyErrors as $error)
-                            <li class="adverts-properties-errors__item">{{ $error }}</li>
-                        @endforeach
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-		
    <div id="real-estate-property-rooms-block"
      class="form-group"
      style="margin-top: 15px; {{ $model->isRealEstateCategory() ? '' : 'display: none;' }}">
@@ -79,6 +31,18 @@
     </div>
 
     <script>
+        document.addEventListener('click', function (event) {
+            const toggle = event.target.closest('#category-accordion-toggle');
+            if (!toggle) return;
+
+            const body = document.getElementById('category-accordion-body');
+            if (!body) return;
+
+            const isHidden = body.style.display === 'none';
+            body.style.display = isHidden ? 'block' : 'none';
+            toggle.classList.toggle('is-open', isHidden);
+        });
+
         window.addEventListener('category-changed', function (event) {
             const isRealEstate = String(event.detail) === '3';
             const featuresBlock = document.getElementById('real-estate-features-block');

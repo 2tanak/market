@@ -131,3 +131,49 @@
     font-weight: 700;
   }
 }
+
+/* Аккордеон «Категории» в форме объявления */
+.adverts-category-accordion {
+  margin-bottom: 12px;
+}
+
+.adverts-category-accordion__header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #1e293b;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+
+  &:hover {
+    background: #e2e8f0;
+  }
+
+  &.is-open {
+    .adverts-category-accordion__arrow {
+      transform: rotate(180deg);
+    }
+  }
+}
+
+.adverts-category-accordion__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #475569;
+  transition: transform 0.2s ease;
+}
+
+.adverts-category-accordion__body {
+  margin-top: 10px;
+  padding: 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  background: #ffffff;
+}

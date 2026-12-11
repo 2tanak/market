@@ -54,7 +54,8 @@ description: Полная карта файлов, моделей, валида�
 | `adverts app.js` | `laravel/Modules/Adverts/resources/assets/js/app.js` | Точка входа Vite: регистрация `admin-listing-create`, `admin-adverts-filter`, `admin-property-rooms`, `admin-features` и монтирование на `#app` |
 | `adverts index.blade.php` | `laravel/Modules/Adverts/resources/views/admin/adverts/index.blade.php` | Таблица объявлений с пагинацией и меню действий |
 | `adverts update.blade.php` | `laravel/Modules/Adverts/resources/views/admin/adverts/update.blade.php` | Шаблон создания/редактирования объявления |
-| `adverts __form.blade.php` | `laravel/Modules/Adverts/resources/views/admin/adverts/__form.blade.php` | Поля формы (`title`, `ads_category_id`, `<admin-property-rooms>` и чекбоксы `features[]` для категории `id=3`, `price`, `status`, `description`) |
+| `adverts __form.blade.php` | `laravel/Modules/Adverts/resources/views/admin/adverts/__form.blade.php` | Поля формы (`title`, `@include('adverts::admin.components.categories.categories')`, `<admin-property-rooms>` и `<admin-features>` внутри `#app`, `price`, `status`, `description`) |
+| `adverts categories component` | `laravel/Modules/Adverts/resources/views/admin/components/categories/categories.blade.php` | Сворачиваемый аккордеон «Категории» (по умолчанию скрыт, раскрывается по клику на светло-серую строку с галочкой слева): `<select id="ads_category_id">`, лоадер, `<admin-listing-create>` и ошибки `properties.*` |
 | `sidebar.blade.php` | `laravel/Modules/Admin/resources/views/__block/sidebar.blade.php` | Боковое меню админ-панели со ссылкой `route('adverts.index')` |
 
 ## Сквозные цепочки (End-to-End Flows)

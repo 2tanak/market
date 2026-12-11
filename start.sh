@@ -22,3 +22,10 @@ if [ -f ./laravel/.env ]; then
         sed -i "s|^URL=.*|URL=${LARAVEL_URL}|" .env
     fi
 fi
+
+# 5. Автозапуск headless Chrome для Chrome DevTools MCP (порт 9222)
+if command -v google-chrome >/dev/null 2>&1; then
+    if ! pgrep -f "remote-debugging-port=9222" >/dev/null 2>&1; then
+        nohup google-chrome --headless=new --no-sandbox --disable-gpu --remote-debugging-port=9222 --user-data-dir=/tmp/chrome-mcp &>/tmp/chrome-mcp.log &
+    fi
+fi
