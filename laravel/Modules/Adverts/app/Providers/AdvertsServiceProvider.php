@@ -2,7 +2,13 @@
 
 namespace Modules\Adverts\Providers;
 
-use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Gate;
+use Modules\Adverts\Model\Attribute\Model as Attribute;
+use Modules\Adverts\Model\Category\Model as Category;
+use Modules\Adverts\Model\Listing\Model as Listing;
+use Modules\Adverts\Policies\AttributePolicy;
+use Modules\Adverts\Policies\CategoryPolicy;
+use Modules\Adverts\Policies\ListingPolicy;
 use Nwidart\Modules\Support\ModuleServiceProvider;
 
 class AdvertsServiceProvider extends ModuleServiceProvider
@@ -33,6 +39,15 @@ class AdvertsServiceProvider extends ModuleServiceProvider
         EventServiceProvider::class,
         RouteServiceProvider::class,
     ];
+
+    public function boot(): void
+    {
+        parent::boot();
+
+        Gate::policy(Listing::class, ListingPolicy::class);
+        Gate::policy(Category::class, CategoryPolicy::class);
+        Gate::policy(Attribute::class, AttributePolicy::class);
+    }
 
     /**
      * Define module schedules.

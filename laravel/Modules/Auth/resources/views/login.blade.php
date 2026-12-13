@@ -58,6 +58,10 @@
                                     @lang('auth::login.submit')
                                 </button>
 
+                                <a class="btn btn-link" href="{{ route('registration') }}">
+                                    Зарегистрироваться
+                                </a>
+
                                 @if (Route::has('password.request'))
                                     <a class="btn btn-link" href="{{ route('password.request') }}">
                                         @lang('auth::login.forgot_password')

@@ -9,6 +9,7 @@ trait MainUpdateMethod
 {
     public function edit(Request $request, Model $item)
     {
+        $this->authorize('update', $item);
 
         $general = false;
 
@@ -30,7 +31,8 @@ trait MainUpdateMethod
 
     public function update(Request $request, Model $item)
     {
-        // dd($request->all());
+        $this->authorize('update', $item);
+
         $validator = $this->validateRequest($request, $item->id);
 
         if ($validator && $validator->fails()) {

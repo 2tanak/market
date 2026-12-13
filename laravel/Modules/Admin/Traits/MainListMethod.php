@@ -8,7 +8,7 @@ trait MainListMethod
 {
     public function index(Request $request)
     {
-        // Добавьте обратный слэш перед Throwable, чтобы обратиться к глобальному классу PHP
+        $this->authorize('list', $this->def_model);
 
         $items = $this->def_model::filter($request)
             ->latest()

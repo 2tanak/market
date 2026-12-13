@@ -26,7 +26,7 @@
 	  class='submenu'
 	  >
       <a href="{{ route('adverts.index') }}" class="{{ request()->routeIs('adverts.*') ? 'active' : '' }}">
-            Объявления
+            Объявления ааааааааааааа
       </a>
       <a href="{{ route('categories.index') }}" class="{{ request()->routeIs('categories.*') ? 'active' : '' }}">
             Категории

@@ -22,7 +22,7 @@ class DeleteAction
     public function run()
     {
 
-        if (isset($this->model->files()->id)) {
+        if (method_exists($this->model, 'files') && isset($this->model->files()->id)) {
             Storage::disk('public')->delete($this->model->files->small);
             Storage::disk('public')->delete($this->model->files->medium);
             Storage::disk('public')->delete($this->model->files->large);

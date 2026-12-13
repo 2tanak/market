@@ -10,6 +10,7 @@ trait MainDeleteMethod
 {
     public function destroy(Request $request, Model $item)
     {
+        $this->authorize('delete', $item);
 
         try {
             $action = new $this->action_delete($item, $request);

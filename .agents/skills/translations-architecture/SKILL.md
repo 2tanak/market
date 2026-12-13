@@ -110,6 +110,10 @@ description: Полная карта файлов, таблиц БД (translatio
 - **`Modules/Auth/lang/{ru,en}/`:**
   - `login.php` — форма входа (`login.blade.php`)
   - `messages.php` — flash-сообщения авторизации (`success_login` в `AuthController`)
+  - `form.php` — лейблы, плейсхолдеры и TomSelect-подписи форм `user`, `role`, `permission`
+  - `table.php` — колонки таблиц `user`, `role`, `permission`
+  - `filters.php` — подписи Vue-фильтра `AdminUsersFilter.vue` (передаются пропом `:labels`)
+  - `breadcrumbs.php` — заголовки и крошки (`$title_path = 'auth::breadcrumbs.{user,role,permission}'`)
 - **`Modules/Blog/lang/{ru,en}/`:**
   - `breadcrumbs.php` — заголовки и крошки (`$title_path = 'blog::breadcrumbs'`)
   - `table.php` — колонки списка статей

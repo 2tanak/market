@@ -8,6 +8,7 @@ trait MainCreateMethod
 {
     public function create(Request $request)
     {
+        $this->authorize('create', $this->def_model);
 
         $general = false;
         if ($request->general) {
@@ -27,6 +28,7 @@ trait MainCreateMethod
 
     public function store(Request $request)
     {
+        $this->authorize('create', $this->def_model);
 
         $validator = $this->validateRequest($request);
         if ($validator && $validator->fails()) {

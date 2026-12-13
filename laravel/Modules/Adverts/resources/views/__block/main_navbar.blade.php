@@ -40,10 +40,14 @@
 
       <!-- Всплывающее окно -->
       <div class="dropdown-menu" id="dropdownMenu">
+    @auth
         <a href="/admin" class="dropdown-item">@lang('admin::navbar.overview')</a>
         <hr class="dropdown-divider">
         <a href="{{ route('admin_logout') }}" class="dropdown-item logout-btn">@lang('admin::navbar.logout')</a>
-      </div>
+    @else
+        <a href="{{ route('login') }}" class="dropdown-item">@lang('admin::navbar.login')</a>
+    @endauth
+</div>
     </div>
   </div>
   

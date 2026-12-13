@@ -2,7 +2,13 @@
 
 namespace Modules\Auth\Providers;
 
-use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Gate;
+use Modules\Auth\Model\Permission\Model as Permission;
+use Modules\Auth\Model\Role\Model as Role;
+use Modules\Auth\Model\Users\Model as User;
+use Modules\Auth\Policies\PermissionPolicy;
+use Modules\Auth\Policies\RolePolicy;
+use Modules\Auth\Policies\UserPolicy;
 use Nwidart\Modules\Support\ModuleServiceProvider;
 
 class AuthServiceProvider extends ModuleServiceProvider
@@ -43,4 +49,18 @@ class AuthServiceProvider extends ModuleServiceProvider
     // {
     //     $schedule->command('inspire')->hourly();
     // }
+	
+	
+    public function boot(): void
+    {
+        parent::boot();
+
+        Gate::policy(User::class, UserPolicy::class);
+        Gate::policy(Role::class, RolePolicy::class);
+        Gate::policy(Permission::class, PermissionPolicy::class);
+    }
+	
+	
+	
+	
 }

@@ -11,10 +11,11 @@ use Modules\Auth\database\factories\UserFactory;
 use Modules\Entity\Contracts\UniversalModelInterface;
 use Modules\Entity\Traits\FilterModel;
 use Modules\Entity\Traits\UniversalLogic;
+use Spatie\Permission\Traits\HasRoles;
 
 class Model extends Authenticatable implements UniversalModelInterface
 {
-    use FilterModel, HasApiTokens, HasFactory,Notifiable, UniversalLogic;
+    use FilterModel, HasApiTokens, HasFactory, HasRoles, Notifiable, Presenter, UniversalLogic;
 
     protected $table = 'users';
     // protected $appends = ['input_name','input_title'];

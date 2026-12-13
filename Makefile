@@ -79,6 +79,9 @@ migrate:
 	docker-compose exec php-fpm php artisan module:make-migration add_release_form_to_listings_table Adverts
 	docker-compose exec php-fpm php artisan db:seed --class="Modules\\Adverts\\database\\seeders\\FeaturesSeeder"
 	docker-compose exec php-fpm php artisan db:seed --class="Modules\\Adverts\\database\\seeders\\RoomTypesSeeder"
+	docker-compose exec php-fpm php artisan db:seed --class="Modules\\Auth\\database\\seeders\\RoleSeeder"
+	docker-compose exec php-fpm php artisan db:seed --class="Modules\\Auth\\database\\seeders\\PermissionSeeder"
+	docker-compose exec php-fpm php artisan db:seed --class="Modules\\Auth\\database\\seeders\\UserRoleSeeder"
 clear:
 	docker-compose exec php-fpm php artisan optimize:clear
 	docker-compose exec php-fpm php artisan config:clear
@@ -242,6 +245,28 @@ check_adverts_rooms:
 # Последовательный запуск всех тестов модуля Adverts (атрибуты, категории, объявления, удобства, недвижимость, комнаты)
 test_adverts: check_attribute check_category check_listing check_features_advert check_nedvijimost check_adverts_rooms
 
+# Проверка CRUD и привязки ролей для прав (permissions) модуля Auth (откат БД)
+check_permission:
+	docker-compose exec -T php-fpm php artisan test Modules/Auth/tests/Feature/PermissionCrudTest.php
+
+# Проверка CRUD и привязки ролей для пользователей (users) модуля Auth (откат БД)
+check_user:
+	docker-compose exec -T php-fpm php artisan test Modules/Auth/tests/Feature/UserCrudTest.php
+
+# Проверка CRUD ролей (roles) модуля Auth (откат БД)
+check_role:
+	docker-compose exec -T php-fpm php artisan test Modules/Auth/tests/Feature/RoleCrudTest.php
+
+# Последовательный запуск всех тестов модуля Auth (права, пользователи, роли)
+check_auth: check_permission check_user check_role
+
+# Проверка регистрации пользователя и присвоения роли user (откат БД и Redis)
+check_register:
+	docker-compose exec -T php-fpm php artisan test Modules/Auth/tests/Feature/RegistrationTest.php
+
+# Группа тестов аутентификации и регистрации
+check_authenticate: check_register
+
 # Живая пошаговая трассировка цепочки чата в консоли терминала (Ctrl+C для выхода)
 trace_chat:
 	docker-compose exec node node --env-file=./.env scripts/trace_chat.js
@@ -251,3 +276,9 @@ clear_trace:
 	docker-compose exec -T php-fpm php artisan chat:trace-clear
 
 
+spatie_permission:
+	docker-compose exec php-fpm composer require spatie/laravel-permission
+	docker-compose exec php-fpm php artisan vendor:publish --provider="Spatie\Permission\PermissionServiceProvider"
+	docker-compose exec php-fpm php artisan migrate
+	docker-compose exec php-fpm php artisan make:migration add_slug_to_permissions_table
+	docker-compose exec php-fpm php artisan make:migration add_slug_to_roles_table
