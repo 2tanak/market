@@ -9,42 +9,42 @@
   <!-- Пункт 2 -->
  <div class="menu-item">
     <input type="radio" id="blog" name="accordion" class="menu-radio">
-    <label for="blog" class="menu-link">Блог</label>
+    <label for="blog" class="menu-link">@lang('admin::sidebar.blog')</label>
     <div 
 	  class='submenu'
 	  >
       <a href="{{ route('blog.index') }}" class="{{ ($rout ?? '') === 'designed' ? 'active' : '' }}">
-            Список
+            @lang('admin::sidebar.blog_list')
       </a>
       
     </div>
   </div>
  <div class="menu-item">
     <input type="radio" id="adverts" name="accordion" class="menu-radio">
-    <label for="adverts" class="menu-link">Объявления</label>
+    <label for="adverts" class="menu-link">@lang('admin::sidebar.adverts')</label>
     <div 
 	  class='submenu'
 	  >
       <a href="{{ route('adverts.index') }}" class="{{ request()->routeIs('adverts.*') ? 'active' : '' }}">
-            Объявления
+            @lang('admin::sidebar.adverts')
       </a>
       <a href="{{ route('categories.index') }}" class="{{ request()->routeIs('categories.*') ? 'active' : '' }}">
-            Категории
+            @lang('admin::sidebar.categories')
       </a>
       <a href="{{ route('attributes.index') }}" class="{{ request()->routeIs('attributes.*') ? 'active' : '' }}">
-            Атрибуты
+            @lang('admin::sidebar.attributes')
       </a>
       
     </div>
   </div>
  <div class="menu-item">
     <input type="radio" id="chat" name="accordion" class="menu-radio">
-    <label for="chat" class="menu-link">чаты</label>
+    <label for="chat" class="menu-link">@lang('admin::sidebar.chats')</label>
     <div 
 	  class='submenu'
 	  >
       <a href="{{ route('chat') }}" class="{{ ($rout ?? '') === 'designed' ? 'active' : '' }}">
-            чаты
+            @lang('admin::sidebar.chats')
       </a>
       
     </div>

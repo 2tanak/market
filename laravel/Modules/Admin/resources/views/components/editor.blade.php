@@ -1,6 +1,6 @@
   <!-- Поле Description -->
     <div class="form-group">
-        <label for="text">{{ $title }}</label>
+        <label for="{{ $id }}">{{ $label ?? $title }}</label>
         @if ($errors->has($title))
             <span class="help-block">
                 <strong>{{ $errors->first($title) }}</strong>

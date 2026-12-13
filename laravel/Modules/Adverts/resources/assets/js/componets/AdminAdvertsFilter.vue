@@ -1,14 +1,14 @@
 <template>
     <div class="adverts-filter">
         <div class="adverts-filter__field">
-            <label for="adverts-filter-category" class="adverts-filter__label">Категория</label>
+            <label for="adverts-filter-category" class="adverts-filter__label">{{ labels.category }}</label>
             <select
                 id="adverts-filter-category"
                 v-model="selectedCategory"
                 class="adverts-filter__select"
                 @change="onCategoryChange"
             >
-                <option value="">Все категории</option>
+                <option value="">{{ labels.all_categories }}</option>
                 <option
                     v-for="(name, id) in categories"
                     :key="id"
@@ -20,13 +20,13 @@
         </div>
 
         <div class="adverts-filter__field adverts-filter__field--search">
-            <label for="adverts-filter-query" class="adverts-filter__label">Поиск</label>
+            <label for="adverts-filter-query" class="adverts-filter__label">{{ labels.search }}</label>
             <input
                 id="adverts-filter-query"
                 v-model="searchQuery"
                 type="search"
                 class="adverts-filter__input"
-                placeholder="Поиск по названию или описанию..."
+                :placeholder="labels.search_placeholder"
                 @input="onQueryInput"
             >
         </div>
@@ -39,10 +39,10 @@
                 :disabled="isLoading"
                 @click="resetFilters"
             >
-                Сбросить
+                {{ labels.reset }}
             </button>
 
-            <span v-if="isLoading" class="adverts-filter__status">Загрузка...</span>
+            <span v-if="isLoading" class="adverts-filter__status">{{ labels.loading }}</span>
         </div>
     </div>
 </template>
@@ -70,6 +70,17 @@ const props = defineProps({
     targetSelector: {
         type: String,
         default: '#adverts-list-container',
+    },
+    labels: {
+        type: Object,
+        default: () => ({
+            category: 'Категория',
+            all_categories: 'Все категории',
+            search: 'Поиск',
+            search_placeholder: 'Поиск по названию или описанию...',
+            reset: 'Сбросить',
+            loading: 'Загрузка...',
+        }),
     },
 });
 

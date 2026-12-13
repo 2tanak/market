@@ -20,7 +20,7 @@ class AdvertsController extends Controller
 
     protected $route_path = 'adverts';
 
-    protected $title_path = 'title.adverts';
+    protected $title_path = 'adverts::breadcrumbs.adverts';
 
     protected $def_model = Model::class;
 

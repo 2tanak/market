@@ -18,7 +18,7 @@
 
                     @include('adverts::admin.adverts.__form')
                     <br><br>
-                    <button type="submit" class="btn btn-primary pull-left">@lang('button.save')</button>
+                    <button type="submit" class="btn btn-primary pull-left">@lang('admin::buttons.save')</button>
                     <input type="hidden" name="_token" value="{{ csrf_token() }}">
                 </form>
             </div>

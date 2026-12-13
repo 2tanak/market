@@ -21,9 +21,8 @@ trait MainUpdateMethod
             'general' => $general,
             'title' => $title,
             'ar_bread' => [
-
+                route($this->route_path.'.index') => trans($this->title_path.'.index'),
                 route($this->route_path.'.edit', $item) => trans($this->title_path.'.edit'),
-
             ],
             'model' => $item,
         ]);
@@ -52,6 +51,6 @@ trait MainUpdateMethod
             return redirect()->back()->with('error', $e->getMessage());
         }
 
-        return redirect(route($this->route_path.'.edit', $item).'?lang='.$request->lang)->with('success', trans('main.updated_model'));
+        return redirect(route($this->route_path.'.edit', $item).'?lang='.$request->lang)->with('success', trans('admin::notifications.updated_model'));
     }
 }

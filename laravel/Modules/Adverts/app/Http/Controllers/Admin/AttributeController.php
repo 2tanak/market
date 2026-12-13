@@ -20,7 +20,7 @@ class AttributeController extends Controller
 
     protected $route_path = 'attributes';
 
-    protected $title_path = 'title.attributes';
+    protected $title_path = 'adverts::breadcrumbs.attributes';
 
     protected $def_model = Model::class;
 

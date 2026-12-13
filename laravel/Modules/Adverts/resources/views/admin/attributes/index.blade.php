@@ -8,12 +8,12 @@
     <table class="custom-table">
         <thead>
             <tr>
-                <th>Название</th>
-                <th>Slug</th>
-                <th>Тип</th>
-                <th>Дата</th>
+                <th>@lang('adverts::table.attributes.name')</th>
+                <th>@lang('adverts::table.attributes.slug')</th>
+                <th>@lang('adverts::table.attributes.type')</th>
+                <th>@lang('adverts::table.attributes.date')</th>
                 <th class="col-actions-header">
-                    <a href="{{ route($route_path . '.create') }}" class="btn-add">добавить</a>
+                    <a href="{{ route($route_path . '.create') }}" class="btn-add">@lang('admin::buttons.add')</a>
                 </th>
             </tr>
         </thead>
@@ -35,11 +35,11 @@
                             </button>
 
                             <div class="action-menu">
-                                <a href="{{ route($route_path . '.edit', $i) }}" class="action-link">@lang('Изменить')</a>
-                                <form method="POST" action="{{ route($route_path . '.destroy', $i) }}" onsubmit="return confirm('Удалить ?')">
+                                <a href="{{ route($route_path . '.edit', $i) }}" class="action-link">@lang('admin::buttons.edit')</a>
+                                <form method="POST" action="{{ route($route_path . '.destroy', $i) }}" onsubmit="return confirm('{{ __('admin::buttons.delete_confirm') }}')">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="action-link delete-link" style="background:none;border:none;">@lang('Удалить')</button>
+                                    <button type="submit" class="action-link delete-link" style="background:none;border:none;">@lang('admin::buttons.delete')</button>
                                 </form>
                             </div>
                         </div>

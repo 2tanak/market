@@ -1,8 +1,8 @@
 <!-- Page header -->
-<nav class="breadcrumbs" aria-label="Хлебные крошки">
+<nav class="breadcrumbs" aria-label="@lang('admin::breadcrumbs.aria_label')">
   <ol class="breadcrumbs__list">
     <li class="breadcrumbs__item">
-      <a href="{{ route('admin_index') }}" class="breadcrumbs__link">@lang('title.main')</a>
+      <a href="{{ route('admin_index') }}" class="breadcrumbs__link">@lang('admin::breadcrumbs.main')</a>
     </li>
 	@if (isset($ar_bread) && is_array($ar_bread) &&    count($ar_bread) > 0)
        @foreach ($ar_bread as $k => $v)

@@ -16,7 +16,7 @@ class WebAuth
     {
         // Пример кастомной логики проверки (например, проверка кастомной сессии или флага blocked)
         if (! Auth::check()) {
-            return redirect()->route('login')->with('error', 'Доступ запрещен.');
+            return redirect()->route('login')->with('error', trans('admin::notifications.access_denied'));
         }
 
         // Пример проверки поля 'blocked' из вашей модели Users

@@ -13,6 +13,7 @@
         :initial-category="{{ json_encode((string) request('ads_category_id', '')) }}"
         :initial-query="{{ json_encode((string) request('q', '')) }}"
         :action-url="{{ json_encode(route('adverts.index')) }}"
+        :labels="{{ json_encode(__('adverts::filters')) }}"
     ></admin-adverts-filter>
 </div>
 
@@ -21,13 +22,13 @@
         <table class="custom-table">
             <thead>
                 <tr>
-                    <th>Название</th>
-                    <th>Категория</th>
-                    <th>Цена</th>
-                    <th>Описание</th>
-                    <th>Дата</th>
+                    <th>@lang('adverts::table.adverts.title')</th>
+                    <th>@lang('adverts::table.adverts.category')</th>
+                    <th>@lang('adverts::table.adverts.price')</th>
+                    <th>@lang('adverts::table.adverts.description')</th>
+                    <th>@lang('adverts::table.adverts.date')</th>
                     <th class="col-actions-header">
-                        <a href="{{ route('adverts.create') }}" class="btn-add">добавить</a>
+                        <a href="{{ route('adverts.create') }}" class="btn-add">@lang('admin::buttons.add')</a>
                     </th>
                 </tr>
             </thead>
@@ -52,11 +53,11 @@
                                 </button>
 
                                 <div class="action-menu">
-                                    <a href="{{ route($route_path . '.edit', $i) }}" class="action-link">@lang('Изменить')</a>
-                                    <form method="POST" action="{{ route($route_path . '.destroy', $i) }}" onsubmit="return confirm('Удалить ?')">
+                                    <a href="{{ route($route_path . '.edit', $i) }}" class="action-link">@lang('admin::buttons.edit')</a>
+                                    <form method="POST" action="{{ route($route_path . '.destroy', $i) }}" onsubmit="return confirm('{{ __('admin::buttons.delete_confirm') }}')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="action-link delete-link" style="background:none;border:none;">@lang('Удалить')</button>
+                                        <button type="submit" class="action-link delete-link" style="background:none;border:none;">@lang('admin::buttons.delete')</button>
                                     </form>
                                 </div>
                             </div>
@@ -65,7 +66,7 @@
                 @empty
                     <tr>
                         <td colspan="6" style="text-align: center; color: #64748b; padding: 20px;">
-                            Объявления не найдены.
+                            @lang('adverts::table.adverts.empty')
                         </td>
                     </tr>
                 @endforelse

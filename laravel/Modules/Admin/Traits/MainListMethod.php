@@ -19,6 +19,9 @@ trait MainListMethod
 
         return view($this->view_path.'.index', [
             'title' => $title,
+            'ar_bread' => [
+                route($this->route_path.'.index') => $title,
+            ],
             'items' => $items,
         ]);
     }

@@ -34,7 +34,7 @@ class AuthController extends Controller
                     ], 201);
                 }
 
-                return redirect()->route('admin_index')->with('success', trans('messages.auth.successMessage'));
+                return redirect()->route('admin_index')->with('success', trans('auth::messages.success_login'));
             }
 
             return redirect()->route('login')->with('error', 'Неверные данные');

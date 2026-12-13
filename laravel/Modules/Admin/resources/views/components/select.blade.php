@@ -1,7 +1,7 @@
 
 @if(isset($value) && isset($option))
     <div class="form-group">
-         <label for="publish">{{ \Illuminate\Support\Str::replace('[]', '', $title) }}</label>
+         <label for="{{ $id ?? 'form' }}">{{ $label ?? \Illuminate\Support\Str::replace('[]', '', $title) }}</label>
         <select 
 		  name="{{$title}}" 
 		  id="{{$id ?? 'form'}}" 

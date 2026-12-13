@@ -8,11 +8,11 @@
     <table class="custom-table">
         <thead>
             <tr>
-                <th>Название</th>
-                <th>Описание</th>
-                <th>Дата</th>
+                <th>@lang('blog::table.title')</th>
+                <th>@lang('blog::table.description')</th>
+                <th>@lang('blog::table.date')</th>
 				<th class="col-actions-header">
-                    <a href="{{route('blog.create')}}" class="btn-add">добавить</a>
+                    <a href="{{route('blog.create')}}" class="btn-add">@lang('admin::buttons.add')</a>
                 </th>
             </tr>
         </thead>
@@ -36,11 +36,11 @@
         
         <!-- Выпадающая плашка -->
         <div class="action-menu">
-          <a href="{{ route($route_path.'.edit', $i) }}" class="action-link">@lang('Изменить')</a>
-		  <form method="POST" action="{{route($route_path.'.destroy', $i) }}" onsubmit="return confirm('Удалить ?')">
+          <a href="{{ route($route_path.'.edit', $i) }}" class="action-link">@lang('admin::buttons.edit')</a>
+		  <form method="POST" action="{{route($route_path.'.destroy', $i) }}" onsubmit="return confirm('{{ __('admin::buttons.delete_confirm') }}')">
 		    @csrf
 			@method('DELETE')
-			   <button type="submit" class="action-link delete-link" style="background:none;border:none;">@lang('Удалить')</button>
+			   <button type="submit" class="action-link delete-link" style="background:none;border:none;">@lang('admin::buttons.delete')</button>
               
 		  </form>
         </div>

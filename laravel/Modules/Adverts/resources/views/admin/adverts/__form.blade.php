@@ -1,8 +1,9 @@
 <div class="admin-form">
     @include('admin::components.input', [
         'title' => 'title',
+        'label' => __('adverts::form.adverts.title'),
         'value' => old('title', $model->title),
-        'placeholder' => 'Заголовок...',
+        'placeholder' => __('adverts::form.adverts.title_placeholder'),
         'maxlength' => 255,
     ])
 
@@ -58,7 +59,7 @@
     <br>
 
     <div class="form-group">
-        <label for="price">price</label>
+        <label for="price">@lang('adverts::form.adverts.price')</label>
         @if ($errors->has('price'))
             <span class="help-block">
                 <strong>{{ $errors->first('price') }}</strong>
@@ -70,13 +71,13 @@
             class="form-control"
             id="price"
             name="price"
-            placeholder="Цена..."
+            placeholder="@lang('adverts::form.adverts.price_placeholder')"
             value="{{ old('price', $model->price) }}">
     </div>
     <br>
 
     <div class="form-group">
-        <label for="status">status</label>
+        <label for="status">@lang('adverts::form.adverts.status')</label>
         @if ($errors->has('status'))
             <span class="help-block">
                 <strong>{{ $errors->first('status') }}</strong>
@@ -94,6 +95,7 @@
 
     @include('admin::components.editor', [
         'title' => 'description',
+        'label' => __('adverts::form.adverts.description'),
         'value' => old('description', $model->description),
         'id' => 'editor',
     ])

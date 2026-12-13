@@ -33,7 +33,7 @@
                 <line x1="12" y1="16" x2="12.01" y2="16"></line>
             </svg>
             <div class="alert-messages-wrapper">
-                <strong class="alert-title">Заполните поля корректно:</strong>
+                <strong class="alert-title">@lang('admin::notifications.validation_error_title')</strong>
                 <ul class="errors-ul">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>

@@ -4,8 +4,9 @@
 
 @include('admin::components.input',
 	['title' => 'title',
+	'label' => __('blog::form.title'),
 	'value'  =>  $model->title,
-	'placeholder' => "Заголовок...",
+	'placeholder' => __('blog::form.title_placeholder'),
 	
 	])
 
@@ -15,6 +16,7 @@
    @include('admin::components.editor',
 	[
 	'title' => 'description',
+	'label' => __('blog::form.description'),
 	'value' => $model->description,
 	'id'   => 'editor'
 	])

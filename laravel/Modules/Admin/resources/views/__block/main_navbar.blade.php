@@ -15,18 +15,18 @@
   
    <div class="profile-menu" id="profileMenu">
     <button class="profile-btn" id="profileBtn">
-      <span>Профиль</span>
+      <span>@lang('admin::navbar.profile')</span>
       <svg width="12" height="12" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>
     </button>
     
     <!-- Всплывающее окно -->
     <div class="dropdown-menu" id="dropdownMenu">
-	<a href="/admin" class="dropdown-item">Обзор</a>
+	<a href="/admin" class="dropdown-item">@lang('admin::navbar.overview')</a>
 	<hr class="dropdown-divider">
-      <a href="/profile" class="dropdown-item">Настройки</a>
+      <a href="/profile" class="dropdown-item">@lang('admin::navbar.settings')</a>
 	  
       <hr class="dropdown-divider">
-      <a href="{{ route('admin_logout') }}" class="dropdown-item logout-btn">Выйти</a>
+      <a href="{{ route('admin_logout') }}" class="dropdown-item logout-btn">@lang('admin::navbar.logout')</a>
 	  
     </div>
 	

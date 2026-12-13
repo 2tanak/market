@@ -1,7 +1,7 @@
 <!-- Поле Title -->
     <div class="form-group">
         <label for="{{ $title }}">
-		 {{ $title }}
+		 {{ $label ?? $title }}
 		</label>
         @if ($errors->has($title))
             <span class="help-block">

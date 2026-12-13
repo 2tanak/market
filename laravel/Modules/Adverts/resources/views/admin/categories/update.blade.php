@@ -19,9 +19,9 @@
 
             <button type="submit" class="btn btn-primary pull-left" style="margin-bottom:20px">
                 @isset($model->id)
-                    @lang('button.update')
+                    @lang('admin::buttons.update')
                 @else
-                    @lang('button.save')
+                    @lang('admin::buttons.save')
                 @endisset
             </button>
 

@@ -20,7 +20,7 @@ class StartController extends Controller
 
     protected $route_path = 'blog';
 
-    protected $title_path = 'title.blog';
+    protected $title_path = 'blog::breadcrumbs';
 
     protected $def_model = Model::class;
 

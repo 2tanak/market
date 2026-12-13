@@ -20,27 +20,29 @@
 <div class="admin-form">
     @include('admin::components.input', [
         'title' => 'name',
+        'label' => __('adverts::form.categories.name'),
         'value' => old('name', $model->name),
-        'placeholder' => 'Название категории...',
+        'placeholder' => __('adverts::form.categories.name_placeholder'),
         'maxlength' => 255,
     ])
 
     @include('admin::components.input', [
         'title' => 'slug',
+        'label' => __('adverts::form.categories.slug'),
         'value' => old('slug', $model->slug),
-        'placeholder' => 'Оставьте пустым для автогенерации...',
+        'placeholder' => __('adverts::form.categories.slug_placeholder'),
         'maxlength' => 255,
     ])
 
     <div class="form-group">
-        <label for="parent_id">Родительская категория</label>
+        <label for="parent_id">@lang('adverts::form.categories.parent')</label>
         @if ($errors->has('parent_id'))
             <span class="help-block">
                 <strong>{{ $errors->first('parent_id') }}</strong>
             </span>
         @endif
         <select name="parent_id" id="parent_id" class="form-select">
-            <option value="">— Без родительской категории —</option>
+            <option value="">@lang('adverts::form.categories.no_parent')</option>
             @foreach ($parentCategories as $catId => $catName)
                 <option value="{{ $catId }}" {{ (string) $selectedParent === (string) $catId ? 'selected' : '' }}>
                     {{ $catName }}
@@ -52,10 +54,11 @@
 
     @include('admin::components.select', [
         'title' => 'attribute_ids[]',
+        'label' => __('adverts::form.categories.attributes'),
         'id' => 'attributes',
         'class' => 'form-select',
         'multiple' => true,
-        'placeholder' => 'Выберите атрибуты...',
+        'placeholder' => __('adverts::form.categories.attributes_placeholder'),
         'option' => $attributeOptions,
         'value' => $selectedAttributes,
     ])

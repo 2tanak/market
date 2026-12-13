@@ -20,7 +20,7 @@ class CategoryController extends Controller
 
     protected $route_path = 'categories';
 
-    protected $title_path = 'title.categories';
+    protected $title_path = 'adverts::breadcrumbs.categories';
 
     protected $def_model = Model::class;
 

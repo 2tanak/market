@@ -15,7 +15,7 @@ trait MainDeleteMethod
             $action = new $this->action_delete($item, $request);
             $action->run();
 
-            return redirect()->route($this->route_path.'.index')->with('success', trans('Success delete'));
+            return redirect()->route($this->route_path.'.index')->with('success', trans('admin::notifications.deleted_model'));
         } catch (QueryException $e) {
 
             return redirect()->back()->with('error', $e->getMessage());

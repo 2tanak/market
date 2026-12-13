@@ -25,9 +25,9 @@
 
             <button type="submit" class="btn btn-primary pull-left" style="margin-bottom:20px">
                 @isset($model->id)
-                    @lang('button.update')
+                    @lang('admin::buttons.update')
                 @else
-                    @lang('button.save')
+                    @lang('admin::buttons.save')
                 @endisset
             </button>
 
@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
         input.name = 'options[]';
         input.value = val;
         input.className = 'form-control';
-        input.placeholder = 'Значение...';
+        input.placeholder = @json(__('adverts::form.attributes.option_placeholder'));
 
         const removeBtn = document.createElement('button');
         removeBtn.type = 'button';

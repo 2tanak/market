@@ -19,6 +19,7 @@ trait MainCreateMethod
             'title' => trans($this->title_path.'.create'),
 
             'ar_bread' => [
+                route($this->route_path.'.index') => trans($this->title_path.'.index'),
                 route($this->route_path.'.create') => trans($this->title_path.'.create'),
             ],
         ]);
@@ -45,6 +46,6 @@ trait MainCreateMethod
             return redirect()->back()->with('error', $e->getMessage())->withInput();
         }
 
-        return redirect()->route($this->route_path.'.index')->with('success', trans('main.created_model'));
+        return redirect()->route($this->route_path.'.index')->with('success', trans('admin::notifications.created_model'));
     }
 }
