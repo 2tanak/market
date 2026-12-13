@@ -15,7 +15,8 @@ description: Полная карта файлов, таблиц БД (translatio
 | `ModelParent` | `laravel/Modules/Entity/ModelParent.php` | Базовый класс переводимых моделей — подключает трейт `UniversalLogic` |
 | `UniversalLogic` | `laravel/Modules/Entity/Traits/UniversalLogic.php` | Связь `relTrans() -> morphMany(Translation::class, 'transable')`, `initializeUniversalLogic()` (`$this->lang = CurrentLang::url()`), чтение перевода `getTransField($field, $v)` |
 | `CurrentLang` | `laravel/app/Helper/CurrentLang.php` | Хелпер определения текущей локали (`url()` возвращает `app()->getLocale()`, для `/administrator` берёт `?lang=`) |
-| `MainSystemMethods` | `laravel/Modules/Admin/Traits/MainSystemMethods.php` | В `__construct(Request $request)` берёт `$lang = $request->get('lang')`, вызывает `app()->setLocale($lang)` и шарит во view `sys_lang`, `lang`, `route_path`, `request` |
+| `SetLocale` | `laravel/Modules/Admin/app/Http/Middleware/SetLocale.php` | Middleware в группе `web` (`bootstrap/app.php`): сохраняет валидный `?lang=` в `session('locale')`, ставит `app()->setLocale(...)` и `View::share('lang', ...)` |
+| `MainSystemMethods` | `laravel/Modules/Admin/Traits/MainSystemMethods.php` | В `__construct(Request $request)` шарит во view `model`, `view`, `route_path`, `request`, `sys_lang` |
 | `MainUpdateMethod` | `laravel/Modules/Admin/Traits/MainUpdateMethod.php` | `edit()` и `update()`: валидация, запуск `$this->action_update`, редирект обратно на `.edit` с `?lang={$request->lang}` |
 | `UpdateAction` | `laravel/Modules/Entity/Actions/Base/UpdateAction.php` | Основная логика ветвления сохранения: перевод в `translations` vs основная таблица модели |
 | `list_language.blade.php` | `laravel/Modules/Admin/resources/views/list_language.blade.php` | Правый блок `.right-bar` со ссылками `?lang={{ $k }}` на страницу редактирования записи |
@@ -33,15 +34,14 @@ description: Полная карта файлов, таблиц БД (translatio
 - Активным подсвечивается текущий `$lang`, либо (если `$lang` пуст) базовый язык из `env('APP_LOCALE')`.
 
 ### Шаг 2. Установка локали на входящем запросе
-- При любом обращении к админ-контроллеру (и `GET edit?lang=en`, и `PUT update`) срабатывает конструктор [MainSystemMethods::__construct()](file:///home/kanat/projects/market/laravel/Modules/Admin/Traits/MainSystemMethods.php#L12-L23):
-  - Читает `$lang = $request->get('lang')` (из query-параметра при `GET` или из hidden-инпута при `PUT`/`POST`).
-  - Вызывает `app()->setLocale($lang)`.
-  - Пробрасывает во view `$lang` и `$sys_lang`.
-- **Важно:** в форме редактирования (например [update.blade.php](file:///home/kanat/projects/market/laravel/Modules/Blog/resources/views/admin/update.blade.php#L26)) обязательно передаётся скрытое поле:
+- При любом web-запросе (и `GET edit?lang=en`, и `PUT update`, и переходы по меню/крошкам без `?lang=`) срабатывает middleware [SetLocale::handle()](file:///home/kanat/projects/market/laravel/Modules/Admin/app/Http/Middleware/SetLocale.php), подключённое в [bootstrap/app.php](file:///home/kanat/projects/market/laravel/bootstrap/app.php#L16-L24) через `$middleware->web(append: [SetLocale::class])`:
+  - Если передан `?lang=` (или `lang` в теле запроса) и такой ключ есть в `SysLang::getAr()`, сохраняет его в `session(['locale' => $lang])`.
+  - Берёт `$locale = session('locale', config('app.locale'))`, вызывает `app()->setLocale($locale)` и `View::share('lang', $locale)`.
+- **Важно:** в форме редактирования (например [update.blade.php](file:///home/kanat/projects/market/laravel/Modules/Blog/resources/views/admin/update.blade.php#L26)) передаётся скрытое поле:
   ```html
   <input type="hidden" name="lang" value="{{ app()->getLocale() }}">
   ```
-  Именно оно доносит выбранный язык в `PUT`-запрос `update()`.
+  Оно доносит выбранный язык в `PUT`-запрос `update()`.
 
 ### Шаг 3. Отправка формы и ветвление сохранения (`UpdateAction::run()`)
 - Форма шлёт `PUT` на `route($route_path . '.update', $model)` → `MainUpdateMethod::update()`:

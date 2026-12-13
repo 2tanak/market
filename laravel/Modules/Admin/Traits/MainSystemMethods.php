@@ -11,15 +11,11 @@ trait MainSystemMethods
 {
     public function __construct(Request $request)
     {
-        $lang = $request->get('lang');
-        app()->setLocale($lang);
-
         View::share('model', new $this->def_model);
         View::share('view', $this->view_path);
         View::share('route_path', $this->route_path);
         View::share('request', $request);
         View::share('sys_lang', new SysLang);
-        View::share('lang', $lang);
     }
 
     protected function validateRequest($request, $id = null)

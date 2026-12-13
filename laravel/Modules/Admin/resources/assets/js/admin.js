@@ -1,16 +1,28 @@
-// Переключение видимости меню профиля через делегирование (сохраняет работу после Vue mount на #app)
+// Переключение видимости меню профиля и языков через делегирование (сохраняет работу после Vue mount на #app)
 document.addEventListener('click', (event) => {
   const dropdownMenu = document.getElementById('dropdownMenu');
-  if (!dropdownMenu) return;
+  const langDropdownMenu = document.getElementById('langDropdownMenu');
 
-  if (event.target.closest('#profileBtn')) {
+  if (event.target.closest('#profileBtn') && dropdownMenu) {
     event.stopPropagation();
+    langDropdownMenu?.classList.remove('active');
     dropdownMenu.classList.toggle('active');
     return;
   }
 
-  if (!dropdownMenu.contains(event.target)) {
+  if (event.target.closest('#langBtn') && langDropdownMenu) {
+    event.stopPropagation();
+    dropdownMenu?.classList.remove('active');
+    langDropdownMenu.classList.toggle('active');
+    return;
+  }
+
+  if (dropdownMenu && !dropdownMenu.contains(event.target)) {
     dropdownMenu.classList.remove('active');
+  }
+
+  if (langDropdownMenu && !langDropdownMenu.contains(event.target)) {
+    langDropdownMenu.classList.remove('active');
   }
 });
 
