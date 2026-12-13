@@ -1,0 +1,60 @@
+@media (max-width: 992px) {
+  .main-content {
+    flex-direction: column;
+    gap: 16px;
+    padding: 0 12px;
+  }
+
+  /* left-bar спрятан по умолчанию и выезжает по клику на бургер */
+  .left-bar {
+    position: fixed;
+    top: 40px;
+    left: -270px;
+    bottom: 0;
+    width: 250px;
+    z-index: 100;
+    overflow-y: auto;
+    box-shadow: 4px 0 16px rgba(0, 0, 0, 0.18);
+  }
+
+  .burger-checkbox:checked ~ .main-content .left-bar {
+    display: block;
+    left: 0;
+  }
+
+  .content-wrap,
+  .content-wrap:has(.right-bar) {
+    flex: 1 0 auto;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    row-gap: 16px;
+  }
+
+  .content-wrap > .breadcrumbs {
+    grid-column: 1;
+    grid-row: auto;
+    order: 1;
+  }
+
+  /* right-bar встаёт под page_header и над контентом */
+  .right-bar {
+    grid-column: 1;
+    grid-row: auto;
+    order: 2;
+    width: 100%;
+    background: transparent;
+  }
+
+  .content-right {
+    width: 100%;
+    min-height: auto;
+    padding: 14px 16px;
+  }
+
+  .content {
+    grid-column: 1;
+    grid-row: auto;
+    order: 3;
+  }
+}

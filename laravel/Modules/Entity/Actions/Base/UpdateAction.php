@@ -27,6 +27,7 @@ class UpdateAction
             $validated = $this->validator->validated();
 
             if (app()->getLocale() && app()->getLocale() != env('APP_LOCALE')) {
+				
                 $this->model->relTrans()->updateOrCreate(
                     [
                         'lang' => $this->request->lang,

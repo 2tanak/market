@@ -32,12 +32,12 @@
 
 
 /* Опционально: превращаем бургер в крестик при клике */
-.burger-checkbox:checked + .header .burger-btn span {
+.burger-checkbox:checked + .main-header .burger-btn span {
   transform: scale(0);
 }
-.burger-checkbox:checked + .header .burger-btn::before {
-  transform: translateY(5px) rotate(45deg) ;
+.burger-checkbox:checked + .main-header .burger-btn::before {
+  transform: translateY(5px) rotate(45deg);
 }
-.burger-checkbox:checked + .header .burger-btn::after {
+.burger-checkbox:checked + .main-header .burger-btn::after {
   transform: translateY(-5px) rotate(-45deg);
 }

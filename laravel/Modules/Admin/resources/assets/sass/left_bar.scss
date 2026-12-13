@@ -1,27 +1,19 @@
 /* 3. ВЫДВИЖНОЙ LEFT BAR */
 /* 4. МАГИЯ CSS: АНИМАЦИЯ ПРИ КЛИКЕ */
-/* Когда чекбокс активен, выдвигаем панель */
+/* На десктопе: когда чекбокс активен — скрываем панель */
 .burger-checkbox:checked ~ .main-content .left-bar {
-  /*left: 0;*/
-  opacity:0;
-  position:fixed;
-  z-index:-20;
-  width: 0px;
-}
-.burger-checkbox:checked ~ .main-content{
-  display:block;
+  display: none;
 }
 
 .left-bar {
   width: 250px;
-  background-color: #f8f9fa;
+  flex-shrink: 0;
+  background: #fff;
   box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
-  transition: left 0.3s ease; /* Плавное выдвижение */
+  transition: left 0.3s ease;
   padding: 20px;
-  background:#fff;
-  border:#dee2e6;
-  align-self:stretch;
-  
+  border-right: 1px solid #dee2e6;
+  align-self: stretch;
 }
 
 /* Стили для меню внутри панели */
