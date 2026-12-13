@@ -11,26 +11,26 @@ class UserPolicy
 
     public function list(User $user): bool
     {
-        return $user->hasRole('admin');
+        return $user->can('view_user');
     }
 
     public function view(User $user, User $target): bool
     {
-        return $user->hasRole('admin') || (int) $user->id === (int) $target->id;
+        return $user->can('view_user') || (int) $user->id === (int) $target->id;
     }
 
     public function create(User $user): bool
     {
-        return $user->hasRole('admin');
+        return $user->can('create_user');
     }
 
     public function update(User $user, User $target): bool
     {
-        return $user->hasRole('admin');
+        return $user->can('update_user');
     }
 
     public function delete(User $user, User $target): bool
     {
-        return $user->hasRole('admin') && (int) $user->id !== (int) $target->id;
+        return $user->can('delete_user') && (int) $user->id !== (int) $target->id;
     }
 }

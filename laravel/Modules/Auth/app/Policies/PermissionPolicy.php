@@ -12,21 +12,21 @@ class PermissionPolicy
 
     public function list(User $user): bool
     {
-        return $user->hasRole('admin');
+        return $user->can('view_permission');
     }
 
     public function create(User $user): bool
     {
-        return $user->hasRole('admin');
+        return $user->can('create_permission');
     }
 
     public function update(User $user, Permission $permission): bool
     {
-        return $user->hasRole('admin');
+        return $user->can('update_permission');
     }
 
     public function delete(User $user, Permission $permission): bool
     {
-        return $user->hasRole('admin');
+        return $user->can('delete_permission');
     }
 }

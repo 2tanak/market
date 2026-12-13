@@ -12,23 +12,21 @@ class ListingPolicy
 
     public function list(User $user): bool
     {
-        return $user->hasAnyRole(['admin', 'user']);
+        return $user->can('view_advert');
     }
 
     public function create(User $user): bool
     {
-        return $user->hasAnyRole(['admin', 'user']);
+        return $user->can('create_advert');
     }
 
     public function update(User $user, Listing $listing): bool
     {
-        return $user->hasRole('admin')
-            || ($user->hasRole('user') && (int) $listing->user_id === (int) $user->id);
+        return $user->can('update_advert') && (int) $listing->user_id === (int) $user->id;
     }
 
     public function delete(User $user, Listing $listing): bool
     {
-        return $user->hasRole('admin')
-            || ($user->hasRole('user') && (int) $listing->user_id === (int) $user->id);
+        return $user->can('delete_advert') && (int) $listing->user_id === (int) $user->id;
     }
 }

@@ -12,21 +12,21 @@ class CategoryPolicy
 
     public function list(User $user): bool
     {
-        return $user->hasRole('admin');
+        return $user->can('view_category');
     }
 
     public function create(User $user): bool
     {
-        return $user->hasRole('admin');
+        return $user->can('create_category');
     }
 
     public function update(User $user, Category $category): bool
     {
-        return $user->hasRole('admin');
+        return $user->can('update_category');
     }
 
     public function delete(User $user, Category $category): bool
     {
-        return $user->hasRole('admin');
+        return $user->can('delete_category');
     }
 }

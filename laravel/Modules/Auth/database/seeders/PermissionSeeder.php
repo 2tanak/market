@@ -51,6 +51,12 @@ class PermissionSeeder extends Seeder
 
             // Чаты
             ['name' => 'view_chat', 'slug' => 'Просмотр чатов'],
+
+            // Блог
+            ['name' => 'view_blog', 'slug' => 'Просмотр блога'],
+            ['name' => 'create_blog', 'slug' => 'Создание статей блога'],
+            ['name' => 'update_blog', 'slug' => 'Редактирование статей блога'],
+            ['name' => 'delete_blog', 'slug' => 'Удаление статей блога'],
         ];
 
         foreach ($permissions as $permission) {
