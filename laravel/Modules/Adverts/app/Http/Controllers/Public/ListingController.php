@@ -4,6 +4,7 @@ namespace Modules\Adverts\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Str;
 use Modules\Adverts\Model\Attribute\Model as Attribute;
 use Modules\Adverts\Model\Listing\Model as Listing;
 
@@ -16,6 +17,8 @@ class ListingController extends Controller
             'user',
             'files',
             'features.category',
+            'propertyTypes.roomType',
+            'propertyTypes.rooms',
         ]);
 
         $groupedFeatures = $listing->features
@@ -41,6 +44,8 @@ class ListingController extends Controller
             'groupedFeatures' => $groupedFeatures,
             'attributeLabels' => $attributeLabels,
             'ar_bread' => $arBread,
+            'title' => $listing->title,
+            'description' => Str::limit(trim(strip_tags((string) $listing->description)), 160),
         ]);
     }
 }

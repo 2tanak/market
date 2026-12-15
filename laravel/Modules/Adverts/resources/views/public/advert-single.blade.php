@@ -2,13 +2,12 @@
 
 @section('content')
     @php
-        $statusLabels = [
-            'active' => 'Активно',
+        $statusLabels = array_merge([
             'draft' => 'Черновик',
             'archived' => 'В архиве',
             'moderation' => 'На модерации',
             'closed' => 'Закрыто',
-        ];
+        ], $listing->getStatuses());
         $statusText = $statusLabels[$listing->status] ?? ($listing->status ?: 'Не указан');
 
         $files = $listing->files ?? collect();
@@ -16,7 +15,8 @@
         $otherFiles = $files->reject(fn ($file) => str_starts_with((string) $file->mime_type, 'image/'));
 
         $seller = $listing->user;
-        $sellerName = $seller->name ?? ($listing->properties['landlord_name'] ?? 'Арендодатель');
+        $sellerFullName = $seller ? trim(($seller->first_name ?? '') . ' ' . ($seller->last_name ?? '')) : '';
+        $sellerName = $sellerFullName ?: ($seller->name ?? ($listing->properties['landlord_name'] ?? 'Арендодатель'));
         $sellerPhoneRaw = $seller->phone ?? ($listing->properties['phone'] ?? '');
         $sellerPhoneMasked = $sellerPhoneRaw
             ? mb_substr($sellerPhoneRaw, 0, 5) . ' XXX XX XX'
@@ -30,17 +30,17 @@
                 : collect();
         }
 
+        $propertyTypes = $listing->propertyTypes ?? collect();
+
         $reviewsList = $reviews ?? ($listing->reviews ?? collect());
         $reviewsCount = method_exists($reviewsList, 'total') ? $reviewsList->total() : $reviewsList->count();
         $averageRating = $listing->rating_avg
             ?? ($reviewsList->count() ? round($reviewsList->avg('rating'), 1) : null);
 
-        $inquiryActionUrl = \Illuminate\Support\Facades\Route::has('adverts.inquiry')
-            ? route('adverts.inquiry', $listing)
-            : '#';
-        $reviewActionUrl = \Illuminate\Support\Facades\Route::has('adverts.reviews.store')
-            ? route('adverts.reviews.store', $listing)
-            : '#';
+        $hasInquiryRoute = \Illuminate\Support\Facades\Route::has('adverts.inquiry');
+        $inquiryActionUrl = $hasInquiryRoute ? route('adverts.inquiry', $listing) : null;
+        $hasReviewRoute = \Illuminate\Support\Facades\Route::has('adverts.reviews.store');
+        $reviewActionUrl = $hasReviewRoute ? route('adverts.reviews.store', $listing) : null;
     @endphp
 
     <div class="advert-page">
@@ -180,6 +180,70 @@
                     @endif
                 </section>
 
+                {{-- Типы размещения и комнаты --}}
+                @if ($propertyTypes->isNotEmpty())
+                    <section class="advert-card">
+                        <h2 class="advert-section-title">Типы размещения и комнаты</h2>
+
+                        <div class="advert-rooms">
+                            @foreach ($propertyTypes as $propertyType)
+                                <div class="advert-rooms__type">
+                                    <div class="advert-rooms__type-header">
+                                        <div class="advert-rooms__type-info">
+                                            <h3 class="advert-rooms__type-title">
+                                                {{ $propertyType->roomType?->name ?? 'Тип размещения' }}
+                                            </h3>
+                                            <div class="advert-rooms__meta">
+                                                @if ($propertyType->num)
+                                                    <span>Количество: {{ $propertyType->num }}</span>
+                                                @endif
+                                                @if ($propertyType->persons)
+                                                    <span>До {{ $propertyType->persons }} чел.</span>
+                                                @endif
+                                            </div>
+                                        </div>
+
+                                        @if ($propertyType->price !== null)
+                                            <div class="advert-rooms__price">
+                                                {{ number_format((int) $propertyType->price, 0, '.', ' ') }} ₸
+                                            </div>
+                                        @endif
+                                    </div>
+
+                                    @if ($propertyType->rooms->isNotEmpty())
+                                        <div class="advert-rooms__list">
+                                            @foreach ($propertyType->rooms as $room)
+                                                <div class="advert-rooms__item">
+                                                    <div class="advert-rooms__item-main">
+                                                        <div class="advert-rooms__item-name">{{ $room->name }}</div>
+                                                        @if (!empty($room->description))
+                                                            <div class="advert-rooms__item-desc">{{ $room->description }}</div>
+                                                        @endif
+                                                        <div class="advert-rooms__meta">
+                                                            @if ($room->num)
+                                                                <span>Кол-во: {{ $room->num }}</span>
+                                                            @endif
+                                                            @if ($room->persons)
+                                                                <span>До {{ $room->persons }} чел.</span>
+                                                            @endif
+                                                        </div>
+                                                    </div>
+
+                                                    @if ($room->price !== null)
+                                                        <div class="advert-rooms__item-price">
+                                                            {{ number_format((int) $room->price, 0, '.', ' ') }} ₸
+                                                        </div>
+                                                    @endif
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    @endif
+                                </div>
+                            @endforeach
+                        </div>
+                    </section>
+                @endif
+
                 {{-- Удобства и оснащение --}}
                 @if ($groupedFeatures->isNotEmpty())
                     <section class="advert-card">
@@ -236,21 +300,21 @@
                 @endif
 
                 {{-- Карточка арендодателя --}}
-                <section class="seller-contact-card">
+                <section class="seller-contact-card" id="seller-contact-card">
                     <div class="seller-contact-card__info">
                         <div class="seller-contact-card__heading">Связаться с арендодателем</div>
 
                         <div class="seller-contact-card__profile">
-                            <a href="#" class="seller-contact-card__avatar">
+                            <div class="seller-contact-card__avatar">
                                 <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <circle cx="32" cy="32" r="32" fill="#E5E9EC"/>
                                     <circle cx="32" cy="25" r="11" fill="#95A5A6"/>
                                     <path d="M13 54C16.5 44.5 23.5 40 32 40C40.5 40 47.5 44.5 51 54" fill="#4A6569"/>
                                 </svg>
-                            </a>
+                            </div>
 
                             <div class="seller-contact-card__details">
-                                <a href="#" class="seller-contact-card__name">{{ $sellerName }}</a>
+                                <div class="seller-contact-card__name">{{ $sellerName }}</div>
 
                                 @if ($seller && $seller->created_at)
                                     <div class="seller-contact-card__meta">
@@ -281,13 +345,15 @@
                                 </a>
                             @endif
 
-                            <button
-                                type="button"
-                                class="seller-contact-card__btn-inquiry"
-                                data-open-inquiry-modal
-                            >
-                                Оставить заявку
-                            </button>
+                            @if ($hasInquiryRoute)
+                                <button
+                                    type="button"
+                                    class="seller-contact-card__btn-inquiry"
+                                    data-open-inquiry-modal
+                                >
+                                    Оставить заявку
+                                </button>
+                            @endif
                         </div>
 
                         <div class="seller-contact-card__phone-row">
@@ -320,6 +386,7 @@
                 </section>
 
                 {{-- Отзывы и форма добавления --}}
+                @if ($reviewsList->count() || $hasReviewRoute)
                 <section class="advert-card advert-reviews" id="reviews-section">
                     <div class="advert-reviews__header">
                         <div class="advert-reviews__title-wrap">
@@ -332,15 +399,18 @@
                             @endif
                         </div>
 
-                        <button
-                            type="button"
-                            class="advert-reviews__toggle-btn"
-                            id="js-toggle-review-form"
-                        >
-                            Написать отзыв
-                        </button>
+                        @if ($hasReviewRoute)
+                            <button
+                                type="button"
+                                class="advert-reviews__toggle-btn"
+                                id="js-toggle-review-form"
+                            >
+                                Написать отзыв
+                            </button>
+                        @endif
                     </div>
 
+                    @if ($hasReviewRoute)
                     <div class="advert-review-form-wrap" id="js-review-form-wrap" hidden>
                         <form action="{{ $reviewActionUrl }}" method="POST" class="advert-form" id="js-review-form">
                             @csrf
@@ -415,6 +485,7 @@
                             </div>
                         </form>
                     </div>
+                    @endif
 
                     @if ($reviewsList->count())
                         <div class="advert-reviews__list">
@@ -460,6 +531,7 @@
                         </p>
                     @endif
                 </section>
+                @endif
             </div>
 
             {{-- Сайдбар --}}
@@ -479,20 +551,36 @@
                         </div>
                     @endif
 
-                    <button
-                        type="button"
-                        class="advert-btn advert-btn--primary advert-btn--block"
-                        data-open-inquiry-modal
-                    >
-                        Запросить бронирование
-                    </button>
+                    @if ($hasInquiryRoute)
+                        <button
+                            type="button"
+                            class="advert-btn advert-btn--primary advert-btn--block"
+                            data-open-inquiry-modal
+                        >
+                            Запросить бронирование
+                        </button>
+                    @elseif ($listing->user_id && auth()->id() !== $listing->user_id)
+                        <a
+                            href="{{ route('chat', ['user_partner' => $listing->user_id, 'listing_id' => $listing->id]) }}"
+                            class="advert-btn advert-btn--primary advert-btn--block"
+                        >
+                            Написать арендодателю
+                        </a>
+                    @else
+                        <a
+                            href="#seller-contact-card"
+                            class="advert-btn advert-btn--primary advert-btn--block"
+                        >
+                            Связаться с арендодателем
+                        </a>
+                    @endif
                 </div>
 
                 <div class="advert-card advert-seller">
                     <h3 class="advert-sidebar-title">Арендодатель</h3>
 
                     @if ($listing->user)
-                        <div class="advert-seller__name">{{ $listing->user->name }}</div>
+                        <div class="advert-seller__name">{{ $sellerName }}</div>
                         @if ($listing->user->email)
                             <div class="advert-seller__info">{{ $listing->user->email }}</div>
                         @endif
@@ -551,6 +639,7 @@
     </div>
 
     {{-- Модальное окно заявки на аренду --}}
+    @if ($hasInquiryRoute)
     <div class="advert-modal" id="js-inquiry-modal" aria-hidden="true" hidden>
         <div class="advert-modal__backdrop" data-close-inquiry-modal></div>
 
@@ -671,6 +760,7 @@
             </form>
         </div>
     </div>
+    @endif
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {

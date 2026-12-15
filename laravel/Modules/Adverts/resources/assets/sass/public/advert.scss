@@ -70,9 +70,15 @@
   }
 
   &--archived,
-  &--closed {
+  &--closed,
+  &--inactive {
     background: #f3f4f6;
     color: #6b7280;
+  }
+
+  &--sold {
+    background: #fee2e2;
+    color: #991b1b;
   }
 }
 
@@ -537,6 +543,8 @@
   cursor: pointer;
   border: 1px solid transparent;
   text-align: center;
+  text-decoration: none;
+  box-sizing: border-box;
 
   &--primary {
     background: #2e7d32;

@@ -4,7 +4,7 @@
    <meta name="csrf-token" content="{{ csrf_token() }}">
    <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
-   <title>Admin Module - {{ config('app.name', 'Laravel') }}</title>
+   <title>{{ !empty($title) ? $title . ' — ' . config('app.name', 'Laravel') : config('app.name', 'Laravel') }}</title>
 
 
    <meta name="description" content="{{ $description ?? '' }}">
