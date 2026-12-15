@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Modules\Adverts\Events\ListingSaving;
 use Modules\Adverts\Model\Category\Model as Category;
 use Modules\Adverts\Model\Feature\Model as Feature;
 use Modules\Adverts\Model\ListingPropertyType\Model as ListingPropertyType;
@@ -38,6 +39,10 @@ class Model extends ModelParent
     ];
 
     protected $filter_class = Filter::class;
+
+    protected $dispatchesEvents = [
+        'saved' => ListingSaving::class,
+    ];
 
     protected static function booted(): void
     {

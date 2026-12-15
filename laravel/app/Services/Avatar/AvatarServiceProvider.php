@@ -9,9 +9,12 @@ class AvatarServiceProvider  extends ServiceProvider
 {
     
 	protected $listen = [
-    \Modules\Blog\Events\ArticleSaving::class => [
-        \App\Services\Avatar\AvatarImageListener::class
-    ]
+        \Modules\Blog\Events\ArticleSaving::class => [
+            \App\Services\Avatar\AvatarImageListener::class,
+        ],
+        \Modules\Adverts\Events\ListingSaving::class => [
+            \App\Services\Avatar\AvatarImageListener::class,
+        ],
     ];
 	
 	

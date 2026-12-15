@@ -14,3 +14,4 @@ DevTools listening on ws://127.0.0.1:9222/devtools/browser/ac5dcc56-e339-4925-83
 [1785:1785:1215/091743.216882:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.Properties.GetAll: object_path= /org/freedesktop/UPower/devices/DisplayDevice: org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.UPower was not provided by any .service files
 Created TensorFlow Lite XNNPACK delegate for CPU.
 [1785:1785:1215/092042.870591:ERROR:services/on_device_model/public/cpp/service_client.cc:37] Unexpected on_device_model service disconnect; reason: 1, description: Error loading backend.
+[1785:1785:1215/123246.899706:ERROR:chrome/browser/ui/webui/ntp/new_tab_ui.cc:54] Requested load of chrome://newtab/ for incorrect profile type.

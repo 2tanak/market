@@ -242,6 +242,12 @@ check_nedvijimost:
 check_adverts_rooms:
 	docker-compose exec -T php-fpm php artisan test --group=check_adverts_rooms
 
+# Проверка аватара объявлений (Update / Create / Delete — откат БД и файлов)
+check_avatar:
+	docker-compose exec -T php-fpm php artisan test Modules/Adverts/tests/Feature/UpdateAdvertsAvatarTest.php --group=check_avatar
+	docker-compose exec -T php-fpm php artisan test Modules/Adverts/tests/Feature/CreateAdvertsAvatarTest.php --group=check_avatar
+	docker-compose exec -T php-fpm php artisan test Modules/Adverts/tests/Feature/DeleteAdvertsAvatarTest.php --group=check_avatar
+
 # Последовательный запуск всех тестов модуля Adverts (атрибуты, категории, объявления, удобства, недвижимость, комнаты)
 test_adverts: check_attribute check_category check_listing check_features_advert check_nedvijimost check_adverts_rooms
 

@@ -15,7 +15,7 @@ class Model extends ModelParent
     protected $fillable = ['title', 'description', 'publish'];
 
     protected $dispatchesEvents = [
-        'saving' => ArticleSaving::class,
+        'saved' => ArticleSaving::class,
     ];
 
     public function files()

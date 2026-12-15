@@ -33,9 +33,9 @@
     </div>
 </div>
 
-{{-- Достаем из кэша связей только файл с меткой 'main' --}}
+{{-- Достаем из кэша связей только файл с меткой 'avatar' --}}
 @php
-    $mainAvatar = $model->files->where('description', 'main')->first();
+    $mainAvatar = $model->files->where('description', 'avatar')->first();
 @endphp
 
 @if($mainAvatar)

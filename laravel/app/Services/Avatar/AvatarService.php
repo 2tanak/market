@@ -29,13 +29,13 @@ class AvatarService
 
             if ($file->isValid() && method_exists($model, 'files')) {
                 
-                // 1. Удаляем только старую аватарку со значением 'main'
+                // 1. Удаляем только старую аватарку со значением 'avatar'
                 $this->deleteOldAvatar($model);
 
                 // 2. Вызываем базовый сервис загрузки
                 //$uploadService = new UploadPhoto();
                 $this->upload($file, $model);
-                // Внутри upload в поле description запишется 'main'
+                // Внутри upload в поле description запишется 'avatar'
                 //$uploadService->upload($file, $model);
                 
                 // 3. Обновляем кэш связей модели со свежей записью
@@ -49,7 +49,7 @@ class AvatarService
      */
     protected function deleteOldAvatar(Model $model)
     {
-        $mainFileQuery = $model->files()->where('description', 'main');
+        $mainFileQuery = $model->files()->where('description', 'avatar');
 
         if ($mainFileQuery->exists()) {
             foreach ($mainFileQuery->get() as $oldFile) {
@@ -98,7 +98,7 @@ class AvatarService
             'large_path'    => $path, // Нарезки нет, пишем один и тот же путь,
             'medium_path'   => $path, // чтобы не ломать старую структуру в шаблонах
             'small_path'    => $path,
-            'description'   => 'main',
+            'description'   => 'avatar',
         ]);
     }
 	

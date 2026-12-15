@@ -2,6 +2,7 @@
 @extends('adverts::layouts.master')
 @section('css_block')
     @parent
+    <link rel="stylesheet" href="/lib/scropper/scropper.css">
     @vite(['Modules/Adverts/resources/assets/sass/admin/adverts.scss'])
 @endsection
 
@@ -34,9 +35,10 @@
     </div>
 </div>
 @endsection
- @section('js_block')
-   @parent
- 
-  @endsection
+@section('js_block')
+    <script src="/lib/scropper/scropper.js"></script>
+    @vite(['Modules/Admin/resources/assets/js/avatar_scopper.js'])
+    @parent
+@endsection
 
 
