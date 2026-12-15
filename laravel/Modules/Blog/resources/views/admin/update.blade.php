@@ -42,6 +42,7 @@
 @section('js_block')
 <script src="/lib/scropper/scropper.js"></script>
 @vite(['Modules/Admin/resources/assets/js/avatar_scopper.js'])
+@vite(['Modules/Admin/resources/assets/js/custom_slider.js'])
 @parent
 
 @endsection
