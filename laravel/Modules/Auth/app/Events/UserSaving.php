@@ -1,11 +1,11 @@
 <?php
 
-namespace Modules\Adverts\Events;
+namespace Modules\Auth\Events;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Queue\SerializesModels;
 
-class ListingSaving
+class UserSaving
 {
     use SerializesModels;
 

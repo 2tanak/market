@@ -12,7 +12,7 @@ class AvatarServiceProvider  extends ServiceProvider
         \Modules\Blog\Events\ArticleSaving::class => [
             \App\Services\Avatar\AvatarImageListener::class,
         ],
-        \Modules\Adverts\Events\ListingSaving::class => [
+        \Modules\Auth\Events\UserSaving::class => [
             \App\Services\Avatar\AvatarImageListener::class,
         ],
     ];

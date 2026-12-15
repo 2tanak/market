@@ -2,9 +2,10 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Auth\Http\Controllers\AuthController;
-use Modules\Auth\Http\Controllers\UserController;
-use Modules\Auth\Http\Controllers\RolesController;
 use Modules\Auth\Http\Controllers\PermissionsController;
+use Modules\Auth\Http\Controllers\ProfileController;
+use Modules\Auth\Http\Controllers\RolesController;
+use Modules\Auth\Http\Controllers\UserController;
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('auths', AuthController::class)->names('auth');
@@ -26,4 +27,11 @@ Route::group(['middleware' => ['auth.admin']], function () {
 
     Route::resource('role', RolesController::class);
     Route::resource('permission', PermissionsController::class);
+
+    Route::prefix('admin')->group(function () {
+        Route::get('profile/avatar', [ProfileController::class, 'avatar'])->name('admin.profile.avatar');
+        Route::put('profile/avatar', [ProfileController::class, 'updateAvatar'])->name('admin.profile.avatar.update');
+        Route::get('profile/edit', [ProfileController::class, 'edit'])->name('admin.profile.edit');
+        Route::put('profile/edit', [ProfileController::class, 'update'])->name('admin.profile.update');
+    });
 });

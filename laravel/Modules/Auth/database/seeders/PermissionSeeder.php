@@ -57,6 +57,10 @@ class PermissionSeeder extends Seeder
             ['name' => 'create_blog', 'slug' => 'Создание статей блога'],
             ['name' => 'update_blog', 'slug' => 'Редактирование статей блога'],
             ['name' => 'delete_blog', 'slug' => 'Удаление статей блога'],
+
+            // Профиль
+            ['name' => 'view_profile', 'slug' => 'Просмотр профиля'],
+            ['name' => 'update_profile', 'slug' => 'Редактирование профиля'],
         ];
 
         foreach ($permissions as $permission) {
@@ -75,6 +79,8 @@ class PermissionSeeder extends Seeder
                 'update_advert',
                 'delete_advert',
                 'view_chat',
+                'view_profile',
+                'update_profile',
             ]);
         }
     }

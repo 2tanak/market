@@ -79,5 +79,20 @@
     </div>
 @endcanany
 
+@can('view_profile')
+ <div class="menu-item">
+    <input type="radio" id="profile" name="accordion" class="menu-radio" {{ request()->routeIs('admin.profile.*') ? 'checked' : '' }}>
+    <label for="profile" class="menu-link">Профиль</label>
+    <div class="submenu">
+      <a href="{{ route('admin.profile.avatar') }}" class="{{ request()->routeIs('admin.profile.avatar') ? 'active' : '' }}">
+            Аватар
+      </a>
+      <a href="{{ route('admin.profile.edit') }}" class="{{ request()->routeIs('admin.profile.edit') ? 'active' : '' }}">
+            Данные профиля
+      </a>
+    </div>
+  </div>
+@endcan
+
  </nav>
 </div>

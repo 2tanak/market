@@ -36,13 +36,6 @@ class AdvertsValidation implements ValidationInterface
             'status' => ['required', 'string', Rule::in(['active', 'inactive', 'sold'])],
             'description' => ['nullable', 'string'],
             'properties' => ['nullable', 'array'],
-            'image' => [
-                'nullable',
-                'image',
-                'mimes:jpeg,png,jpg,webp',
-                'min:5',
-                'max:5120',
-            ],
         ];
 
         if (! empty($data['ads_category_id']) && is_numeric($data['ads_category_id'])) {
@@ -86,7 +79,6 @@ class AdvertsValidation implements ValidationInterface
             'status.required' => 'Выберите статус объявления.',
             'status.in' => 'Недопустимый статус объявления.',
             'properties.array' => 'Характеристики должны быть переданы массивом.',
-            'image.max' => 'Главное изображение не должно превышать 5 МБ.',
         ];
     }
 }

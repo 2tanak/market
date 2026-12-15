@@ -1,6 +1,4 @@
 <div class="admin-form">
-    @include('admin::components.image', ['model' => $model])
-
     @include('admin::components.input', [
         'title' => 'title',
         'label' => __('adverts::form.adverts.title'),

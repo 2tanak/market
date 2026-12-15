@@ -33,4 +33,14 @@ class UserPolicy
     {
         return $user->can('delete_user') && (int) $user->id !== (int) $target->id;
     }
+
+    public function viewProfile(User $user, User $target): bool
+    {
+        return $user->can('view_profile') && (int) $user->id === (int) $target->id;
+    }
+
+    public function updateProfile(User $user, User $target): bool
+    {
+        return $user->can('update_profile') && (int) $user->id === (int) $target->id;
+    }
 }
