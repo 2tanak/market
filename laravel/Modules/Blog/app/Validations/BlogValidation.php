@@ -13,6 +13,13 @@ class BlogValidation implements ValidationInterface
             'title' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string'],
             'publish' => ['nullable', Rule::in([0, 1, '0', '1'])],
+            'image' => [
+                'nullable',
+                'image',
+                'mimes:jpeg,png,jpg,webp',
+                'min:5',
+                'max:5120',
+            ],
         ];
     }
 
@@ -23,6 +30,7 @@ class BlogValidation implements ValidationInterface
             'title.max' => 'Заголовок не должен превышать 255 символов.',
             'description.required' => 'Заполните описание статьи.',
             'publish.in' => 'Недопустимое значение статуса публикации.',
+            'image.max' => 'Главное изображение не должно превышать 5 МБ.',
         ];
     }
 }
