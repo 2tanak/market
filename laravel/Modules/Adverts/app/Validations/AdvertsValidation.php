@@ -2,6 +2,7 @@
 
 namespace Modules\Adverts\Validations;
 
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Modules\Admin\Validations\ValidationInterface;
 use Modules\Adverts\Model\Category\Model as Category;
@@ -36,6 +37,22 @@ class AdvertsValidation implements ValidationInterface
             'status' => ['required', 'string', Rule::in(['active', 'inactive', 'sold'])],
             'description' => ['nullable', 'string'],
             'properties' => ['nullable', 'array'],
+            'existing_slider_images' => ['nullable', 'array'],
+            'existing_slider_images.*' => ['required', 'integer', 'exists:files,id'],
+            'slider_images' => ['nullable', 'array'],
+            'slider_images.*' => [
+                'required',
+                'string',
+                'regex:/^temp\/sliders\/.+$/',
+                function ($attribute, $value, $fail) {
+                    if (Storage::disk('local')->exists($value)) {
+                        $fileSizeInMb = Storage::disk('local')->size($value) / 1024 / 1024;
+                        if ($fileSizeInMb > 5) {
+                            $fail('Размер изображения слайдера не должен превышать 5 МБ.');
+                        }
+                    }
+                },
+            ],
         ];
 
         if (! empty($data['ads_category_id']) && is_numeric($data['ads_category_id'])) {
@@ -79,6 +96,7 @@ class AdvertsValidation implements ValidationInterface
             'status.required' => 'Выберите статус объявления.',
             'status.in' => 'Недопустимый статус объявления.',
             'properties.array' => 'Характеристики должны быть переданы массивом.',
+            'slider_images.*.regex' => 'Некорректный путь временного файла слайдера.',
         ];
     }
 }

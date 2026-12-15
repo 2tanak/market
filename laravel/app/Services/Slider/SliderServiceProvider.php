@@ -9,9 +9,12 @@ class SliderServiceProvider extends ServiceProvider
 {
 	
 	protected $listen = [
-    \Modules\Blog\Events\ArticleSaving::class => [
-        \App\Services\Slider\SliderListener::class
-    ]
+        \Modules\Blog\Events\ArticleSaving::class => [
+            \App\Services\Slider\SliderListener::class,
+        ],
+        \Modules\Adverts\Events\ListingSaving::class => [
+            \App\Services\Slider\SliderListener::class,
+        ],
     ];
 	
 	

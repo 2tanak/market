@@ -94,10 +94,11 @@
                         @php
                             $firstImage = $images->first();
                             $mainPath = $firstImage->large_path ?: $firstImage->medium_path ?: $firstImage->original_path;
+                            $mainUrl = $mainPath ? \Illuminate\Support\Facades\Storage::disk($firstImage->disk ?: 'public')->url($mainPath) : '';
                         @endphp
 
                         <div class="advert-gallery__main">
-                            <img src="{{ $mainPath }}" alt="{{ $firstImage->description ?: $listing->title }}">
+                            <img src="{{ $mainUrl }}" alt="{{ $firstImage->description ?: $listing->title }}">
                         </div>
 
                         @if ($images->count() > 1)
@@ -106,9 +107,12 @@
                                     @php
                                         $thumbPath = $image->small_path ?: $image->medium_path ?: $image->original_path;
                                         $fullPath = $image->large_path ?: $image->original_path;
+                                        $imageDisk = \Illuminate\Support\Facades\Storage::disk($image->disk ?: 'public');
+                                        $thumbUrl = $thumbPath ? $imageDisk->url($thumbPath) : '';
+                                        $fullUrl = $fullPath ? $imageDisk->url($fullPath) : '';
                                     @endphp
-                                    <a href="{{ $fullPath }}" target="_blank" rel="noopener" class="advert-gallery__thumb">
-                                        <img src="{{ $thumbPath }}" alt="{{ $image->description ?: $listing->title }}">
+                                    <a href="{{ $fullUrl }}" target="_blank" rel="noopener" class="advert-gallery__thumb">
+                                        <img src="{{ $thumbUrl }}" alt="{{ $image->description ?: $listing->title }}">
                                     </a>
                                 @endforeach
                             </div>

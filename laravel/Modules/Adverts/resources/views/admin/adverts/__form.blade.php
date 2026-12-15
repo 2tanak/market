@@ -99,4 +99,6 @@
         'value' => old('description', $model->description),
         'id' => 'editor',
     ])
+
+    @include('admin::components.slider', ['model' => $model])
 </div>

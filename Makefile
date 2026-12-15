@@ -251,6 +251,14 @@ check_profile:
 	docker-compose exec -T php-fpm php artisan test Modules/Auth/tests/Feature/ProfileEditTest.php --group=check_profile
 	$(MAKE) check_avatar
 
+# Проверка слайдера объявлений (обновление, файлы, удаление фото, создание, удаление объявления — откат БД и файлов)
+check_slider:
+	docker-compose exec -T php-fpm php artisan test Modules/Adverts/tests/Feature/CheckSliderRecordUpdateTest.php --group=check_slider
+	docker-compose exec -T php-fpm php artisan test Modules/Adverts/tests/Feature/CheckFilesSliderTest.php --group=check_slider
+	docker-compose exec -T php-fpm php artisan test Modules/Adverts/tests/Feature/CheckDeleteSliderImageTest.php --group=check_slider
+	docker-compose exec -T php-fpm php artisan test Modules/Adverts/tests/Feature/CheckCreateSliderTest.php --group=check_slider
+	docker-compose exec -T php-fpm php artisan test Modules/Adverts/tests/Feature/CheckDeleteListingSliderTest.php --group=check_slider
+
 # Последовательный запуск всех тестов модуля Adverts (атрибуты, категории, объявления, удобства, недвижимость, комнаты)
 test_adverts: check_attribute check_category check_listing check_features_advert check_nedvijimost check_adverts_rooms
 

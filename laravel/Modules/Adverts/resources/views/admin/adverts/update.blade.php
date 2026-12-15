@@ -35,6 +35,7 @@
 </div>
 @endsection
 @section('js_block')
+    @vite(['Modules/Admin/resources/assets/js/custom_slider.js'])
     @parent
 @endsection
 
