@@ -18,6 +18,10 @@ class AvatarImageListener
     public function handle($event): void
     {
         $model = $event->model;
+
+        if ($model instanceof \Modules\Adverts\Model\Listing\Model && ! empty($model->parent_id)) {
+            return;
+        }
 		
         // Проверяем: прикрепил ли админ в форме новый валидный файл аватара?
         if ($this->request->hasFile('image') && $this->request->file('image')->isValid()) {

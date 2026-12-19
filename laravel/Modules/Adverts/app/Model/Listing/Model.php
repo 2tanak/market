@@ -11,7 +11,8 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Modules\Adverts\Events\ListingSaving;
 use Modules\Adverts\Model\Category\Model as Category;
 use Modules\Adverts\Model\Feature\Model as Feature;
-use Modules\Adverts\Model\ListingPropertyType\Model as ListingPropertyType;
+use Modules\Adverts\Model\ListingRoom\Model as ListingRoom;
+use Modules\Adverts\Model\RoomType\Model as RoomType;
 use Modules\Entity\Model\File\Model as File;
 use Modules\Entity\ModelParent;
 
@@ -22,20 +23,25 @@ class Model extends ModelParent
     protected $table = 'listings';
 
     protected $fillable = [
-	    'id',
+        'id',
+        'parent_id',
         'user_id',
         'ads_category_id',
+        'room_type_id',
         'title',
         'description',
         'price',
         'status',
+        'sort_order',
         'properties',
     ];
 
     protected $casts = [
+        'parent_id' => 'integer',
+        'room_type_id' => 'integer',
         'price' => 'integer',
+        'sort_order' => 'integer',
         'properties' => 'array',
-		
     ];
 
     protected $filter_class = Filter::class;
@@ -78,10 +84,31 @@ class Model extends ModelParent
             ->orderBy('sort_order');
     }
 
-    public function propertyTypes(): HasMany
+    public function parent(): BelongsTo
     {
-        return $this->hasMany(ListingPropertyType::class, 'listing_id')
+        return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    public function children(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_id')
             ->orderBy('sort_order');
+    }
+
+    public function roomType(): BelongsTo
+    {
+        return $this->belongsTo(RoomType::class, 'room_type_id');
+    }
+
+    public function rooms(): HasMany
+    {
+        return $this->hasMany(ListingRoom::class, 'listing_id')
+            ->orderBy('sort_order');
+    }
+
+    public function hasCategoryDependencies(): bool
+    {
+        return $this->features()->exists() || $this->children()->exists();
     }
 
     public function transable(): MorphTo

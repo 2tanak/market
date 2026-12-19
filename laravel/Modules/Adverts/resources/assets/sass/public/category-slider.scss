@@ -1,0 +1,147 @@
+/* Стили мини-слайдеров дочерних объявлений (Swiper) внутри окна фото */
+
+.listing-mini-sliders {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.listing-mini-card {
+  position: relative;
+  flex: 0 0 112px;
+  width: 112px;
+  height: 78px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  background: #1f2937;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  scroll-snap-align: start;
+}
+
+.listing-mini-card__title {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  padding: 2px 5px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #fff;
+  background: linear-gradient(to bottom, rgba(15, 23, 42, 0.72), transparent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.listing-mini-swiper {
+  width: 100%;
+  height: 100%;
+
+  .swiper-slide {
+    width: 100%;
+    height: 100%;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      user-select: none;
+    }
+  }
+}
+
+/* Стрелки по бокам мини-окошка */
+.listing-mini-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.62);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  line-height: 1;
+  padding: 0;
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s ease, opacity 0.15s ease;
+
+  &:hover {
+    background: rgba(15, 23, 42, 0.9);
+  }
+
+  &.swiper-button-disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+}
+
+.listing-mini-prev {
+  left: 3px;
+}
+
+.listing-mini-next {
+  right: 3px;
+}
+
+/* Точки снизу мини-окошка */
+.listing-mini-pagination {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 3px;
+  z-index: 5;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  pointer-events: auto;
+
+  .swiper-pagination-bullet {
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.55);
+    opacity: 1;
+    cursor: pointer;
+    transition: width 0.15s ease, background 0.15s ease;
+    margin: 0 !important;
+  }
+
+  .swiper-pagination-bullet-active {
+    width: 10px;
+    background: #ffffff;
+  }
+}
+
+@media (max-width: 768px) {
+  .listing-mini-card {
+    flex: 0 0 104px;
+    width: 104px;
+    height: 74px;
+  }
+}

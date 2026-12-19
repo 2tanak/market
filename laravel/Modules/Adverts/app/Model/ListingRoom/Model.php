@@ -4,7 +4,7 @@ namespace Modules\Adverts\Model\ListingRoom;
 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
-use Modules\Adverts\Model\ListingPropertyType\Model as ListingPropertyType;
+use Modules\Adverts\Model\Listing\Model as Listing;
 use Modules\Entity\Model\File\Model as File;
 use Modules\Entity\ModelParent;
 
@@ -13,7 +13,7 @@ class Model extends ModelParent
     protected $table = 'listing_rooms';
 
     protected $fillable = [
-        'listing_property_type_id',
+        'listing_id',
         'name',
         'description',
         'num',
@@ -29,9 +29,9 @@ class Model extends ModelParent
         'sort_order' => 'integer',
     ];
 
-    public function propertyType(): BelongsTo
+    public function listing(): BelongsTo
     {
-        return $this->belongsTo(ListingPropertyType::class, 'listing_property_type_id');
+        return $this->belongsTo(Listing::class, 'listing_id');
     }
 
     public function files(): MorphMany

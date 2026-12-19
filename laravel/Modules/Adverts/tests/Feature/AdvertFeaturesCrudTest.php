@@ -110,7 +110,6 @@ class AdvertFeaturesCrudTest extends TestCase
                     'status' => 'active',
                     'description' => 'Тестовое объявление с удобствами',
                     'properties' => [
-                        'rooms' => '2',
                         'city' => 'Алматы',
                     ],
                     'features' => [$feature1->id, $feature2->id],

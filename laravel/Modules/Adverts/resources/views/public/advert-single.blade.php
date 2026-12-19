@@ -30,7 +30,7 @@
                 : collect();
         }
 
-        $propertyTypes = $listing->propertyTypes ?? collect();
+        $propertyTypes = $listing->children ?? collect();
 
         $reviewsList = $reviews ?? ($listing->reviews ?? collect());
         $reviewsCount = method_exists($reviewsList, 'total') ? $reviewsList->total() : $reviewsList->count();
@@ -195,16 +195,16 @@
                                     <div class="advert-rooms__type-header">
                                         <div class="advert-rooms__type-info">
                                             <h3 class="advert-rooms__type-title">
-                                                {{ $propertyType->roomType?->name ?? 'Тип размещения' }}
+                                                {{ $propertyType->title ?: ($propertyType->roomType?->name ?? 'Тип размещения') }}
                                             </h3>
                                             <div class="advert-rooms__meta">
-                                                @if ($propertyType->num)
-                                                    <span>Количество: {{ $propertyType->num }}</span>
-                                                @endif
-                                                @if ($propertyType->persons)
-                                                    <span>До {{ $propertyType->persons }} чел.</span>
+                                                @if ($propertyType->roomType?->name && $propertyType->title !== $propertyType->roomType->name)
+                                                    <span>{{ $propertyType->roomType->name }}</span>
                                                 @endif
                                             </div>
+                                            @if (!empty($propertyType->description))
+                                                <div class="advert-rooms__item-desc">{{ strip_tags($propertyType->description) }}</div>
+                                            @endif
                                         </div>
 
                                         @if ($propertyType->price !== null)

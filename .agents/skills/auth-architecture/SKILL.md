@@ -16,7 +16,10 @@ description: Карта файлов, ролей, прав Spatie, полити�
 | `UserController` | `laravel/Modules/Auth/app/Http/Controllers/UserController.php` | Админский CRUD пользователей (`MainCrudMethod`, `UserUpdateAction`, `DeleteAction`) |
 | `RolesController` | `laravel/Modules/Auth/app/Http/Controllers/RolesController.php` | Админский CRUD ролей |
 | `PermissionsController` | `laravel/Modules/Auth/app/Http/Controllers/PermissionsController.php` | Админский CRUD прав |
-| `AuthController` | `laravel/Modules/Auth/app/Http/Controllers/AuthController.php` | Вход, регистрация, выход |
+| `AuthController` | `laravel/Modules/Auth/app/Http/Controllers/AuthController.php` | Вход, регистрация, выход (web) |
+| `Api\AuthController` | `laravel/Modules/Auth/app/Http/Controllers/Api/AuthController.php` | API-вход (`login` → JSON `{ user, token }` / `401` / `422`), `logout`, `register` |
+| `AuthRequest` | `laravel/Modules/Auth/app/Http/Requests/AuthRequest.php` | Валидация входа (`email`, `password` min:8, сообщения на русском; при `api/*` отдаёт JSON 422 `{ message, errors }`) |
+| `Auth api routes` | `laravel/Modules/Auth/routes/api.php` | `POST /api/login` (`api.login`), `GET /api/user`, `POST /api/verify-token` (`auth:sanctum`) |
 | `UserPolicy` | `laravel/Modules/Auth/app/Policies/UserPolicy.php` | Политика пользователей и профиля (`list`, `view`, `create`, `update`, `delete`, `viewProfile`, `updateProfile`) |
 | `RolePolicy` | `laravel/Modules/Auth/app/Policies/RolePolicy.php` | Политика ролей |
 | `PermissionPolicy` | `laravel/Modules/Auth/app/Policies/PermissionPolicy.php` | Политика прав |
@@ -48,3 +51,9 @@ description: Карта файлов, ролей, прав Spatie, полити�
 - `Backend (ProfileController → UserSaving → AvatarImageListener → AvatarService):` `Gate::authorize('updateProfile', $user)` → валидация `image` (`required|image|mimes:jpeg,png,jpg,webp|min:5|max:5120`) → `$user->save()` → событие `saved` (`UserSaving`) → `AvatarService::save($user)` удаляет старый файл с `description = 'avatar'` и сохраняет новый в `storage/app/public/uploads/YYYY/MM/avatar` + запись в `files` (`fileable_type = User::class`, `description = 'avatar'`)
 - `Удаление при удалении юзера:` `DELETE /user/{user}` → `Modules\Entity\Actions\Base\DeleteAction` → `$model->files()->delete()` + `DeleteFilesJob::dispatch($filesByDisk)` (воркер `laravel-worker`)
 - `Тесты:` `make check_avatar` → `Modules/Auth/tests/Feature/ProfileAvatarTest.php`
+
+### 3. API-вход для мобильного клиента / React Native (`check_api_auth` / `check_api_login`)
+- `Route (Modules/Auth/routes/api.php):` `POST /api/login` (`api.login`, публичный, без `auth:sanctum`) → `Modules\Auth\Http\Controllers\Api\AuthController@login`
+- `Валидация (AuthRequest):` `email` (`required|email`) и `password` (`required|string|min:8`), без `device_name`. При ошибке валидации `bootstrap/app.php` (`shouldRenderJsonWhen api/*`) отдаёт `422` JSON `{ message, errors: { email: [...], password: [...] } }`
+- `Backend (Api\AuthController@login → TokenService):` проверяет `User::where('email', ...)` + `Hash::check`; при ошибке — `401` `{ message: 'Unauthorized' }`; при успехе — `TokenService::verify_token($user)` (если `$request->hasSession()` — также `Auth::login`, `session()->regenerate()` и `session(['api_token' => $token])`), возвращает `200` `{ user, token }`
+- `Тесты:` `make check_api_auth` → `make check_api_login` → `Modules/Auth/tests/Feature/ApiLoginTest.php`

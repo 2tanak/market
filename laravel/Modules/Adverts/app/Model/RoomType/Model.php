@@ -3,7 +3,7 @@
 namespace Modules\Adverts\Model\RoomType;
 
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Modules\Adverts\Model\ListingPropertyType\Model as ListingPropertyType;
+use Modules\Adverts\Model\Listing\Model as Listing;
 use Modules\Entity\ModelParent;
 
 class Model extends ModelParent
@@ -20,9 +20,9 @@ class Model extends ModelParent
         'sort_order' => 'integer',
     ];
 
-    public function propertyTypes(): HasMany
+    public function listings(): HasMany
     {
-        return $this->hasMany(ListingPropertyType::class, 'room_type_id')
+        return $this->hasMany(Listing::class, 'room_type_id')
             ->orderBy('sort_order');
     }
 

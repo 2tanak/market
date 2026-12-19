@@ -12,6 +12,18 @@ class RoomTypesSeeder extends Seeder
 {
     public function run(): void
     {
+        // Отвязываем от категории «Недвижимость» (id = 3) атрибуты, которые больше не используются
+        $detachedAttrIds = DB::table('attributes')
+            ->whereIn('slug', ['rooms', 'property_type', 'building_type'])
+            ->pluck('id');
+
+        if ($detachedAttrIds->isNotEmpty()) {
+            DB::table('attribute_category')
+                ->where('ads_category_id', 3)
+                ->whereIn('attribute_id', $detachedAttrIds)
+                ->delete();
+        }
+
         $typeNames = [
             'Дом',
             'Коттедж',
@@ -44,8 +56,8 @@ class RoomTypesSeeder extends Seeder
             [
                 [
                     'type' => 'Дом',
-                    'num' => 1,
-                    'persons' => 6,
+                    'title' => 'Семейный дом с садом',
+                    'description' => 'Уютный отдельный дом для компании до 6 человек с собственной террасой.',
                     'price' => 25000,
                     'rooms' => [
                         ['name' => 'Спальня 1', 'description' => 'Двуспальная кровать, вид на сад', 'num' => 1, 'persons' => 2, 'price' => 10000],
@@ -57,8 +69,8 @@ class RoomTypesSeeder extends Seeder
             [
                 [
                     'type' => 'Коттедж',
-                    'num' => 1,
-                    'persons' => 8,
+                    'title' => 'Двухэтажный коттедж',
+                    'description' => 'Просторный коттедж с мастер-спальней и гостевыми комнатами на втором этаже.',
                     'price' => 35000,
                     'rooms' => [
                         ['name' => 'Мастер-спальня', 'description' => 'Кровать King-size и собственный санузел', 'num' => 1, 'persons' => 2, 'price' => 15000],
@@ -69,8 +81,8 @@ class RoomTypesSeeder extends Seeder
             [
                 [
                     'type' => 'Номер Стандарт',
-                    'num' => 3,
-                    'persons' => 2,
+                    'title' => 'Номер Стандарт',
+                    'description' => 'Комфортный двухместный номер со всеми базовыми удобствами.',
                     'price' => 8000,
                     'rooms' => [
                         ['name' => 'Двухместная спальня', 'description' => 'Стандартный двухместный номер', 'num' => 1, 'persons' => 2, 'price' => 8000],
@@ -78,8 +90,8 @@ class RoomTypesSeeder extends Seeder
                 ],
                 [
                     'type' => 'Номер Люкс',
-                    'num' => 1,
-                    'persons' => 4,
+                    'title' => 'Номер Люкс с гостиной',
+                    'description' => 'Двухкомнатный люкс с панорамным окном и зоной отдыха.',
                     'price' => 16000,
                     'rooms' => [
                         ['name' => 'Спальня King-Size', 'description' => 'Просторная спальня с панорамным окном', 'num' => 1, 'persons' => 2, 'price' => 10000],
@@ -90,8 +102,8 @@ class RoomTypesSeeder extends Seeder
             [
                 [
                     'type' => 'Апартаменты',
-                    'num' => 1,
-                    'persons' => 4,
+                    'title' => 'Апартаменты с кухней',
+                    'description' => 'Светлые апартаменты с изолированной спальней и кухней-гостиной.',
                     'price' => 18000,
                     'rooms' => [
                         ['name' => 'Спальня', 'description' => 'Изолированная спальня с двуспальной кроватью', 'num' => 1, 'persons' => 2, 'price' => 11000],
@@ -102,7 +114,8 @@ class RoomTypesSeeder extends Seeder
         ];
 
         $listings = Listing::where('ads_category_id', 3)
-            ->whereDoesntHave('propertyTypes')
+            ->whereNull('parent_id')
+            ->whereDoesntHave('children')
             ->orderBy('id')
             ->get();
 
@@ -116,16 +129,19 @@ class RoomTypesSeeder extends Seeder
                         continue;
                     }
 
-                    $propertyType = $listing->propertyTypes()->create([
+                    $child = $listing->children()->create([
+                        'user_id' => $listing->user_id,
+                        'ads_category_id' => $listing->ads_category_id,
                         'room_type_id' => $roomType->id,
-                        'num' => $typeData['num'],
-                        'persons' => $typeData['persons'],
+                        'title' => $typeData['title'],
+                        'description' => $typeData['description'],
                         'price' => $typeData['price'],
+                        'status' => $listing->status ?: 'active',
                         'sort_order' => $typeOrder + 1,
                     ]);
 
                     foreach ($typeData['rooms'] as $roomOrder => $roomData) {
-                        $propertyType->rooms()->create([
+                        $child->rooms()->create([
                             'name' => $roomData['name'],
                             'description' => $roomData['description'] ?? null,
                             'num' => $roomData['num'],

@@ -16,7 +16,6 @@ class Model extends ModelParent
     public const DEFAULT_SLUGS = [
         'year' => 'Год',
         'release_form' => 'Форма выпуска',
-		'rooms' => 'Количество комнат',
 		'storage' => 'Объем памяти',
         'model' => 'Модель',
 		'brand'=> 'Бренд / Марка',
@@ -26,8 +25,6 @@ class Model extends ModelParent
 		'volume'=> 'Объём в мл',
 		'gender'=> 'мужчина/женщина',
 		'deal_type'=> 'Тип сделки (Продажа / Аренда)',
-		'property_type'=> 'Тип недвижимости (Квартира / Дом /',
-		'area²'=> 'Площадь в м²',
 		'floor'=> 'Этаж',
 		
     ];

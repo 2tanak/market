@@ -13,6 +13,7 @@ return [
         'select_category' => '-- Select category --',
         'loading_attributes' => 'Loading attributes...',
         'properties_errors_title' => 'Please fix errors in attributes:',
+        'category_change_forbidden' => 'Cannot change the Real Estate category while the listing has attached features or child listings.',
     ],
     'categories' => [
         'name' => 'Name',

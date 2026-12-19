@@ -15,15 +15,13 @@ INSERT INTO `attributes` (`id`, `name`, `slug`, `type`, `options`, `created_at`,
 (27, 'Город', 'city', 'select', '["Астана","Алматы","Шымкент","Караганда","Актобе"]', NOW(), NOW());
 
 -- Шаг 3: Связываем атрибуты с категорией "Недвижимость" (ads_category_id = 3)
+-- (rooms=19, property_type=21 и building_type=25 не привязываем)
 INSERT INTO `attribute_category` (`id`, `ads_category_id`, `attribute_id`) VALUES
 (22, 3, 1),
-(23, 3, 19),
 (24, 3, 20),
-(25, 3, 21),
 (26, 3, 22),
 (27, 3, 23),
 (28, 3, 24),
-(29, 3, 25),
 (30, 3, 26),
 (31, 3, 27);
 

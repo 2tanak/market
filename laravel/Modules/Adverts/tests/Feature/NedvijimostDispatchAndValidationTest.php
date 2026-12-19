@@ -10,7 +10,6 @@ use Modules\Adverts\Http\Controllers\Admin\Extends\Controllers\NedvijimostContro
 use Modules\Adverts\Model\Feature\Model as Feature;
 use Modules\Adverts\Model\FeatureCategory\Model as FeatureCategory;
 use Modules\Adverts\Model\Listing\Model as Listing;
-use Modules\Adverts\Model\ListingPropertyType\Model as ListingPropertyType;
 use Modules\Adverts\Model\RoomType\Model as RoomType;
 use Modules\Auth\Model\Users\Model as User;
 use Modules\Chat\Tests\Support\ChatTestSnapshot;
@@ -35,20 +34,17 @@ class NedvijimostDispatchAndValidationTest extends TestCase
         $maxFeatureListingId = (int) DB::table('feature_listing')->max('id');
         $maxFeatureId = (int) DB::table('features')->max('id');
         $maxFeatureCatId = (int) DB::table('feature_categories')->max('id');
-        $maxPropertyTypeId = (int) DB::table('listing_property_types')->max('id');
         $maxRoomTypeId = (int) DB::table('room_types')->max('id');
 
         try {
             $callback($this->getAdminUser());
         } finally {
-            DB::table('listing_property_types')->where('id', '>', $maxPropertyTypeId)->delete();
             DB::table('feature_listing')->where('id', '>', $maxFeatureListingId)->delete();
             DB::table('listings')->where('id', '>', $maxListingId)->delete();
             DB::table('features')->where('id', '>', $maxFeatureId)->delete();
             DB::table('feature_categories')->where('id', '>', $maxFeatureCatId)->delete();
             DB::table('room_types')->where('id', '>', $maxRoomTypeId)->delete();
 
-            DB::statement('ALTER TABLE listing_property_types AUTO_INCREMENT = ' . ($maxPropertyTypeId + 1));
             DB::statement('ALTER TABLE feature_listing AUTO_INCREMENT = ' . ($maxFeatureListingId + 1));
             DB::statement('ALTER TABLE listings AUTO_INCREMENT = ' . ($maxListingId + 1));
             DB::statement('ALTER TABLE features AUTO_INCREMENT = ' . ($maxFeatureId + 1));
@@ -179,14 +175,16 @@ class NedvijimostDispatchAndValidationTest extends TestCase
 
             $this->assertSame(3, (int) $listing->fresh()->ads_category_id);
 
-            // Случай 2: убрали features, но есть привязка к propertyTypes → валидация блокирует смену категории
+            // Случай 2: убрали features, но есть дочернее объявление → диспетчер блокирует смену категории
             $listing->features()->detach();
-            ListingPropertyType::create([
-                'listing_id' => $listing->id,
+            $listing->children()->create([
+                'user_id' => $user->id,
+                'ads_category_id' => 3,
                 'room_type_id' => $roomType->id,
-                'num' => 1,
-                'persons' => 2,
+                'title' => 'Дочерний дом ' . uniqid(),
+                'description' => 'Описание дочернего дома',
                 'price' => 15000,
+                'status' => 'active',
                 'sort_order' => 0,
             ]);
 
@@ -223,18 +221,20 @@ class NedvijimostDispatchAndValidationTest extends TestCase
             ]);
 
             $listing->features()->sync([$feature->id]);
-            ListingPropertyType::create([
-                'listing_id' => $listing->id,
+            $listing->children()->create([
+                'user_id' => $user->id,
+                'ads_category_id' => 3,
                 'room_type_id' => $roomType->id,
-                'num' => 1,
-                'persons' => 2,
+                'title' => 'Дочерний дом ' . uniqid(),
+                'description' => 'Описание дочернего дома',
                 'price' => 15000,
+                'status' => 'active',
                 'sort_order' => 0,
             ]);
 
-            // Удаляем все привязки features и propertyTypes
+            // Удаляем все привязки features и дочерние объявления
             $listing->features()->detach();
-            $listing->propertyTypes()->delete();
+            $listing->children()->delete();
 
             // После удаления привязок смена категории 3 -> 1 проходит валидацию
             $this->actingAs($user)

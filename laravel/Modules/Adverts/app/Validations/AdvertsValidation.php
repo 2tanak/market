@@ -6,7 +6,6 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Modules\Admin\Validations\ValidationInterface;
 use Modules\Adverts\Model\Category\Model as Category;
-use Modules\Adverts\Model\Listing\Model as Listing;
 
 class AdvertsValidation implements ValidationInterface
 {
@@ -14,28 +13,11 @@ class AdvertsValidation implements ValidationInterface
     {
         $rules = [
             'title' => ['required', 'string', 'max:255'],
-            'ads_category_id' => [
-                'required',
-                'integer',
-                'exists:ads_categories,id',
-                function ($attribute, $value, $fail) use ($id) {
-                    if (! $id || (int) $value === 3) {
-                        return;
-                    }
-
-                    $listing = Listing::find($id);
-                    if (
-                        $listing
-                        && (int) $listing->ads_category_id === 3
-                        && ($listing->features()->exists() || $listing->propertyTypes()->exists())
-                    ) {
-                        $fail('Нельзя сменить категорию «Недвижимость», пока у объявления есть привязанные удобства или типы размещения.');
-                    }
-                },
-            ],
+            'ads_category_id' => ['required', 'integer', 'exists:ads_categories,id'],
             'price' => ['required', 'numeric', 'min:0'],
             'status' => ['required', 'string', Rule::in(['active', 'inactive', 'sold'])],
             'description' => ['nullable', 'string'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'min:5', 'max:5120'],
             'properties' => ['nullable', 'array'],
             'existing_slider_images' => ['nullable', 'array'],
             'existing_slider_images.*' => ['required', 'integer', 'exists:files,id'],
@@ -96,6 +78,10 @@ class AdvertsValidation implements ValidationInterface
             'status.required' => 'Выберите статус объявления.',
             'status.in' => 'Недопустимый статус объявления.',
             'properties.array' => 'Характеристики должны быть переданы массивом.',
+            'image.image' => 'Файл главной картинки должен быть изображением.',
+            'image.mimes' => 'Допустимые форматы главной картинки: jpeg, png, jpg, webp.',
+            'image.min' => 'Размер главной картинки слишком мал.',
+            'image.max' => 'Главная картинка не должна превышать 5 МБ.',
             'slider_images.*.regex' => 'Некорректный путь временного файла слайдера.',
         ];
     }

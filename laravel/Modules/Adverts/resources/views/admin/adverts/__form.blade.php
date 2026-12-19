@@ -100,5 +100,7 @@
         'id' => 'editor',
     ])
 
+    @include('admin::components.image', ['model' => $model])
+
     @include('admin::components.slider', ['model' => $model])
 </div>

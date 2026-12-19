@@ -20,6 +20,8 @@ Route::group(['middleware' => ['auth.admin']], function () {
 
         // Специализированные маршруты по категориям объявлений
         Route::group([], function () {
+            Route::delete('nedvijimost/rooms/{room}', [NedvijimostController::class, 'destroyRoom'])
+                ->name('nedvijimost.rooms.destroy');
             Route::resource('nedvijimost', NedvijimostController::class);
         });
 

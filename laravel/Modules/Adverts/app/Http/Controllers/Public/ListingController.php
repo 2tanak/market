@@ -17,8 +17,9 @@ class ListingController extends Controller
             'user',
             'files',
             'features.category',
-            'propertyTypes.roomType',
-            'propertyTypes.rooms',
+            'children.roomType',
+            'children.rooms',
+            'children.files',
         ]);
 
         $groupedFeatures = $listing->features

@@ -14,6 +14,11 @@ class CategoryController extends Controller
     {
         $items = Listing::filter($request)
             ->where('ads_category_id', $cat->id)
+            ->whereNull('parent_id')
+            ->with([
+                'files' => fn ($q) => $q->where('description', 'avatar'),
+                'children.files' => fn ($q) => $q->where('description', 'slider'),
+            ])
             ->latest()
             ->paginate(20)
             ->withQueryString();

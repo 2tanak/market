@@ -18,6 +18,19 @@ class AdvertCategoryDispatch
     {
         $route = $request->route();
         $advert = $route?->parameter('advert');
+
+        if (
+            $advert
+            && $request->filled('ads_category_id')
+            && (int) $advert->ads_category_id === 3
+            && (int) $request->input('ads_category_id') !== 3
+            && $advert->hasCategoryDependencies()
+        ) {
+            return redirect()->back()
+                ->withErrors(['ads_category_id' => trans('adverts::form.adverts.category_change_forbidden')])
+                ->withInput();
+        }
+
         $categoryId = (int) ($request->input('ads_category_id') ?: $advert?->ads_category_id);
         $controller = self::CONTROLLERS[$categoryId] ?? AdvertsController::class;
 

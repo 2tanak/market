@@ -3,10 +3,10 @@
 namespace Modules\Auth\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\RedirectResponse;
+use Exception;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Modules\Auth\Http\Requests\AuthRequest;
 use Modules\Auth\Model\Users\Model as User;
 use Modules\Auth\Services\TokenService;
@@ -35,39 +35,32 @@ class AuthController extends Controller
      */
     public function login(AuthRequest $request, TokenService $tokenService)
     {
-
-        $data = $request->validated();
-        // return response()->json(['data'=>'fffffffff']);
-        if ($request->has('device_name')) {
-            $extra = $request->validate([
-                'device_name' => 'required|string|max:255',
-            ]);
-
-            // 3. Склеиваем два массива (основной + доп. поле)
-            $data = array_merge($data, $extra);
-        }
+        $credentials = $request->validated();
 
         try {
-            if (Auth::attempt(['email' => $request->email, 'password' => $request->password])) {
-                $request->session()->regenerate();
-                $user = $request->user();
-                $token = $tokenService->verify_token($user, $request->device_name ?? 'web-access');
-                session(['api_token' => $token]);
+            $user = User::where('email', $credentials['email'])->first();
 
-                return response()->json([
-                    'user' => $user,
-                    'token' => $token,
-                ]);
-
+            if (! $user || ! Hash::check($credentials['password'], $user->password)) {
+                return response()->json(['message' => 'Unauthorized'], 401);
             }
 
-            return response()->json(['message' => 'Unauthorized'], 401);
+            $token = $tokenService->verify_token($user);
+
+            if ($request->hasSession()) {
+                Auth::login($user);
+                $request->session()->regenerate();
+                session(['api_token' => $token]);
+            }
+
+            return response()->json([
+                'user' => $user,
+                'token' => $token,
+            ]);
         } catch (Exception $e) {
             return response()->json([
-                'error' => $e,
-            ], 401);
+                'error' => $e->getMessage(),
+            ], 500);
         }
-
     }
 
     public function logout(Request $request)

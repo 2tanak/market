@@ -24,28 +24,30 @@ class UpdateAction
     public function run()
     {
         DB::transaction(function () {
-            $validated = $this->validator->validated();
-
-            if (app()->getLocale() && app()->getLocale() != env('APP_LOCALE')) {
-                $this->model->relTrans()->updateOrCreate(
-                    [
-                        'lang' => $this->request->lang,
-                        'transable_id' => $this->model->id,
-                    ],
-                    $validated
-                );
-            } else {
-                $this->saveMain($validated);
-            }
+            $this->saveMain($this->validator->validated());
 
             $this->afterSave();
         });
     }
 
-    protected function saveMain(array $data)
+    protected function saveMain(array $data, ?Model $model = null): Model
     {
-        $this->model->fill($data);
-        $this->model->save();
+        $target = $model ?? $this->model;
+
+        if ($target->exists && app()->getLocale() && app()->getLocale() != env('APP_LOCALE')) {
+            $target->relTrans()->updateOrCreate(
+                [
+                    'lang' => $this->request->lang,
+                    'transable_id' => $target->id,
+                ],
+                $data
+            );
+        } else {
+            $target->fill($data);
+            $target->save();
+        }
+
+        return $target;
     }
 
     protected function afterSave(): void {}

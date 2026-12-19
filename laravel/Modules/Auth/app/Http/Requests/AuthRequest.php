@@ -53,6 +53,7 @@ class AuthRequest extends FormRequest
             'email.required' => 'поле email обязательно к заполнению',
             'email.unique' => 'такой email уже есть',
             'email.email' => 'Не правильный email',
+            'password.required' => 'поле пароль обязательно к заполнению',
             'password.min' => 'пароль не менее :min символов',
             'password.confirmed' => 'Пароли не совподают',
         ];

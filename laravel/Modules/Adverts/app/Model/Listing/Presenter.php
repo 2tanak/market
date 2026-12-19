@@ -3,6 +3,7 @@
 namespace Modules\Adverts\Model\Listing;
 
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Storage;
 use Modules\Adverts\Model\Category\Model as Category;
 use Modules\Adverts\Model\FeatureCategory\Model as FeatureCategory;
 use Modules\Adverts\Model\RoomType\Model as RoomType;
@@ -112,9 +113,12 @@ trait Presenter
             return [];
         }
 
-        return $this->propertyTypes()
-            ->with('rooms')
+        return $this->children()
+            ->with(['rooms', 'files' => fn ($q) => $q->where('description', 'slider')])
             ->get()
+            ->each(fn ($child) => $child->files->each(
+                fn ($file) => $file->setAttribute('url', Storage::disk($file->disk)->url($file->large_path))
+            ))
             ->toArray();
     }
 }

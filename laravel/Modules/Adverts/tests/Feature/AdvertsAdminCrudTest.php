@@ -107,7 +107,6 @@ class AdvertsAdminCrudTest extends TestCase
                 'status' => 'active',
                 'description' => 'Подробное тестовое описание объявления',
                 'properties' => [
-                    'rooms' => '3',
                     'year' => '2025',
                     'storage' => '256',
                     'model' => 'iPhone 16 Pro',
@@ -129,8 +128,7 @@ class AdvertsAdminCrudTest extends TestCase
             $this->assertSame('Подробное тестовое описание объявления', $created->description);
 
             // Проверка сохранённого JSON-поля properties (MySQL JSON хранит ключи в каноническом порядке)
-            $this->assertCount(5, $created->properties);
-            $this->assertSame(3, $created->properties['rooms']);
+            $this->assertCount(4, $created->properties);
             $this->assertSame(2025, $created->properties['year']);
             $this->assertSame(256, $created->properties['storage']);
             $this->assertSame('iPhone 16 Pro', $created->properties['model']);
@@ -138,11 +136,10 @@ class AdvertsAdminCrudTest extends TestCase
 
             // Проверка виртуальных колонок MySQL (VIRTUAL GENERATED)
             $row = DB::table('listings')
-                ->select('search_rooms', 'search_year', 'search_storage', 'search_model', 'search_release_form')
+                ->select('search_year', 'search_storage', 'search_model', 'search_release_form')
                 ->where('id', $created->id)
                 ->first();
 
-            $this->assertSame(3, (int) $row->search_rooms);
             $this->assertSame(2025, (int) $row->search_year);
             $this->assertSame(256, (int) $row->search_storage);
             $this->assertSame('iPhone 16 Pro', $row->search_model);
@@ -187,7 +184,6 @@ class AdvertsAdminCrudTest extends TestCase
                 'price' => 100000,
                 'status' => 'active',
                 'properties' => [
-                    'rooms' => 2,
                     'year' => 2022,
                     'storage' => 128,
                     'model' => 'Galaxy S22',
@@ -210,7 +206,6 @@ class AdvertsAdminCrudTest extends TestCase
                     'status' => 'sold',
                     'description' => 'Обновлённое описание товара',
                     'properties' => [
-                        'rooms' => '4',
                         'year' => '2026',
                         'storage' => '512',
                         'model' => 'Galaxy S26 Ultra',
@@ -226,8 +221,7 @@ class AdvertsAdminCrudTest extends TestCase
             $this->assertSame(189000, (int) $listing->price);
             $this->assertSame('sold', $listing->status);
             $this->assertSame('Обновлённое описание товара', $listing->description);
-            $this->assertCount(5, $listing->properties);
-            $this->assertSame(4, $listing->properties['rooms']);
+            $this->assertCount(4, $listing->properties);
             $this->assertSame(2026, $listing->properties['year']);
             $this->assertSame(512, $listing->properties['storage']);
             $this->assertSame('Galaxy S26 Ultra', $listing->properties['model']);
@@ -235,11 +229,10 @@ class AdvertsAdminCrudTest extends TestCase
 
             // Проверка обновления виртуальных колонок MySQL
             $row = DB::table('listings')
-                ->select('search_rooms', 'search_year', 'search_storage', 'search_model', 'search_release_form')
+                ->select('search_year', 'search_storage', 'search_model', 'search_release_form')
                 ->where('id', $listing->id)
                 ->first();
 
-            $this->assertSame(4, (int) $row->search_rooms);
             $this->assertSame(2026, (int) $row->search_year);
             $this->assertSame(512, (int) $row->search_storage);
             $this->assertSame('Galaxy S26 Ultra', $row->search_model);

@@ -1,5 +1,13 @@
 @extends('adverts::layouts.public')
 
+@section('css_block')
+    @parent
+    @vite([
+        'Modules/Adverts/resources/assets/sass/public/category-list.scss',
+        'Modules/Adverts/resources/assets/sass/public/category-slider.scss',
+    ])
+@endsection
+
 @section('content')
     <div class="catalog-header">
         <div class="catalog-title-wrap">
@@ -40,11 +48,59 @@
             @if ($items->count())
                 <ul class="listings-list">
                     @foreach ($items as $item)
+                        @php
+                            $avatar = $item->files->firstWhere('description', 'avatar');
+                            $avatarUrl = $avatar
+                                ? \Illuminate\Support\Facades\Storage::disk($avatar->disk ?: 'public')->url($avatar->large_path ?: $avatar->original_path)
+                                : null;
+                            $childrenWithSlides = $item->children->filter(
+                                fn ($child) => $child->files->isNotEmpty()
+                            );
+                        @endphp
                         <li class="listing-item">
-                            <a href="{{ route('advert', $item) }}" class="listing-thumb">
-                                {{-- Когда появятся фото, заменишь на <img src="..." alt=""> --}}
-                                <span>Нет фото</span>
-                            </a>
+                            <div class="listing-media {{ $childrenWithSlides->isNotEmpty() ? 'listing-media--with-children' : '' }}">
+                                <a href="{{ route('advert', $item) }}" class="listing-media__main">
+                                    @if ($avatarUrl)
+                                        <img src="{{ $avatarUrl }}" alt="{{ $item->title }}" loading="lazy">
+                                    @else
+                                        <span>Нет фото</span>
+                                    @endif
+                                </a>
+
+                                @if ($childrenWithSlides->isNotEmpty())
+                                    <div class="listing-mini-sliders">
+                                        @foreach ($childrenWithSlides as $child)
+                                            <div class="listing-mini-card">
+                                                @if (!empty($child->title))
+                                                    <div class="listing-mini-card__title" title="{{ $child->title }}">
+                                                        {{ $child->title }}
+                                                    </div>
+                                                @endif
+
+                                                <div class="swiper listing-mini-swiper js-child-mini-swiper">
+                                                    <div class="swiper-wrapper">
+                                                        @foreach ($child->files as $slide)
+                                                            @php
+                                                                $slideUrl = \Illuminate\Support\Facades\Storage::disk($slide->disk ?: 'public')
+                                                                    ->url($slide->small_path ?: $slide->original_path);
+                                                            @endphp
+                                                            <div class="swiper-slide">
+                                                                <img src="{{ $slideUrl }}" alt="{{ $child->title }}" loading="lazy">
+                                                            </div>
+                                                        @endforeach
+                                                    </div>
+                                                </div>
+
+                                                @if ($child->files->count() > 1)
+                                                    <button type="button" class="listing-mini-nav listing-mini-prev" aria-label="Предыдущее фото">&#8249;</button>
+                                                    <button type="button" class="listing-mini-nav listing-mini-next" aria-label="Следующее фото">&#8250;</button>
+                                                    <div class="listing-mini-pagination"></div>
+                                                @endif
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                @endif
+                            </div>
 
                             <div class="listing-body">
                                 <div class="listing-header">
@@ -89,4 +145,9 @@
             </div>
         </div>
     </div>
+@endsection
+
+@section('js_block')
+    @parent
+    @vite(['Modules/Adverts/resources/assets/js/public/category-slider.js'])
 @endsection
