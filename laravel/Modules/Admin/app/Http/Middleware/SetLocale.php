@@ -12,13 +12,20 @@ class SetLocale
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $lang = $request->get('lang');
+        $available = SysLang::getAr();
+        $lang = $request->get('lang') ?: $request->header('X-Locale');
+        $hasSession = $request->hasSession();
 
-        if ($lang && array_key_exists($lang, SysLang::getAr())) {
-            session(['locale' => $lang]);
+        if ($lang && array_key_exists($lang, $available)) {
+            if ($hasSession && $request->filled('lang')) {
+                $request->session()->put('locale', $lang);
+            }
+            $locale = $lang;
+        } elseif ($hasSession) {
+            $locale = $request->session()->get('locale', config('app.locale'));
+        } else {
+            $locale = config('app.locale');
         }
-
-        $locale = session('locale', config('app.locale'));
 
         app()->setLocale($locale);
         View::share('lang', $locale);

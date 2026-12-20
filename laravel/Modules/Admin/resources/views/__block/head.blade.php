@@ -10,6 +10,9 @@
    <meta name="description" content="{{ $description ?? '' }}">
    <meta name="keywords" content="{{ $keywords ?? '' }}">
    <meta name="author" content="{{ $author ?? '' }}">
+   <script>
+      window.appLocale = @json(app()->getLocale());
+   </script>
    @auth
       <script>
          window.apiToken = @json(session('api_token'));

@@ -2,7 +2,7 @@
 
 namespace Modules\Chat\Model\Chats;
 
-use Modules\Adverts\Model\Product\Model as Product;
+use Modules\Adverts\Model\Listing\Model as Listing;
 use Modules\Auth\Model\Users\Model as User;
 use Modules\Chat\Model\Messages\Model as Message;
 use Modules\Entity\Model\File\Model as File;
@@ -17,9 +17,14 @@ class Model extends ModelParent
 
     protected $fillable = ['listing_id', 'buyer_id', 'seller_id', 'created_at', 'updated_at'];
 
+    public function listing()
+    {
+        return $this->belongsTo(Listing::class, 'listing_id');
+    }
+
     public function product()
     {
-        return $this->belongsTo(Product::class, 'listing_id');
+        return $this->belongsTo(Listing::class, 'listing_id');
     }
 
     public function buyer()

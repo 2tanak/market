@@ -34,6 +34,7 @@ class UsersController extends Controller
             'buyer',
             'seller',
             'lastMessage',
+            'listing',
         ])
             ->where(function ($query) use ($myId) {
                 $query->where('buyer_id', $myId)
@@ -76,6 +77,7 @@ class UsersController extends Controller
             $lastMessage = $chat->lastMessage;
 
             $partner->listing_id = $chat->listing_id;
+            $partner->listing_title = $chat->listing?->title;
             $partner->unread_count_custom = (int) $chat->unread_count;
             $partner->current_chat_id = $chat->id;
             $partner->last_message_id = $lastMessage?->id;

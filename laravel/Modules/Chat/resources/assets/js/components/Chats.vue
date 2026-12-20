@@ -108,6 +108,9 @@ export default {
 
   methods: {
     getDisplayName(contact) {
+      if (contact.listing_title) {
+        return contact.listing_title;
+      }
       const fullName = [contact.first_name, contact.last_name].filter(Boolean).join(' ');
       return contact.name || fullName || contact.email || `User #${contact.id}`;
     },

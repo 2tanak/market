@@ -89,9 +89,32 @@ read-mark:
 	docker-compose exec -T php-fpm php artisan test Modules/Chat/tests/Feature/ReadMarkAssertAndCleanupTest.php || exit 1; \
 	exit $$NODE_STATUS
 
-# Проверка цепочки перехода с объявления в чат: валидация /api/users, GET /chat/{user_partner}?listing_id=..., первое и повторное сообщение /api/message (с откатом БД)
+# Группа проверки перехода с объявления в чат: контрактные тесты (AdvertChatFlowTest) + живая цепочка первого сообщения и очереди (advert_first_message)
 test_advert_chat:
 	docker-compose exec -T php-fpm php artisan test Modules/Chat/tests/Feature/AdvertChatFlowTest.php
+	$(MAKE) advert_first_message
+
+# Сквозная проверка первого сообщения с публичной страницы /advert/76 новому оффлайн-пользователю (которого нет в списке чатов) + очередь доставки и её ликвидация при выходе в сеть
+advert_first_message:
+# Тест 1. Клик «Сообщение» на /advert/76 -> открытие чата с новым юзером и listing_id -> отправка первого сообщения на сервер и запись в БД при оффлайне получателя
+	@docker-compose exec -T php-fpm php Modules/Chat/tests/Integration/prepare_advert_first_msg.php
+	@NODE_STATUS=0; \
+	docker-compose exec -T node npm run test -- Modules/Chat/tests/Integration/AdvertFirstMessageOfflineSave.spec.js || NODE_STATUS=$$?; \
+	docker-compose exec -T php-fpm php artisan test Modules/Chat/tests/Feature/AdvertFirstMessageAssertAndCleanupTest.php || exit 1; \
+	exit $$NODE_STATUS
+# Тест 2. При тех же условиях (первое сообщение с /advert/76 новому оффлайн-юзеру) автоматически запустилась очередь CheckMessageDelivery
+	@docker-compose exec -T php-fpm php Modules/Chat/tests/Integration/prepare_advert_first_msg.php
+	@NODE_STATUS=0; \
+	docker-compose exec -T node npm run test -- Modules/Chat/tests/Integration/AdvertFirstMessageQueueStarted.spec.js || NODE_STATUS=$$?; \
+	docker-compose exec -T php-fpm php artisan test Modules/Chat/tests/Feature/AdvertFirstMessageAssertAndCleanupTest.php || exit 1; \
+	exit $$NODE_STATUS
+# Тест 3. Очередь CheckMessageDelivery сама ликвидировалась (очищены jobs и Redis), когда созданный второй юзер попал в сеть
+	@docker-compose exec -T php-fpm php Modules/Chat/tests/Integration/prepare_advert_first_msg.php
+	@docker-compose exec -d -T php-fpm php Modules/Chat/tests/Integration/test7_job_accelerator.php
+	@NODE_STATUS=0; \
+	docker-compose exec -T node npm run test -- Modules/Chat/tests/Integration/AdvertFirstMessageQueueLiquidated.spec.js || NODE_STATUS=$$?; \
+	docker-compose exec -T php-fpm php artisan test Modules/Chat/tests/Feature/AdvertFirstMessageAssertAndCleanupTest.php || exit 1; \
+	exit $$NODE_STATUS
 
 # Проверка работоспособности сервисов (queue-worker, node server, vite)
 check_service:

@@ -87,6 +87,57 @@ export async function loadFakeReadMarkUsers(cmdRedis) {
     return JSON.parse(raw);
 }
 
+export async function loadAdvertFirstMsgContext(cmdRedis) {
+    const raw = await cmdRedis.get('laravel_database_advert_first_msg:context');
+    if (!raw) {
+        throw new Error('Не найден контекст теста в Redis (advert_first_msg:context)');
+    }
+    return JSON.parse(raw);
+}
+
+export async function loginUserWithCookies(email, password = '12345678') {
+    const csrfRes = await nodeHttp.get(`${API_URL}/login`, {
+        headers: { Referer: REFERER_URL },
+    });
+    const initCookies = csrfRes.headers['set-cookie'] || [];
+    const cookieMap = new Map();
+    for (const c of initCookies) {
+        const pair = c.split(';')[0];
+        const eqIdx = pair.indexOf('=');
+        if (eqIdx > 0) cookieMap.set(pair.slice(0, eqIdx), pair.slice(eqIdx + 1));
+    }
+
+    const initCookieHeader = [...cookieMap.entries()].map(([k, v]) => `${k}=${v}`).join('; ');
+    const xsrfToken = cookieMap.has('XSRF-TOKEN') ? decodeURIComponent(cookieMap.get('XSRF-TOKEN')) : '';
+
+    const response = await nodeHttp.post(
+        `${API_URL}/api/login`,
+        { email, password },
+        {
+            headers: {
+                Accept: 'application/json',
+                Referer: REFERER_URL,
+                Cookie: initCookieHeader,
+                'X-XSRF-TOKEN': xsrfToken,
+            },
+        }
+    );
+
+    const loginCookies = response.headers['set-cookie'] || [];
+    for (const c of loginCookies) {
+        const pair = c.split(';')[0];
+        const eqIdx = pair.indexOf('=');
+        if (eqIdx > 0) cookieMap.set(pair.slice(0, eqIdx), pair.slice(eqIdx + 1));
+    }
+
+    const authCookieHeader = [...cookieMap.entries()].map(([k, v]) => `${k}=${v}`).join('; ');
+
+    return {
+        ...response.data,
+        cookieHeader: authCookieHeader,
+    };
+}
+
 export function configureGlobalAxios(token) {
     const prevBaseURL = axios.defaults.baseURL;
     const prevAdapter = axios.defaults.adapter;

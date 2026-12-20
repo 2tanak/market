@@ -16,6 +16,10 @@ if (window.apiToken) {
     window.axios.defaults.headers.common['Authorization'] = `Bearer ${window.apiToken}`;
 }
 
+if (window.appLocale) {
+    window.axios.defaults.headers.common['X-Locale'] = window.appLocale;
+}
+
 // Обработка ошибок авторизации (401 - сессия кончилась, 419 - токен CSRF устарел)
 
 window.axios.interceptors.response.use(

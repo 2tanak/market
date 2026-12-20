@@ -4,7 +4,7 @@
         <header class="chat-header">
             <div v-if="user_partner?.id" class="avatar"></div>
             <div class="user-info">
-                <span class="user-name">{{ user_partner?.name }}</span>
+                <span class="user-name">{{ user_partner?.listing_title || user_partner?.name }}</span>
                 <span
                     v-if="user_partner?.typing === true"
                     class="user-typing"

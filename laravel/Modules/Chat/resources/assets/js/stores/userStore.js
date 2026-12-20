@@ -130,7 +130,7 @@ export default defineStore('user', {
         if (chatId) {
           return Number(u.chat_id) === Number(chatId);
         }
-        return Number(u.id) === Number(partnerId);
+        //return Number(u.id) === Number(partnerId);
       });
 
       if (indexUser !== -1) {

@@ -14,7 +14,7 @@ description: >-
 ### Backend (`laravel/`)
 - `Modules/Auth/app/Services/TokenService.php` — `verify_token($user, 'web-access')`: выдаёт/проверяет токен Sanctum в `personal_access_tokens` (TTL 24ч) и кэширует plain-токен в Redis по ключу `user:{id}:token`.
 - `Modules/Chat/routes/api.php` — API-маршруты под `auth:sanctum`:
-  - `GET /api/users` → `UsersController@index` (список собеседников с `current_chat_id`, `listing_id`, `unread_count_custom` и последним сообщением через `UserResource`; поддерживает опциональный query-параметр `listing_id` для фильтрации `chats.listing_id`).
+  - `GET /api/users` → `UsersController@index` (список собеседников с `current_chat_id`, `listing_id`, `listing_title` из связи `listing` с поддержкой мультиязычного мутатора на API через `SetLocale`, `unread_count_custom` и последним сообщением через `UserResource`; поддерживает опциональный query-параметр `listing_id` для фильтрации `chats.listing_id`).
   - `GET /api/messages/{chat_id}/{created_at}/{newm}/{page?}` → `MessagesController@messages` (пагинация по `60` сообщений, сортировка `ORDER BY id DESC` в `Model/Messages/Filter.php`).
   - `POST /api/message` → `MessageController@message` (валидация, `Chat::firstOrCreate`, запись сообщения со `status = 1`, вызов `event(new Privates(...))`).
   - `POST /api/ping` → `MessageController@forceQueue` (старт оффлайн-очереди: `msg_status:{id} = 1` в Redis + `CheckMessageDelivery::dispatch($msgId)->delay(30s)`).
@@ -58,7 +58,8 @@ description: >-
 - `make send_message` — Vitest тесты `SocketManager.vue` (`SocketMyMessage.spec.js`, `SocketFriendOpenChat.spec.js`, `SocketFriendElseClosed.spec.js` + `SendMessageAssertAndCleanupTest.php`)
 - `make online_status` — Vitest тесты онлайн/офлайн статусов (`OnlineStatusUliaOnline.spec.js`, `OnlineStatusUliaOffline.spec.js` + `OnlineStatusCleanupTest.php`)
 - `make read-mark` — Vitest тесты прочтения сообщений на изолированных фейковых пользователях (`ReadMarkOpenChat.spec.js`, `ReadMarkSenderNotification.spec.js`, `ReadMarkQueueDeactivated.spec.js` + `prepare_read_mark.php` и `ReadMarkAssertAndCleanupTest.php`)
-- `make test_advert_chat` — Feature-тесты цепочки перехода с объявления в чат (`AdvertChatFlowTest.php`: валидация и выборка `/api/users?listing_id=1`, `GET /chat/{user_partner}?listing_id=1` → `chat::chat`, первое и повторное сообщение через `POST /api/message` с откатом БД через `ChatTestSnapshot`)
+- `make test_advert_chat` — Группа тестов перехода с объявления в чат: запускает `AdvertChatFlowTest.php` (валидация и выборка `/api/users?listing_id=1`, `GET /chat/{user_partner}?listing_id=1` → `chat::chat`, первое и повторное сообщение через `POST /api/message` с откатом БД) и затем `$(MAKE) advert_first_message`
+- `make advert_first_message` — 3 сквозных интеграционных теста первого сообщения с публичной страницы `/advert/76` новому оффлайн-пользователю, которого нет в списке чатов (`prepare_advert_first_msg.php`, `AdvertFirstMessageOfflineSave.spec.js`, `AdvertFirstMessageQueueStarted.spec.js`, `AdvertFirstMessageQueueLiquidated.spec.js` + `AdvertFirstMessageAssertAndCleanupTest.php` с полным откатом `users`, `listings`, `chats`, `messages`, `jobs`, `personal_access_tokens` и Redis)
 
 
 ## 3. Сквозные цепочки (End-to-End Flows)

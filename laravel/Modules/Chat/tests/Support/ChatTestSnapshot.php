@@ -20,6 +20,8 @@ class ChatTestSnapshot
             'chats_count' => DB::table('chats')->count(),
             'max_chat_id' => (int) DB::table('chats')->max('id'),
             'chats_updated_at' => DB::table('chats')->orderBy('id')->pluck('updated_at', 'id')->all(),
+            'max_listing_id' => (int) DB::table('listings')->max('id'),
+            'listings_owners' => self::getListingsOwners(),
             'max_user_id' => (int) DB::table('users')->max('id'),
             'jobs_count' => DB::table('jobs')->count(),
             'max_job_id' => (int) DB::table('jobs')->max('id'),
@@ -101,6 +103,22 @@ class ChatTestSnapshot
             if (! empty($snapshot['chats_updated_at']) && is_array($snapshot['chats_updated_at'])) {
                 foreach ($snapshot['chats_updated_at'] as $chatId => $updatedAt) {
                     DB::table('chats')->where('id', (int) $chatId)->update(['updated_at' => $updatedAt]);
+                }
+            }
+
+            // 3.1. Таблица listings (возвращаем user_id и updated_at ДО удаления временных users из-за ON DELETE CASCADE)
+            if (isset($snapshot['max_listing_id'])) {
+                DB::table('listings')->where('id', '>', (int) $snapshot['max_listing_id'])->delete();
+            }
+            if (! empty($snapshot['listings_owners']) && is_array($snapshot['listings_owners'])) {
+                $currentOwners = self::getListingsOwners();
+                foreach ($snapshot['listings_owners'] as $listingId => $origMeta) {
+                    if (($currentOwners[$listingId] ?? null) !== $origMeta) {
+                        DB::table('listings')->where('id', (int) $listingId)->update([
+                            'user_id' => (int) $origMeta['user_id'],
+                            'updated_at' => $origMeta['updated_at'],
+                        ]);
+                    }
                 }
             }
 
@@ -191,6 +209,9 @@ class ChatTestSnapshot
             DB::statement('ALTER TABLE jobs AUTO_INCREMENT = ' . (max((int) $snapshot['max_job_id'], $maxCurrentJobId) + 1));
             DB::statement('ALTER TABLE failed_jobs AUTO_INCREMENT = ' . (((int) $snapshot['max_failed_job_id']) + 1));
             DB::statement('ALTER TABLE personal_access_tokens AUTO_INCREMENT = ' . (((int) $snapshot['max_token_id']) + 1));
+            if (isset($snapshot['max_listing_id'])) {
+                DB::statement('ALTER TABLE listings AUTO_INCREMENT = ' . (((int) $snapshot['max_listing_id']) + 1));
+            }
             if (isset($snapshot['max_user_id'])) {
                 DB::statement('ALTER TABLE users AUTO_INCREMENT = ' . (((int) $snapshot['max_user_id']) + 1));
             }
@@ -226,6 +247,14 @@ class ChatTestSnapshot
             DB::table('chats')->orderBy('id')->pluck('updated_at', 'id')->all(),
             'Временные метки updated_at в таблице chats должны вернуться в исходное состояние'
         );
+
+        if (isset($snapshot['listings_owners'])) {
+            $test->assertSame(
+                $snapshot['listings_owners'],
+                self::getListingsOwners(),
+                'Владельцы (user_id) и updated_at в таблице listings должны вернуться в исходное состояние'
+            );
+        }
 
         $test->assertSame(
             $snapshot['tokens_rows'],
@@ -265,6 +294,19 @@ class ChatTestSnapshot
             ->get()
             ->map(fn ($row) => (array) $row)
             ->all();
+    }
+
+    public static function getListingsOwners(): array
+    {
+        $owners = [];
+        foreach (DB::table('listings')->orderBy('id')->get(['id', 'user_id', 'updated_at']) as $row) {
+            $owners[(int) $row->id] = [
+                'user_id' => (int) $row->user_id,
+                'updated_at' => $row->updated_at,
+            ];
+        }
+
+        return $owners;
     }
 
     public static function getJobsRows(): array
@@ -417,6 +459,7 @@ class ChatTestSnapshot
             || str_starts_with($logicalKey, 'send_msg:')
             || str_starts_with($logicalKey, 'online_test:')
             || str_starts_with($logicalKey, 'read_mark:')
+            || str_starts_with($logicalKey, 'advert_first_msg:')
             || str_starts_with($logicalKey, 'healthcheck:');
     }
 }

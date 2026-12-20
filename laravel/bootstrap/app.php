@@ -19,6 +19,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             SetLocale::class,
         ]);
+        $middleware->api(append: [
+            SetLocale::class,
+        ]);
         $middleware->alias([
             'auth.admin' => WebAuth::class,
         ]);
