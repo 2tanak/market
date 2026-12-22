@@ -55,6 +55,7 @@ const handleIncomingMessage = (newMessage, ack) => {
         console.log("Сообщение от друга");
         userStore.updateUserTypingStatus({
             userId: newMessage.sender_id,
+            chat_id: newMessage.chat_id,
             status: false,
         });
         if (

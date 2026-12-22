@@ -241,6 +241,7 @@ io.on('connection', socket => {
     console.log(`Юзер ${userId} сменил статус печатает на: ${data.status}`);
     socket.to(`user_room_${partnerId}`).emit('status_typing', {
       userId: userId,
+      chat_id: data?.chat_id ?? null,
       status: Boolean(data.status),
     });
   });

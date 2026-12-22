@@ -1,5 +1,11 @@
 import { defineStore } from 'pinia';
 import axios from 'axios';
+import {
+  updateUserUnread as applyUserUnread,
+  resetUnread as applyResetUnread,
+  updateUserTypingStatus as applyUserTypingStatus,
+  updateUserLastMessage as applyUserLastMessage,
+} from './components/user.js';
 
 export default defineStore('user', {
   state: () => ({
@@ -92,33 +98,9 @@ export default defineStore('user', {
       this.totalUnread += param;
     },
     updateUserUnread(msg) {
-      const { message, sender, chat_id, listing_id, listing_title } = msg;
-      const existingUser = this.users.find(u => Number(u.chat_id) === Number(chat_id));
-
-      if (existingUser) {
-        const updatedUser = {
-          ...existingUser,
-          unread_count: (existingUser.unread_count || 0) + 1,
-          last_message: message,
-        };
-        this.users = [
-          updatedUser,
-          ...this.users.filter(u => Number(u.chat_id) !== Number(chat_id)),
-        ];
-        if (Number(this.user_partner?.chat_id) === Number(chat_id)) {
-          this.user_partner = updatedUser;
-        }
-      } else {
-        const newEntry = {
-          ...sender,
-          ...(chat_id ? { chat_id } : {}),
-          ...(listing_id ? { listing_id } : {}),
-          ...(listing_title ? { listing_title } : {}),
-          unread_count: 1,
-          last_message: message,
-        };
-        this.users = [newEntry, ...this.users];
-      }
+      const { users, userPartner } = applyUserUnread(this.users, msg, this.user_partner);
+      this.users = users;
+      this.user_partner = userPartner;
     },
     updateUserOnlineStatus(data) {
       const { userId, status } = data;
@@ -138,83 +120,30 @@ export default defineStore('user', {
       }
     },
     updateUserLastMessage(partnerId, lastMessage, chatId = null) {
-      const indexUser = this.users.findIndex(u => {
-        if (chatId) {
-          return Number(u.chat_id) === Number(chatId);
-        }
-        //return Number(u.id) === Number(partnerId);
-      });
-
-      if (indexUser !== -1) {
-        const existingUser = this.users[indexUser];
-        existingUser.last_message = lastMessage;
-        if (!existingUser.chat_id && chatId) {
-          existingUser.chat_id = chatId;
-        }
-
-        this.users = [
-          existingUser,
-          ...this.users.filter((_, idx) => idx !== indexUser),
-        ];
-
-        if (Number(this.user_partner?.id) === Number(partnerId)) {
-          this.user_partner = existingUser;
-        }
-      } else if (Number(this.user_partner?.id) === Number(partnerId)) {
-        const newEntry = {
-          ...this.user_partner,
-          ...(chatId ? { chat_id: chatId } : {}),
-          last_message: lastMessage,
-        };
-        this.users = [newEntry, ...this.users];
-        this.user_partner = this.users[0];
-      }
+      const { users, userPartner } = applyUserLastMessage(
+        this.users,
+        { partnerId, lastMessage, chatId },
+        this.user_partner
+      );
+      this.users = users;
+      this.user_partner = userPartner;
     },
-    resetUnread(receiverId) {
-
-      const indexUser = this.users.findIndex(u => u.id === receiverId);
-
-      if (indexUser !== -1) {
-        const user = this.users[indexUser];
-
-        // 1. Если были непрочитанные — чистим счетчики
-        if (user.unread_count > 0) {
-          /*
-              state.totalUnread = Math.max(
-                0,state.totalUnread - user.unread_count,
-              );
-          */
-          user.unread_count = 0; // Обнулили прямо в стейте
-        }
-
-        // 2. ОДИН ПРОХОД: Разделяем всех по двум корзинам
-        const active = [];
-        const inactive = [];
-
-        this.users.forEach(u => {
-          if (u.unread_count > 0) {
-            active.push(u);
-          } else {
-            inactive.push(u);
-          }
-        });
-
-
-        this.users = [...active, ...inactive];
+    resetUnread(chatId) {
+      const { users, totalUnread } = applyResetUnread(this.users, chatId, this.totalUnread);
+      this.users = users;
+      this.totalUnread = totalUnread;
+      if (this.user_partner && Number(this.user_partner.chat_id) === Number(chatId)) {
+        this.user_partner.unread_count = 0;
       }
     },
     updateUserTypingStatus(payload) {
-      const { userId, status } = payload || {};
-      const isTyping = Boolean(status);
-
-      const indexUser = this.users.findIndex(u => Number(u.id) === Number(userId));
-      if (indexUser !== -1) {
-        this.users[indexUser].typing = isTyping;
-      }
-
-      if (this.user_partner && Number(this.user_partner.id) === Number(userId)) {
-        this.user_partner.typing = isTyping;
-      }
+      const { users, userPartner } = applyUserTypingStatus(
+        this.users,
+        payload,
+        this.user_partner
+      );
+      this.users = users;
+      this.user_partner = userPartner;
     },
   }
 });

@@ -168,6 +168,7 @@ const socket = ref(null);
 const isTyping = ref(false); // Печатает ли текущий пользователь
 let typingTimeout = null; // Таймер для сброса статуса «печатает»
 let typingPartnerId = null; // ID собеседника, которому отправлен статус typing: true
+let typingChatId = null; // chat_id, в который отправлен статус typing: true
 
 // объявление переменных
 let currentPage = 1;
@@ -199,7 +200,7 @@ const formatTime = (dateStr) => {
 };
 
 
-const stopTyping = (partnerIdOverride = null) => {
+const stopTyping = (partnerIdOverride = null, chatIdOverride = null) => {
     if (typingTimeout) {
         clearTimeout(typingTimeout);
         typingTimeout = null;
@@ -207,12 +208,16 @@ const stopTyping = (partnerIdOverride = null) => {
 
     const targetPartnerId =
         partnerIdOverride ?? typingPartnerId ?? user_partner.value?.id;
+    const targetChatId =
+        chatIdOverride ?? typingChatId ?? user_partner.value?.chat_id ?? null;
+
     if (isTyping.value && targetPartnerId) {
         const activeSocket = socket.value || getSocket();
         if (activeSocket) {
             activeSocket.emit("typing", {
                 userId: authUser.value?.id,
                 partnerId: targetPartnerId,
+                chat_id: targetChatId,
                 status: false,
             });
         }
@@ -220,19 +225,23 @@ const stopTyping = (partnerIdOverride = null) => {
 
     isTyping.value = false;
     typingPartnerId = null;
+    typingChatId = null;
 };
 
 const handleTyping = () => {
     const activeSocket = socket.value || getSocket();
     const partnerId = user_partner.value?.id;
+    const chatId = user_partner.value?.chat_id ?? null;
     if (!activeSocket || !partnerId || !authUser.value?.id) return;
 
     if (!isTyping.value) {
         isTyping.value = true;
         typingPartnerId = partnerId;
+        typingChatId = chatId;
         activeSocket.emit("typing", {
             userId: authUser.value.id,
             partnerId,
+            chat_id: chatId,
             status: true,
         });
     }
@@ -240,7 +249,7 @@ const handleTyping = () => {
     if (typingTimeout) clearTimeout(typingTimeout);
 
     typingTimeout = setTimeout(() => {
-        stopTyping(partnerId);
+        stopTyping(partnerId, chatId);
     }, 2000);
 };
 
@@ -287,7 +296,7 @@ const startReadTimer = () => {
                         console.log(
                             `Чат с ${partnerId} помечен как прочитанный ${response.data?.ids}`,
                         );
-                        userStore?.resetUnread(partnerId);
+                        userStore?.resetUnread(targetChatId);
                     })
                     .catch((err) => {
                         console.error(
