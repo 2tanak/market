@@ -99,7 +99,7 @@ class MessageController extends Controller
         ];
 
         try {
-            $message = Messages::create($messageData)->load('sender');
+            $message = Messages::create($messageData)->load(['sender', 'chat.listing']);
         } catch (QueryException $e) {
             Log::channel('chat')->error('Ошибка в чате: '.$e->getMessage(), [
                 'uuid' => $messageData['uuid'],
@@ -109,7 +109,7 @@ class MessageController extends Controller
 
                 $messageData['uuid'] = $messageData['uuid'].'_dup_'.now()->format('H-i-s');
 
-                $message = Messages::create($messageData)->load('sender');
+                $message = Messages::create($messageData)->load(['sender', 'chat.listing']);
             } else {
                 throw $e;
             }

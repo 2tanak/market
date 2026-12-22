@@ -59,7 +59,7 @@ const handleIncomingMessage = (newMessage, ack) => {
         });
         if (
             messagesStore?.isOpen != null &&
-            Number(messagesStore.isOpen) === Number(newMessage.sender_id)
+            Number(messagesStore.isOpen) === Number(newMessage.chat_id)
         ) {
             console.log(newMessage.sender_id);
             console.log("чат открыт");
@@ -84,11 +84,18 @@ const handleIncomingMessage = (newMessage, ack) => {
                 ack({ status: 2 });
                 message[0].status = 2;
             }
+            const lastMessage = newMessage.last_message
+                ? { ...newMessage.last_message, status: message[0].status }
+                : message[0];
+
             userStore.setTotalUnreadPlus(1);
             userStore.updateUserUnread({
                 sender_id: newMessage.sender_id,
-                message: message[0],
+                message: lastMessage,
                 sender: newMessage.sender,
+                chat_id: newMessage.chat_id,
+                listing_id: newMessage.listing_id,
+                listing_title: newMessage.listing_title,
             });
         }
     }

@@ -131,7 +131,7 @@ describe('read-mark — Тест 1: Юлия открыла чат, сообще
             const httpResponse = await postSpy.mock.results[markReadCallIndex].value;
 
             // 1. В открытый чат загрузились сообщения собеседника
-            expect(Number(messagesStore.isOpen)).toBe(Number(senderAuth.user.id));
+            expect(Number(messagesStore.isOpen)).toBe(Number(chatId));
             expect(messagesStore.selectedMessages.map((m) => m.server_id)).toEqual(
                 expect.arrayContaining([msgId1, msgId2])
             );

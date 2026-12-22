@@ -40,6 +40,8 @@ class MessageResource extends JsonResource
             ] : null,
 
             'sender' => $this->whenLoaded('sender'),
+            'listing_id' => $this->whenLoaded('chat', fn () => $this->chat?->listing_id),
+            'listing_title' => $this->whenLoaded('chat', fn () => $this->chat?->listing?->title),
             'seller_id' => $this->additional['seller_id'] ?? null,
         ];
     }

@@ -92,32 +92,44 @@ export default defineStore('user', {
       this.totalUnread += param;
     },
     updateUserUnread(msg) {
-      console.log('updateUserUnread');
-      //console.log(JSON.parse(JSON.stringify(this.users)));
-      const { sender_id, message, sender } = msg;
-      const existingUser = this.users.find(u => u.id === sender_id);
+      const { message, sender, chat_id, listing_id, listing_title } = msg;
+      const existingUser = this.users.find(u => Number(u.chat_id) === Number(chat_id));
 
-      const currentUnread = (existingUser?.unread_count || 0) + 1;
-      const updatedUser = {
-        ...(existingUser || sender),
-        unread_count: currentUnread,
-        last_message: message,
-      };
-      //console.log(updatedUser);
-      this.users = [
-        updatedUser,
-        ...this.users.filter(u => u.id !== sender_id),
-      ];
+      if (existingUser) {
+        const updatedUser = {
+          ...existingUser,
+          unread_count: (existingUser.unread_count || 0) + 1,
+          last_message: message,
+        };
+        this.users = [
+          updatedUser,
+          ...this.users.filter(u => Number(u.chat_id) !== Number(chat_id)),
+        ];
+        if (Number(this.user_partner?.chat_id) === Number(chat_id)) {
+          this.user_partner = updatedUser;
+        }
+      } else {
+        const newEntry = {
+          ...sender,
+          ...(chat_id ? { chat_id } : {}),
+          ...(listing_id ? { listing_id } : {}),
+          ...(listing_title ? { listing_title } : {}),
+          unread_count: 1,
+          last_message: message,
+        };
+        this.users = [newEntry, ...this.users];
+      }
     },
     updateUserOnlineStatus(data) {
       const { userId, status } = data;
-      const indexUser = this.users.findIndex(u => Number(u.id) === Number(userId));
-      if (indexUser !== -1) {
-        this.users[indexUser].online = status;
-        if (status === 'offline') {
-          this.users[indexUser].typing = false;
+      this.users.forEach(u => {
+        if (Number(u.id) === Number(userId)) {
+          u.online = status;
+          if (status === 'offline') {
+            u.typing = false;
+          }
         }
-      }
+      });
       if (this.user_partner && Number(this.user_partner.id) === Number(userId)) {
         this.user_partner.online = status;
         if (status === 'offline') {

@@ -31,8 +31,20 @@ describe('Тест 2 — SocketManager.vue: ветка «Сообщение от
         const messagesStore = useMessagesStore(pinia);
         const userStore = useUserStore(pinia);
 
-        // Чат именно с этим другом ОТКРЫТ
-        messagesStore.setIsOpen(senderAuth.user.id);
+        // Узнаём chat_id диалога по listing_id = 1, чтобы пометить именно этот чат открытым
+        const usersRes = await nodeHttp.get(`${API_URL}/api/users`, {
+            headers: {
+                Authorization: `Bearer ${receiverAuth.token}`,
+                Accept: 'application/json',
+            },
+        });
+        const targetChat = (usersRes.data?.data || []).find(
+            (u) => Number(u.id) === Number(senderAuth.user.id) && Number(u.listing_id) === 1
+        );
+        expect(targetChat?.chat_id).toBeTruthy();
+
+        // Чат именно по этому объявлению ОТКРЫТ
+        messagesStore.setIsOpen(targetChat.chat_id);
 
         const wrapper = mount(SocketManager, {
             props: { isReady: true },

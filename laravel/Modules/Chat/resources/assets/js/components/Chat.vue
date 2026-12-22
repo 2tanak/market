@@ -483,7 +483,7 @@ watch(
         currentPage = 1;
 
         if (newChatId) {
-            messagesStore.setIsOpen(user_partner.value?.id);
+            messagesStore.setIsOpen(newChatId);
             await fetchAndSyncMessages();
             if (user_partner.value?.chat_id === newChatId) {
                 startReadTimer();
