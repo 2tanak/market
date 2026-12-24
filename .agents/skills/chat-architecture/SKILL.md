@@ -15,6 +15,7 @@ description: >-
 - `Modules/Auth/app/Services/TokenService.php` — `verify_token($user, 'web-access')`: выдаёт/проверяет токен Sanctum в `personal_access_tokens` (TTL 24ч) и кэширует plain-токен в Redis по ключу `user:{id}:token`.
 - `Modules/Chat/routes/api.php` — API-маршруты под `auth:sanctum`:
   - `GET /api/users` → `UsersController@index` (список собеседников с `current_chat_id`, `listing_id`, `listing_title` из связи `listing` с поддержкой мультиязычного мутатора на API через `SetLocale`, `unread_count_custom` и последним сообщением через `UserResource`; поддерживает опциональный query-параметр `listing_id` для фильтрации `chats.listing_id`).
+  - `GET /api/chat/{user_partner?}` → `Api\ChatController@chat` (возвращает JSON-объект `$user_partner` напрямую с `listing_id` и `listing_title`).
   - `GET /api/messages/{chat_id}/{created_at}/{newm}/{page?}` → `MessagesController@messages` (пагинация по `60` сообщений, сортировка `ORDER BY id DESC` в `Model/Messages/Filter.php`).
   - `POST /api/message` → `MessageController@message` (валидация, `Chat::firstOrCreate`, запись сообщения со `status = 1`, вызов `event(new Privates(...))`).
   - `POST /api/ping` → `MessageController@forceQueue` (старт оффлайн-очереди: `msg_status:{id} = 1` в Redis + `CheckMessageDelivery::dispatch($msgId)->delay(30s)`).

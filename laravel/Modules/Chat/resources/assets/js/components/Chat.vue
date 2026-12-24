@@ -135,13 +135,13 @@
 <script setup>
 import { ref, watch, computed, nextTick, toRaw, onMounted, onUnmounted } from "vue";
 import axios from "axios";
-import { v4 as uuidv4 } from "uuid";
 import useUserStore from "@chat/stores/userStore";
 import useMessagesStore from "@chat/stores/MessagesStore";
 import { uniqueArray } from "@chat/utils/unigueArray";
 import useOnlineStore from "@chat/stores/onlineStore.js";
 import { handleActivity } from "@chat/utils/chat.js";
 import { getSocket } from "@socket/socketService";
+import { useSendMessage } from "@chat/composables/useSendMessage";
 
 // Stores
 const userStore = useUserStore();
@@ -158,8 +158,6 @@ const loading = computed(() => Boolean(messagesStore?.loading));
 
 // Refs & state
 const isScreenFilled = ref(false);
-const text = ref("");
-const isSending = ref(false);
 const loadPartition = ref(false);
 const messagesArea = ref(null);
 const textBox = ref(null);
@@ -172,7 +170,6 @@ let typingChatId = null; // chat_id, в который отправлен ста
 
 // объявление переменных
 let currentPage = 1;
-const defaultListingId = 1;
 //у кого открыт чат
 let timer = null;
 
@@ -408,62 +405,13 @@ const fetchAndSyncMessages = async () => {
     }
 };
 
-const send = async () => {
-    if (isSending.value) return;
-
-    const text_trim = text.value.trim();
-    if (!text_trim || !user_partner.value?.id) return;
-
-    stopTyping(user_partner.value.id);
-
-    const message = {
-        uuid: uuidv4(),
-        channels: "action",
-        text: text_trim,
-        status: 1,
-        seller_id: user_partner.value.id,
-        sender_id: authUser.value?.id,
-        created_at: new Date().toISOString(),
-        ...(user_partner.value?.chat_id
-            ? { chat_id: user_partner.value.chat_id }
-            : {
-                  listing_id:
-                      user_partner.value?.listing_id ?? defaultListingId,
-              }),
-    };
-
-    messagesStore.setMessage(message);
-    text.value = "";
-    isSending.value = true;
-
-    try {
-        const { data } = await axios.post("/api/message", message);
-        const savedMessage = data?.message;
-
-        // Синхронизируем серверный id/chat_id у только что отправленного сообщения
-        if (savedMessage) {
-            messagesStore.updateMessageStatus(savedMessage);
-            userStore.updateUserLastMessage(
-                user_partner.value.id,
-                savedMessage.last_message,
-                savedMessage.chat_id,
-            );
-        }
-		
-    } catch (error) {
-        console.error(
-            "Ошибка отправки сообщения:",
-            error?.response?.data || error,
-        );
-        // Откатываем оптимистичное сообщение и возвращаем текст в поле ввода
-        messagesStore.setMessages(
-            messages.value.filter((m) => m.uuid !== message.uuid),
-        );
-        text.value = text_trim;
-    } finally {
-        isSending.value = false;
-    }
-};
+const { text, isSending, send } = useSendMessage({
+    userPartner: user_partner,
+    authUser,
+    messagesStore,
+    userStore,
+    onBeforeSend: () => stopTyping(user_partner.value?.id, user_partner.value?.chat_id),
+});
 onMounted(() => {
     socket.value = getSocket();
     //console.log(authUser.value.id);

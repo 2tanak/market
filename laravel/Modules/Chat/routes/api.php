@@ -2,6 +2,7 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Modules\Chat\Http\Controllers\Api\ChatController;
 use Modules\Chat\Http\Controllers\Api\MessageController;
 use Modules\Chat\Http\Controllers\Api\MessagesController;
 use Modules\Chat\Http\Controllers\Api\UserController;
@@ -11,6 +12,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('users', [UsersController::class, 'index'])->name('users');
     Route::get('messages/{chat_id}/{created_at}/{newm}/{page?}', [MessagesController::class, 'messages'])->name('messages')->where(['page' => '[0-9]+']);
     Route::get('user/{user?}', [UserController::class, 'user'])->name('user');
+    Route::get('chat/{user_partner?}', [ChatController::class, 'chat'])->name('api.chat');
 
     // отправляем из чата сообщение
     Route::post('message', [MessageController::class, 'message'])->name('message');

@@ -14,10 +14,13 @@ export function updateUserUnread(users, msg, userPartner = null) {
       ...users.filter(u => Number(u.chat_id) !== Number(chat_id)),
     ];
 
-    const nextPartner =
-      userPartner && Number(userPartner.chat_id) === Number(chat_id)
-        ? updatedUser
-        : userPartner;
+    let nextPartner = null;
+    if (userPartner) {
+      nextPartner =
+        Number(userPartner.chat_id) === Number(chat_id)
+          ? updatedUser
+          : userPartner;
+    }
 
     return { users: nextUsers, userPartner: nextPartner };
   }
@@ -33,7 +36,7 @@ export function updateUserUnread(users, msg, userPartner = null) {
 
   return {
     users: [newEntry, ...users],
-    userPartner,
+    userPartner: userPartner || null,
   };
 }
 
@@ -82,10 +85,12 @@ export function updateUserTypingStatus(users, payload, userPartner = null) {
     isTarget(u) ? { ...u, typing: isTyping } : u
   );
 
-  const nextPartner =
-    userPartner && isTarget(userPartner)
+  let nextPartner = null;
+  if (userPartner) {
+    nextPartner = isTarget(userPartner)
       ? { ...userPartner, typing: isTyping }
       : userPartner;
+  }
 
   return { users: nextUsers, userPartner: nextPartner };
 }
@@ -112,8 +117,11 @@ export function updateUserLastMessage(
       ...users.filter((_, idx) => idx !== indexUser),
     ];
 
-    const nextPartner =
-      Number(userPartner?.id) === Number(partnerId) ? updatedUser : userPartner;
+    let nextPartner = null;
+    if (userPartner) {
+      nextPartner =
+        Number(userPartner.id) === Number(partnerId) ? updatedUser : userPartner;
+    }
 
     return { users: nextUsers, userPartner: nextPartner };
   }
@@ -131,5 +139,5 @@ export function updateUserLastMessage(
     };
   }
 
-  return { users, userPartner };
+  return { users, userPartner: userPartner || null };
 }

@@ -1,5 +1,9 @@
 import { defineStore } from 'pinia';
 import axios from 'axios';
+import {
+  updateMessagesStatus as applyMessagesStatus,
+  updateMessageStatus as applyMessageStatus,
+} from './components/messages.js';
 
 export default defineStore('messages', {
   state: () => ({
@@ -42,32 +46,12 @@ export default defineStore('messages', {
         this.loading = false;
       }
     },
-	updateMessagesStatus(message) {
-    const { message_ids, status} = message;
-    message_ids.forEach(id => {
-	const msgToUpdate = this.selectedMessages.find(m => m.server_id === id);
-        
-        if (msgToUpdate) {
-            msgToUpdate.status = status;
-            console.log(`Статус сообщения ${id} обновлен на ${status}`);
-        }
-    });
-},
+    updateMessagesStatus(message) {
+      this.selectedMessages = applyMessagesStatus(this.selectedMessages, message);
+    },
 
     updateMessageStatus(message) {
-      console.log('updateMessageStatus');
-      const { uuid, status, id, created_at, server_id, sender } = message;
-      const index = this.selectedMessages.findIndex(m => m.uuid === uuid);
-      if (index !== -1) {
-        console.log('нашли по uuid');
-        this.selectedMessages[index].status = status;
-        this.selectedMessages[index].created_at = created_at;
-        this.selectedMessages[index].server_id = server_id;
-        console.log('обновили по uuid');
-
-      }
-
-
+      this.selectedMessages = applyMessageStatus(this.selectedMessages, message);
     },
 
     setIsOpen(param) {
