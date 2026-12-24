@@ -1,16 +1,18 @@
 import { ref } from 'vue';
 import axios from 'axios';
 import { v4 as uuidv4 } from 'uuid';
+import useMessagesStore from '@chat/stores/MessagesStore';
+import useUserStore from '@chat/stores/userStore';
 import { sendMessageFlow } from '../core/flows/sendFlow.js';
 
 export function useSendMessage({
   userPartner,
   authUser,
-  messagesStore,
-  userStore,
   onBeforeSend,
   defaultListingId = 1,
 }) {
+  const messagesStore = useMessagesStore();
+  const userStore = useUserStore();
   const text = ref('');
   const isSending = ref(false);
 
@@ -24,6 +26,7 @@ export function useSendMessage({
       sellerId: partner?.id,
       chatId: partner?.chat_id ?? null,
       listingId: partner?.listing_id ?? defaultListingId,
+	  channels:'action',
       createUuid: uuidv4,
       http: axios,
       onBeforeSend,

@@ -408,8 +408,6 @@ const fetchAndSyncMessages = async () => {
 const { text, isSending, send } = useSendMessage({
     userPartner: user_partner,
     authUser,
-    messagesStore,
-    userStore,
     onBeforeSend: () => stopTyping(user_partner.value?.id, user_partner.value?.chat_id),
 });
 onMounted(() => {
