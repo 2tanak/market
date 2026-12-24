@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\Chat\Http\Controllers\Api\ChatController;
 use Modules\Chat\Http\Controllers\Api\MessageController;
 use Modules\Chat\Http\Controllers\Api\MessagesController;
+use Modules\Chat\Http\Controllers\Api\Test\MessageController as TestMessageController;
 use Modules\Chat\Http\Controllers\Api\UserController;
 use Modules\Chat\Http\Controllers\Api\UsersController;
 
@@ -25,6 +26,10 @@ Route::middleware(['auth:sanctum'])->group(function () {
 	
 	
 	Route::post('mark-as-read', [MessageController::class, 'readStatus']);
+
+    Route::prefix('test')->name('test.')->group(function () {
+        Route::post('mark-as-read', [TestMessageController::class, 'readStatus'])->name('mark-as-read');
+    });
 });
 
 Route::middleware('auth:sanctum')->post('/verify-token', function (Request $request) {

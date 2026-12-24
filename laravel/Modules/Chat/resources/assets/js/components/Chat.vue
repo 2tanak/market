@@ -134,7 +134,6 @@
 
 <script setup>
 import { ref, watch, computed, nextTick, toRaw, onMounted, onUnmounted } from "vue";
-import axios from "axios";
 import useUserStore from "@chat/stores/userStore";
 import useMessagesStore from "@chat/stores/MessagesStore";
 import { uniqueArray } from "@chat/utils/unigueArray";
@@ -142,6 +141,7 @@ import useOnlineStore from "@chat/stores/onlineStore.js";
 import { handleActivity } from "@chat/utils/chat.js";
 import { getSocket } from "@socket/socketService";
 import { useSendMessage } from "@chat/composables/useSendMessage";
+import { useReadMessages } from "@chat/composables/useReadMessages";
 
 // Stores
 const userStore = useUserStore();
@@ -170,8 +170,6 @@ let typingChatId = null; // chat_id, в который отправлен ста
 
 // объявление переменных
 let currentPage = 1;
-//у кого открыт чат
-let timer = null;
 
 
 
@@ -250,61 +248,7 @@ const handleTyping = () => {
     }, 2000);
 };
 
-const startReadTimer = () => {
-    if (timer) {
-        clearTimeout(timer);
-        timer = null;
-    }
-
-    const unread_count = Number(user_partner?.value?.unread_count || 0);
-    const partnerId = user_partner?.value?.id;
-    const targetChatId = user_partner?.value?.chat_id;
-
-    if (unread_count > 0 && partnerId && targetChatId) {
-        timer = setTimeout(() => {
-            if (user_partner?.value?.chat_id !== targetChatId) {
-                return;
-            }
-
-            const idsToUpdate = [];
-
-            for (let i = 0; i < messages.value.length; i++) {
-                const m = messages.value[i];
-                if (Number(m.sender_id) === Number(partnerId)) {
-                    if (Number(m.status) < 3 && m.server_id) {
-                        idsToUpdate.push(m.server_id);
-                    } else if (Number(m.status) === 3) {
-                        break;
-                    }
-                }
-                if (i >= 60) break;
-            }
-
-            if (idsToUpdate.length > 0) {
-                axios
-                    .post("/api/mark-as-read", {
-                        channels: "action",
-                        message_ids: idsToUpdate,
-                        sender_id: partnerId,
-                        status: 3,
-                        chat_id: targetChatId,
-                    })
-                    .then((response) => {
-                        console.log(
-                            `Чат с ${partnerId} помечен как прочитанный ${response.data?.ids}`,
-                        );
-                        userStore?.resetUnread(targetChatId);
-                    })
-                    .catch((err) => {
-                        console.error(
-                            'Не удалось обновить статус "прочитано"',
-                            err?.response?.data || err,
-                        );
-                    });
-            }
-        }, 600);
-    }
-};
+const { startReadTimer, clearReadTimer } = useReadMessages();
 
 const handleScroll = () => {
     activity();
@@ -416,10 +360,7 @@ onMounted(() => {
 });
 onUnmounted(() => {
     stopTyping();
-    if (timer) {
-        clearTimeout(timer);
-        timer = null;
-    }
+    clearReadTimer();
     isOnlineStore.clearGlobalTimer();
     messagesStore.setIsOpen(null);
     console.log("Чат закрыт, таймеры очищены");
@@ -428,10 +369,7 @@ watch(
     () => user_partner.value?.chat_id,
     async (newChatId) => {
         stopTyping();
-        if (timer) {
-            clearTimeout(timer);
-            timer = null;
-        }
+        clearReadTimer();
 
         isScreenFilled.value = false;
         loadPartition.value = false;
