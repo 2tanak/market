@@ -142,6 +142,7 @@ import { handleActivity } from "@chat/utils/chat.js";
 import { getSocket } from "@socket/socketService";
 import { useSendMessage } from "@chat/composables/useSendMessage";
 import { useReadMessages } from "@chat/composables/useReadMessages";
+import { useTyping } from "@chat/composables/useTyping";
 
 // Stores
 const userStore = useUserStore();
@@ -162,11 +163,6 @@ const loadPartition = ref(false);
 const messagesArea = ref(null);
 const textBox = ref(null);
 const socket = ref(null);
-//typing
-const isTyping = ref(false); // Печатает ли текущий пользователь
-let typingTimeout = null; // Таймер для сброса статуса «печатает»
-let typingPartnerId = null; // ID собеседника, которому отправлен статус typing: true
-let typingChatId = null; // chat_id, в который отправлен статус typing: true
 
 // объявление переменных
 let currentPage = 1;
@@ -195,59 +191,7 @@ const formatTime = (dateStr) => {
 };
 
 
-const stopTyping = (partnerIdOverride = null, chatIdOverride = null) => {
-    if (typingTimeout) {
-        clearTimeout(typingTimeout);
-        typingTimeout = null;
-    }
-
-    const targetPartnerId =
-        partnerIdOverride ?? typingPartnerId ?? user_partner.value?.id;
-    const targetChatId =
-        chatIdOverride ?? typingChatId ?? user_partner.value?.chat_id ?? null;
-
-    if (isTyping.value && targetPartnerId) {
-        const activeSocket = socket.value || getSocket();
-        if (activeSocket) {
-            activeSocket.emit("typing", {
-                userId: authUser.value?.id,
-                partnerId: targetPartnerId,
-                chat_id: targetChatId,
-                status: false,
-            });
-        }
-    }
-
-    isTyping.value = false;
-    typingPartnerId = null;
-    typingChatId = null;
-};
-
-const handleTyping = () => {
-    const activeSocket = socket.value || getSocket();
-    const partnerId = user_partner.value?.id;
-    const chatId = user_partner.value?.chat_id ?? null;
-    if (!activeSocket || !partnerId || !authUser.value?.id) return;
-
-    if (!isTyping.value) {
-        isTyping.value = true;
-        typingPartnerId = partnerId;
-        typingChatId = chatId;
-        activeSocket.emit("typing", {
-            userId: authUser.value.id,
-            partnerId,
-            chat_id: chatId,
-            status: true,
-        });
-    }
-
-    if (typingTimeout) clearTimeout(typingTimeout);
-
-    typingTimeout = setTimeout(() => {
-        stopTyping(partnerId, chatId);
-    }, 2000);
-};
-
+const { handleTyping, stopTyping } = useTyping({ authUser });
 const { startReadTimer, clearReadTimer } = useReadMessages();
 
 const handleScroll = () => {
@@ -352,7 +296,7 @@ const fetchAndSyncMessages = async () => {
 const { text, isSending, send } = useSendMessage({
     userPartner: user_partner,
     authUser,
-    onBeforeSend: () => stopTyping(user_partner.value?.id, user_partner.value?.chat_id),
+    onBeforeSend: () => stopTyping(),
 });
 onMounted(() => {
     socket.value = getSocket();
