@@ -6,6 +6,7 @@
         "build": "vite build",
         "dev": "vite",
         "server": "nodemon --env-file=./.env server.js",
+        "test_server": "nodemon --env-file=./.env test_server/test_server.js",
         "test": "node --env-file=./.env ./node_modules/.bin/vitest run --config vitest.config.js"
     },
     "devDependencies": {

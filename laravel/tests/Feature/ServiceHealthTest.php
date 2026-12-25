@@ -74,6 +74,30 @@ class ServiceHealthTest extends TestCase
     }
 
     #[Test]
+    public function node_test_server_is_running_and_responding(): void
+    {
+        $testPort = env('TEST_PORT', 3001);
+
+        $httpResponse = Http::retry(5, 500, throw: false)
+            ->timeout(3)
+            ->get("http://node:{$testPort}/test");
+
+        $this->assertTrue(
+            $httpResponse->successful() && trim($httpResponse->body()) === '11111111',
+            "Сервис Node test_server.js (:{$testPort}) НЕ отвечает на /test"
+        );
+
+        $socketResponse = Http::retry(3, 300, throw: false)
+            ->timeout(3)
+            ->get("http://node:{$testPort}/socket.io/?EIO=4&transport=polling");
+
+        $this->assertTrue(
+            $socketResponse->successful() && str_contains($socketResponse->body(), '"sid"'),
+            "Socket.IO на сервере Node test_server.js (:{$testPort}) НЕ отвечает на handshake"
+        );
+    }
+
+    #[Test]
     public function vite_dev_server_is_running_and_responding(): void
     {
         $this->assertFileExists(

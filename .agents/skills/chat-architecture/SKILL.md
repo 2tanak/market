@@ -22,6 +22,8 @@ description: >-
   - `POST /api/ping_success` → `MessageController@updateStatus` (`dispatch(...)->afterResponse()`: повышает статус до `2` или `3` в `msg_status:{id}` и `messages.status`).
   - `POST /api/mark-as-read` → `MessageController@readStatus` (обновляет `messages.status = 3` по массиву `message_ids`, при наличии `msg_status:{id}` в Redis обновляет его на `3` для остановки очереди и публикует `Privates` с `event_type: 'messages_read'`).
   - `POST /api/verify-token` — проверка Bearer-токена для middleware `io.use(...)` в `server.js`.
+  - `POST /api/test/message` → `Api\Test\MessageController@message` (тестовая отправка сообщения в изолированный Redis-канал `laravel_database_test_action` с параметром `test_scenario`, по умолчанию `'no_ack'`).
+- `test_server/` (`test_server.js`, `helpers.js`, `scenarios/noAck.js`) — модульный тестовый Node-сервер, слушающий `laravel_database_test_action*` и запускающий нужный сценарий (например `no_ack` → имитация ветки `err` / таймаута ACK → `triggerLaravelJob` → `POST /api/ping`) без влияния на боевой `server.js`.
 - `Modules/Chat/app/Jobs/CheckMessageDelivery.php` — воркер повторной доставки в контейнере `laravel-worker`:
   - читает `Redis::get("msg_status:{$messageId}")`;
   - если `2` или `3` — удаляет ключ из Redis и завершает задачу;
@@ -61,6 +63,18 @@ description: >-
 - `make read-mark` — Vitest тесты прочтения сообщений на изолированных фейковых пользователях (`ReadMarkOpenChat.spec.js`, `ReadMarkSenderNotification.spec.js`, `ReadMarkQueueDeactivated.spec.js` + `prepare_read_mark.php` и `ReadMarkAssertAndCleanupTest.php`)
 - `make test_advert_chat` — Группа тестов перехода с объявления в чат: запускает `AdvertChatFlowTest.php` (валидация и выборка `/api/users?listing_id=1`, `GET /chat/{user_partner}?listing_id=1` → `chat::chat`, первое и повторное сообщение через `POST /api/message` с откатом БД) и затем `$(MAKE) advert_first_message`
 - `make advert_first_message` — 3 сквозных интеграционных теста первого сообщения с публичной страницы `/advert/76` новому оффлайн-пользователю, которого нет в списке чатов (`prepare_advert_first_msg.php`, `AdvertFirstMessageOfflineSave.spec.js`, `AdvertFirstMessageQueueStarted.spec.js`, `AdvertFirstMessageQueueLiquidated.spec.js` + `AdvertFirstMessageAssertAndCleanupTest.php` с полным откатом `users`, `listings`, `chats`, `messages`, `jobs`, `personal_access_tokens` и Redis)
+
+### Тестовый сервер сценариев (`laravel/test_server/`)
+**Правило при написании новых тестов чата:** перед тем как писать тяжёлый тест с авторизацией второго пользователя и имитацией онлайна/оффлайна/таймаута ACK, **всегда проверяй `laravel/test_server/scenarios/`** — если там уже есть подходящий сценарий, используй его через `POST /api/test/message` (или добавь новый компактный файл-сценарий в `scenarios/` и зарегистрируй его в `test_server.js`), чтобы не раздувать тесты.
+
+- **Запуск:** стартует автоматически в `make start` через `docker exec -d node npm run test_server` (проверяется в `make check_service`; Socket.IO на порту `3001` / `TEST_PORT`, проброшен `3001:3001` в `docker-compose.yml`)
+- **Изоляция:** `Api\Test\MessageController@message` (`POST /api/test/message`) подменяет `channels` на `test_action` (Redis-канал `laravel_database_test_action`), поэтому боевой `server.js` (подписанный на `laravel_database_action*`) события не перехватывает; на клиент `test_server.js` эмитит привычное `laravel_database_action:privat`.
+- **Выбор сценария:** поле `test_scenario` в теле `POST /api/test/message` (или `process.env.TEST_SCENARIO`, по умолчанию `'no_ack'`).
+- **Доступные сценарии (`laravel/test_server/scenarios/`):**
+  - `no_ack` (`scenarios/noAck.js`) — без условий и ожидания ACK сразу вызывает `triggerLaravelJob` (`POST /api/ping`, запуск очереди) и эмитит `laravel_database_action:privat` (со статусом, пришедшим с клиента) отправителю в `user_room_${sender_id}`.
+  - `friend_closed` (`scenarios/friendClosed.js`) — полная цепочка доставки получателю с ACK: шлёт `laravel_database_action:privat` в `user_room_${partner_id}` с `timeout(5000)`, получает `ack({ status })` (2 или 3), вызывает `triggerLaravelStatusUpdate` (`POST /api/ping_success`) и эмитит обновлённый статус отправителю в `user_room_${sender_id}`.
+  - `mark_as_read` (`scenarios/markAsRead.js`) — ветка `messages_read` из боевого `server.js` для `POST /api/test/mark-as-read` (`Api\Test\MessageController@readStatus` шлёт в `test_action` с `test_scenario: 'mark_as_read'`): при наличии `event_type` сразу эмитит `laravel_database_action:privat` отправителю в `user_room_${sender_id}`.
+- **Общие хелперы (`laravel/test_server/helpers.js`):** `triggerLaravelJob` (`/api/ping`), `triggerLaravelStatusUpdate` (`/api/ping_success`).
 
 
 ## 3. Сквозные цепочки (End-to-End Flows)

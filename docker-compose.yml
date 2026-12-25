@@ -105,6 +105,7 @@ services:
         GROUP_ID: ${USER_GID:-1000}
     ports:
       - "3000:3000"
+      - "3001:3001"
       - "5173:5173"
     volumes:
       - ./laravel:/var/www/app

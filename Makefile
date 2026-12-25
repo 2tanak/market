@@ -19,6 +19,7 @@ start:
 	docker-compose exec -it --user www node npm install; \
 	fi
 	docker exec -d node npm run server
+	docker exec -d node npm run test_server
 	docker-compose exec -d --user www node npm run dev
 	@echo "Ожидание запуска контейнеров..."
 	@sleep 3

@@ -28,6 +28,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
 	Route::post('mark-as-read', [MessageController::class, 'readStatus']);
 
     Route::prefix('test')->name('test.')->group(function () {
+        Route::post('message', [TestMessageController::class, 'message'])->name('message');
         Route::post('mark-as-read', [TestMessageController::class, 'readStatus'])->name('mark-as-read');
     });
 });
