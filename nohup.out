@@ -77,3 +77,8 @@ DevTools listening on ws://127.0.0.1:9222/devtools/browser/82329eb9-6667-4093-8e
 [740:740:1224/172000.892315:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.Properties.GetAll: object_path= /org/freedesktop/UPower/devices/DisplayDevice: org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.UPower was not provided by any .service files
 Created TensorFlow Lite XNNPACK delegate for CPU.
 [740:740:1224/172300.541485:ERROR:services/on_device_model/public/cpp/service_client.cc:37] Unexpected on_device_model service disconnect; reason: 1, description: Error loading backend.
+
+DevTools listening on ws://127.0.0.1:9222/devtools/browser/99d0e0b5-bd47-4e75-9a1c-fd1f6378483d
+[882:882:1225/120614.021725:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.Properties.GetAll: object_path= /org/freedesktop/UPower/devices/DisplayDevice: org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.UPower was not provided by any .service files
+Created TensorFlow Lite XNNPACK delegate for CPU.
+[882:882:1225/120913.603651:ERROR:services/on_device_model/public/cpp/service_client.cc:37] Unexpected on_device_model service disconnect; reason: 1, description: Error loading backend.

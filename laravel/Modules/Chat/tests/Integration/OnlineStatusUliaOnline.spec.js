@@ -8,7 +8,7 @@ import Chat from '@chat/components/Chat.vue';
 import { getSocket, disconnectSocket } from '@base/socketService';
 import useUserStore from '@chat/stores/userStore';
 import useOnlineStore from '@chat/stores/onlineStore';
-import { handleActivity } from '@chat/utils/chat';
+import { switchOnlineStatus } from '@chat/composables/useOnlineStatus';
 import {
     loginUser,
     connectRawSocket,
@@ -16,7 +16,7 @@ import {
 } from './helpers/vitestChatHelper.js';
 
 describe('Тест 1 — Онлайн-статус: имитация Юлии в сети и получение ответа status_update (online)', () => {
-    it('отправляет статус online от Юлии через handleActivity и обновляет её статус на «в сети» у получателя', async () => {
+    it('отправляет статус online от Юлии через switchOnlineStatus и обновляет её статус на «в сети» у получателя', async () => {
         const adminAuth = await loginUser('admin@mail.ru');
         const uliaAuth = await loginUser('ulia@mail.ru');
 
@@ -72,7 +72,7 @@ describe('Тест 1 — Онлайн-статус: имитация Юлии в
             });
 
             // Имитируем активность Юлии: отправка socket.emit('status', 'online')
-            handleActivity(uliaSocket, uliaOnlineStore);
+            switchOnlineStatus(uliaSocket, uliaOnlineStore);
             expect(uliaOnlineStore.isOnline).toBe(true);
 
             const response = await statusOnlinePromise;

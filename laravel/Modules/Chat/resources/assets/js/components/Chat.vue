@@ -1,5 +1,5 @@
 <template>
-    <div class="chat-parent" @mousedown="activity">
+    <div class="chat-parent" @mousedown="onlineStatus">
         <!-- Шапка -->
         <header class="chat-header">
             <div v-if="user_partner?.id" class="avatar"></div>
@@ -30,7 +30,7 @@
         <main
             ref="messagesArea"
             class="messages-area chat-background"
-            @scroll="handleScroll"
+            @scroll="onlineStatus(); handleScroll()"
         >
             <div ref="textBox" class="text-box">
                 <!-- Индикатор набора текста собеседником в стиле WhatsApp (внизу чата) -->
@@ -133,52 +133,27 @@
 </template>
 
 <script setup>
-import { ref, watch, computed, nextTick, toRaw, onMounted, onUnmounted } from "vue";
+import { ref, computed, watch, nextTick, onUnmounted } from "vue";
 import useUserStore from "@chat/stores/userStore";
 import useMessagesStore from "@chat/stores/MessagesStore";
-import { uniqueArray } from "@chat/utils/unigueArray";
-import useOnlineStore from "@chat/stores/onlineStore.js";
-import { handleActivity } from "@chat/utils/chat.js";
-import { getSocket } from "@socket/socketService";
+import { useOnlineStatus } from "@chat/composables/useOnlineStatus";
 import { useSendMessage } from "@chat/composables/useSendMessage";
 import { useReadMessages } from "@chat/composables/useReadMessages";
 import { useTyping } from "@chat/composables/useTyping";
+import { useChatHistory } from "@chat/composables/useChatHistory";
 
-// Stores
 const userStore = useUserStore();
 const messagesStore = useMessagesStore();
-const isOnlineStore = useOnlineStore();
 
-
-
-// Computed
 const user_partner = computed(() => userStore?.user_partner);
-const messages = computed(() => messagesStore?.selectedMessages || []);
-const hasMore = computed(() => Boolean(messagesStore?.hasMore));
-const loading = computed(() => Boolean(messagesStore?.loading));
-
-// Refs & state
-const isScreenFilled = ref(false);
-const loadPartition = ref(false);
 const messagesArea = ref(null);
 const textBox = ref(null);
-const socket = ref(null);
-
-// объявление переменных
-let currentPage = 1;
-
-
-
-// функции
-const activity = () => {
-    handleActivity(socket.value || getSocket(), isOnlineStore);
-};
-
+const isScreenFilled = ref(false);
 const authUser = ref(
     window.authUser || { id: 1, name: "admin", email: "admin@mail.ru" },
 );
 
-
+const { onlineStatus } = useOnlineStatus();
 
 const formatTime = (dateStr) => {
     if (!dateStr) return "";
@@ -190,17 +165,41 @@ const formatTime = (dateStr) => {
     });
 };
 
-
+// 1. Индикатор «печатает...»
 const { handleTyping, stopTyping } = useTyping({ authUser });
+
+// 2. Авто-прочтение непрочитанных сообщений
 const { startReadTimer, clearReadTimer } = useReadMessages();
 
-const handleScroll = () => {
-    activity();
+// 3. История сообщений и пагинация
+const {
+    messages,
+    loading,
+    loadPartition,
+    fetchAndSyncMessages,
+    loadMore,
+    resetHistory,
+} = useChatHistory();
 
-    if (!messagesArea.value || !hasMore.value || loadPartition.value) {
+// 4. Отправка сообщения
+const { text, isSending, send } = useSendMessage({
+    userPartner: user_partner,
+    authUser,
+    onBeforeSend: () => stopTyping(),
+});
+
+const handleScroll = () => {
+
+  //clientHeight — видимая высота окна чата;
+  //scrollHeight — полная высота всего контента сообщений внутри;
+  //scrollTop — на сколько пикселей сейчас прокручено.
+  
+    // когда сообщений мало и они целиком помещаются на экране (скроллбара ещё нет, прокручивать нечего).
+    if (!messagesArea.value || loadPartition.value) {
         return;
     }
-
+	
+    //scrollHeight меньше clientHeight, скролла нет, прокручивать нечего
     const { scrollTop, clientHeight, scrollHeight } = messagesArea.value;
     if (scrollHeight <= clientHeight) {
         return;
@@ -214,110 +213,20 @@ const handleScroll = () => {
     }
 };
 
-const loadMore = async () => {
-    if (!hasMore.value) {
-        return;
-    }
-
-    const chat_id = user_partner.value?.chat_id;
-    if (!chat_id || loadPartition.value || messages.value.length === 0) {
-        return;
-    }
-
-    const lastTime = messages.value[messages.value.length - 1]?.created_at;
-    if (!lastTime) {
-        return;
-    }
-
-    loadPartition.value = true;
-
-    try {
-        const response = await messagesStore.fetchMessages({
-            chat_id,
-            created_at: lastTime,
-            newm: 0,
-        });
-
-        // Защита от гонки при переключении чата во время запроса
-        if (user_partner.value?.chat_id !== chat_id) {
-            return;
-        }
-
-        const incoming = Array.isArray(response?.data) ? response.data : [];
-        const plainMessages = toRaw(messages.value).map((m) => toRaw(m));
-
-        uniqueArray(incoming, plainMessages, (merged) => {
-            messagesStore.setMessages(merged);
-        });
-    } catch (error) {
-        console.error(
-            "Ошибка догрузки истории сообщений:",
-            error?.response?.data || error,
-        );
-    } finally {
-        loadPartition.value = false;
-    }
-};
-
-const fetchAndSyncMessages = async () => {
-    const chat_id = user_partner.value?.chat_id;
-    if (!chat_id) {
-        messagesStore.setMessages([]);
-        return;
-    }
-
-    currentPage = 1;
-
-    try {
-        const res = await messagesStore.fetchMessages({
-            chat_id,
-            created_at: 0,
-            newm: 1,
-            page: currentPage,
-        });
-
-        if (user_partner.value?.chat_id !== chat_id) {
-            return;
-        }
-
-        const data = Array.isArray(res?.data) ? res.data : [];
-        messagesStore.setMessages(data);
-    } catch (error) {
-        console.error(
-            "Ошибка первичной загрузки сообщений:",
-            error?.response?.data || error,
-        );
-        if (user_partner.value?.chat_id === chat_id) {
-            messagesStore.setMessages([]);
-        }
-    }
-};
-
-const { text, isSending, send } = useSendMessage({
-    userPartner: user_partner,
-    authUser,
-    onBeforeSend: () => stopTyping(),
-});
-onMounted(() => {
-    socket.value = getSocket();
-    //console.log(authUser.value.id);
-});
 onUnmounted(() => {
     stopTyping();
     clearReadTimer();
-    isOnlineStore.clearGlobalTimer();
     messagesStore.setIsOpen(null);
     console.log("Чат закрыт, таймеры очищены");
 });
+
 watch(
     () => user_partner.value?.chat_id,
     async (newChatId) => {
         stopTyping();
         clearReadTimer();
-
         isScreenFilled.value = false;
-        loadPartition.value = false;
-        currentPage = 1;
+        resetHistory();
 
         if (newChatId) {
             messagesStore.setIsOpen(newChatId);
@@ -339,7 +248,6 @@ watch(
         if (
             messages.value.length === 0 ||
             isScreenFilled.value ||
-            !hasMore.value ||
             loadPartition.value
         ) {
             return;

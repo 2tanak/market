@@ -60,7 +60,7 @@
 import useUserStore from '@chat/stores/userStore';
 import { getSocket } from '@socket/socketService';
 import useOnlineStore from '@chat/stores/onlineStore.js';
-import { handleActivity } from '@chat/utils/chat.js';
+import { switchOnlineStatus } from '@chat/composables/useOnlineStatus.js';
 
 export default {
   props: ['user_partner'],
@@ -149,14 +149,14 @@ export default {
     },
 
     someMethod(contact) {
-      // handleActivity(this.socket, this.isOnlineStore);
+      // switchOnlineStatus(this.socket, this.isOnlineStore);
 	  //console.log(contact);
       this.userStore.setUser(contact);
       this.$router.push(`/chat/${contact.id}`);
     },
 
     handleScroll(e) {
-      handleActivity(this.socket || getSocket(), this.isOnlineStore);
+      switchOnlineStatus(this.socket || getSocket(), this.isOnlineStore);
       const { scrollTop, scrollHeight, clientHeight } = e.target;
       if (scrollHeight - scrollTop <= clientHeight + 20 && this.hasMore && !this.loading) {
         this.loadMore();

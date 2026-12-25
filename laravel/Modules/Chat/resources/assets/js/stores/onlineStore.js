@@ -1,42 +1,32 @@
 import { defineStore } from 'pinia';
+import { createOnlineFlow } from '../core/flows/onlineFlow.js';
 
-// Храним ID таймера в глобальном замыкании этого файла.
-// Он общий для всего приложения, не умирает и не грузит реактивность.
-let globalTimerId = null;
+const onlineFlow = createOnlineFlow();
 
 export default defineStore('online', {
   state: () => ({
-    timeOnline: 20000, 
+    timeOnline: 20000,
     isOnline: false,
   }),
   actions: {
     setIsOnline(payload) {
-      console.log('Смена статуса в сторе:', payload);
       this.isOnline = payload;
     },
-    // Экшен для безопасного запуска таймера
-    startOfflineTimer(socket) {
-      // 1. Если старый таймер тикает — гасим его
-      if (globalTimerId) {
-        clearTimeout(globalTimerId);
-      }
-
-      // 2. Запускаем новый таймаут бездействия
-      globalTimerId = setTimeout(() => {
-        console.log('Vue: Время вышло, юзер уснул');
-        if (socket && typeof socket.emit === 'function') {
-          socket.emit('status', 'offline');
-        }
-        this.setIsOnline(false);
-        globalTimerId = null;
-      }, this.timeOnline);
+    switchOnlineStatus(socket) {
+      onlineFlow.switchOnlineStatus(socket, {
+        isOnline: this.isOnline,
+        delayMs: this.timeOnline,
+        setIsOnline: (val) => this.setIsOnline(val),
+      });
     },
-    // Экшен на случай, если надо принудительно потушить таймер извне
+    startOfflineTimer(socket) {
+      onlineFlow.startOfflineTimer(socket, {
+        delayMs: this.timeOnline,
+        setIsOnline: (val) => this.setIsOnline(val),
+      });
+    },
     clearGlobalTimer() {
-      if (globalTimerId) {
-        clearTimeout(globalTimerId);
-        globalTimerId = null;
-      }
-    }
-  }
+      onlineFlow.clearGlobalTimer();
+    },
+  },
 });

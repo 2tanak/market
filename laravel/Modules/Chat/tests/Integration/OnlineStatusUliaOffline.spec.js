@@ -8,7 +8,7 @@ import Chat from '@chat/components/Chat.vue';
 import { getSocket, disconnectSocket } from '@base/socketService';
 import useUserStore from '@chat/stores/userStore';
 import useOnlineStore from '@chat/stores/onlineStore';
-import { handleActivity } from '@chat/utils/chat';
+import { switchOnlineStatus } from '@chat/composables/useOnlineStatus';
 import {
     loginUser,
     connectRawSocket,
@@ -73,7 +73,7 @@ describe('Тест 2 — Офлайн-статус: уход Юлии в offline
                 adminSocket.on('status_update', handler);
             });
 
-            handleActivity(uliaSocket, uliaOnlineStore);
+            switchOnlineStatus(uliaSocket, uliaOnlineStore);
 
             const timerOfflineResponse = await offlineByTimerPromise;
             await nextTick();

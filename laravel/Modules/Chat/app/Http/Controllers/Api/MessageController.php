@@ -26,16 +26,8 @@ class MessageController extends Controller
     {
         $myId = auth()->id();
 
-        ChatTrace::step(
-            'HTTP',
-            "1) Маршрут: {$request->method()} /{$request->path()} -> MessageController@message (отправитель user_id={$myId})"
-        );
-
-        ChatTrace::step(
-            'HTTP',
-            '2) Пришёл Request с данными: ' . ChatTrace::formatPairs($request->all()),
-            $request->all()
-        );
+       
+        
 
         // Валидация под новую структуру комнат
         $validator = Validator::make($request->all(), [
@@ -51,11 +43,7 @@ class MessageController extends Controller
                 $reasons[] = $field . ': ' . implode(', ', $messages);
             }
 
-            ChatTrace::step(
-                'VALID_ERR',
-                '3) Валидация НЕ ПРОЙДЕНА! Причина -> ' . implode(' | ', $reasons),
-                $validator->errors()->toArray()
-            );
+          
 
             return response()->json([
                 'status' => 'error',
@@ -63,14 +51,14 @@ class MessageController extends Controller
             ], 422);
         }
 
-        ChatTrace::step('VALID', '3) Валидация успешно ПРОЙДЕНА');
+        
 
         $validatedData = $validator->validated();
         $chatId = $validatedData['chat_id'] ?? null;
 
         if (! $chatId) {
             if ((int) $myId === (int) $validatedData['seller_id']) {
-                ChatTrace::step('VALID_ERR', 'Отказ: попытка отправить сообщение самому себе (user_id=' . $myId . ')');
+                
 
                 return response()->json(['status' => 'error', 'message' => 'Нельзя писать самому себе'], 400);
             }
@@ -120,10 +108,7 @@ class MessageController extends Controller
         $receiverId = $validatedData['seller_id']
             ?? ((int) $chat->buyer_id === (int) $myId ? $chat->seller_id : $chat->buyer_id);
 
-        ChatTrace::step(
-            'MYSQL',
-            "4) Сообщение сохранено в БД: id={$message->id}, uuid=\"{$message->uuid}\", chat_id={$chatId}, sender_id={$myId}, seller_id={$receiverId}, status={$message->status} -> отправка события Privates в Redis"
-        );
+        
 
         $resource = (new MessageResource($message))->additional(['seller_id' => $receiverId]);
 
@@ -268,10 +253,7 @@ class MessageController extends Controller
                 }
             }
 
-            ChatTrace::step(
-                'MYSQL',
-                "readStatus(chat_id={$chat_id}): сообщения " . json_encode($ids) . " помечены статусом {$newStatus} (прочитано user_id={$myId})"
-            );
+           
 
             event(new Privates([
                 'event_type' => 'messages_read',
