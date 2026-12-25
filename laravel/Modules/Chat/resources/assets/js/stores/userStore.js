@@ -5,6 +5,7 @@ import {
   resetUnread as applyResetUnread,
   updateUserTypingStatus as applyUserTypingStatus,
   updateUserLastMessage as applyUserLastMessage,
+  updateUserOnlineStatus as applyUserOnlineStatus,
 } from './components/user.js';
 
 export default defineStore('user', {
@@ -103,21 +104,13 @@ export default defineStore('user', {
       this.user_partner = userPartner;
     },
     updateUserOnlineStatus(data) {
-      const { userId, status } = data;
-      this.users.forEach(u => {
-        if (Number(u.id) === Number(userId)) {
-          u.online = status;
-          if (status === 'offline') {
-            u.typing = false;
-          }
-        }
-      });
-      if (this.user_partner && Number(this.user_partner.id) === Number(userId)) {
-        this.user_partner.online = status;
-        if (status === 'offline') {
-          this.user_partner.typing = false;
-        }
-      }
+      const { users, userPartner } = applyUserOnlineStatus(
+        this.users,
+        data,
+        this.user_partner
+      );
+      this.users = users;
+      this.user_partner = userPartner;
     },
     updateUserLastMessage(partnerId, lastMessage, chatId = null) {
       const { users, userPartner } = applyUserLastMessage(

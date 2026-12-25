@@ -141,3 +141,33 @@ export function updateUserLastMessage(
 
   return { users, userPartner: userPartner || null };
 }
+
+export function updateUserOnlineStatus(users, data, userPartner = null) {
+  const { userId, status } = data || {};
+
+  const nextUsers = users.map(u => {
+    if (Number(u.id) !== Number(userId)) {
+      return u;
+    }
+
+    return {
+      ...u,
+      online: status,
+      ...(status === 'offline' ? { typing: false } : {}),
+    };
+  });
+
+  let nextPartner = null;
+  if (userPartner) {
+    nextPartner =
+      Number(userPartner.id) === Number(userId)
+        ? {
+            ...userPartner,
+            online: status,
+            ...(status === 'offline' ? { typing: false } : {}),
+          }
+        : userPartner;
+  }
+
+  return { users: nextUsers, userPartner: nextPartner };
+}
