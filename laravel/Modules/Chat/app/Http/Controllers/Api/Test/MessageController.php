@@ -203,8 +203,104 @@ class MessageController extends Controller
         ]);
 
     }
-	
-	
-	
-	
+
+    public function forceQueue(Request $request)
+    {
+        $msgId = $request->message_id;
+        $redisKey = "msg_status:{$msgId}";
+
+        $currentStatus = Redis::get($redisKey);
+        if (is_null($currentStatus)) {
+            Redis::setex($redisKey, 86400, 1);
+
+            Log::channel('ping_socket')->info("Первый оффлайн! Создаем Job для ID: {$msgId}");
+
+            CheckMessageDelivery::dispatch($msgId)->delay(now()->addSeconds(30));
+
+            $msg = Messages::with('chat')->find($msgId);
+            $receiverId = $msg?->chat
+                ? ((int) $msg->chat->buyer_id === (int) $msg->sender_id ? $msg->chat->seller_id : $msg->chat->buyer_id)
+                : null;
+            $shortText = $msg
+                ? (mb_strlen((string) $msg->text) > 40 ? mb_substr((string) $msg->text, 0, 40) . '…' : (string) $msg->text)
+                : '';
+            $startedAt = now()->format('Y-m-d H:i:s.v');
+
+            ChatTrace::step(
+                'QUEUE',
+                "ОЧЕРЕДЬ ЗАПУЩЕНА [CheckMessageDelivery] | время запуска={$startedAt}, message_id={$msgId}"
+                . ($msg ? ", uuid=\"{$msg->uuid}\", chat_id={$msg->chat_id}, sender_id={$msg->sender_id}, receiver_id={$receiverId}, text=\"{$shortText}\"" : '')
+                . ", ключ={$redisKey}=1"
+            );
+
+            return response()->json(['status' => 'job_started']);
+        }
+
+        Log::channel('ping_socket')->info("Дублирующий запрос для ID: {$msgId}, статус уже: {$currentStatus}");
+
+        return response()->json(['status' => 'already_processed']);
+    }
+
+    public function updateStatus(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'message_id' => 'required|integer',
+            'status' => 'required|integer|in:2,3',
+        ]);
+
+        if ($validator->fails()) {
+            ChatTrace::step(
+                'VALID_ERR',
+                'Маршрут POST /api/test/ping_success -> updateStatus: ошибка валидации -> ' . ChatTrace::formatPairs($request->all())
+            );
+
+            return response()->json(['error' => 'Invalid data'], 422);
+        }
+
+        $msgId = $request->message_id;
+        $newStatus = (int) $request->status;
+        $redisKey = "msg_status:{$msgId}";
+
+        dispatch(function () use ($msgId, $redisKey, $newStatus) {
+            $currentStatus = (int) Redis::get($redisKey);
+
+            if ($newStatus > $currentStatus) {
+                Redis::setex($redisKey, 86400, $newStatus);
+
+                Messages::where('id', $msgId)
+                    ->where('status', '<', $newStatus)
+                    ->update(['status' => $newStatus]);
+
+                Log::channel('ping_socket')->info("Статус сообщения {$msgId} изменен на {$newStatus}");
+
+                ChatTrace::step(
+                    'MYSQL',
+                    "Маршрут POST /api/test/ping_success -> updateStatus(msg_id={$msgId}): обновлён ключ Redis {$redisKey}={$newStatus} и MySQL messages.status={$newStatus}"
+                );
+            } else {
+                ChatTrace::step(
+                    'MYSQL',
+                    "Маршрут POST /api/test/ping_success -> updateStatus(msg_id={$msgId}): статус в Redis уже {$currentStatus} >= {$newStatus}, обновление пропущено"
+                );
+            }
+        })->afterResponse();
+
+        return response()->json(['status' => $newStatus]);
+    }
+
+    public function verifyToken(Request $request)
+    {
+        $user = $request->user();
+
+        ChatTrace::step(
+            'HTTP',
+            "POST /api/test/verify-token -> user_id={$user->id} ({$user->email})"
+        );
+
+        return response()->json([
+            'success' => true,
+            'user_id' => $user->id,
+            'email' => $user->email,
+        ]);
+    }
 }

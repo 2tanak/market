@@ -17,7 +17,8 @@ description: Карта файлов, ролей, прав Spatie, полити�
 | `RolesController` | `laravel/Modules/Auth/app/Http/Controllers/RolesController.php` | Админский CRUD ролей |
 | `PermissionsController` | `laravel/Modules/Auth/app/Http/Controllers/PermissionsController.php` | Админский CRUD прав |
 | `AuthController` | `laravel/Modules/Auth/app/Http/Controllers/AuthController.php` | Вход, регистрация, выход (web) |
-| `Api\AuthController` | `laravel/Modules/Auth/app/Http/Controllers/Api/AuthController.php` | API-вход (`login` → JSON `{ user, token }` / `401` / `422`), `logout`, `register` |
+| `Api\AuthController` | `laravel/Modules/Auth/app/Http/Controllers/Api/AuthController.php` | API-вход (`login` → JSON `{ user: UserResource, token }` / `401` / `422`), `logout`, `register` |
+| `UserResource` | `laravel/Modules/Auth/app/Http/Resources/UserResource.php` | API-ресурс пользователя (`$wrap = null`): поля `users` + `roles` и сгруппированные по сущности `permissions` (`advert`, `profile`, ..., отсортированные в порядке `view`/`create`/`update`/`delete`; для `admin` — все права) |
 | `AuthRequest` | `laravel/Modules/Auth/app/Http/Requests/AuthRequest.php` | Валидация входа (`email`, `password` min:8, сообщения на русском; при `api/*` отдаёт JSON 422 `{ message, errors }`) |
 | `Auth api routes` | `laravel/Modules/Auth/routes/api.php` | `POST /api/login` (`api.login`), `GET /api/user`, `POST /api/verify-token` (`auth:sanctum`) |
 | `UserPolicy` | `laravel/Modules/Auth/app/Policies/UserPolicy.php` | Политика пользователей и профиля (`list`, `view`, `create`, `update`, `delete`, `viewProfile`, `updateProfile`) |
@@ -55,5 +56,5 @@ description: Карта файлов, ролей, прав Spatie, полити�
 ### 3. API-вход для мобильного клиента / React Native (`check_api_auth` / `check_api_login`)
 - `Route (Modules/Auth/routes/api.php):` `POST /api/login` (`api.login`, публичный, без `auth:sanctum`) → `Modules\Auth\Http\Controllers\Api\AuthController@login`
 - `Валидация (AuthRequest):` `email` (`required|email`) и `password` (`required|string|min:8`), без `device_name`. При ошибке валидации `bootstrap/app.php` (`shouldRenderJsonWhen api/*`) отдаёт `422` JSON `{ message, errors: { email: [...], password: [...] } }`
-- `Backend (Api\AuthController@login → TokenService):` проверяет `User::where('email', ...)` + `Hash::check`; при ошибке — `401` `{ message: 'Unauthorized' }`; при успехе — `TokenService::verify_token($user)` (если `$request->hasSession()` — также `Auth::login`, `session()->regenerate()` и `session(['api_token' => $token])`), возвращает `200` `{ user, token }`
+- `Backend (Api\AuthController@login → TokenService → UserResource):` проверяет `User::where('email', ...)` + `Hash::check`; при ошибке — `401` `{ message: 'Unauthorized' }`; при успехе — `TokenService::verify_token($user)` (если `$request->hasSession()` — также `Auth::login`, `session()->regenerate()` и `session(['api_token' => $token])`), возвращает `200` `{ user: UserResource, token }` (с `roles` и сгруппированными по сущности `permissions`; такой же `UserResource` возвращает `GET /api/user`)
 - `Тесты:` `make check_api_auth` → `make check_api_login` → `Modules/Auth/tests/Feature/ApiLoginTest.php`

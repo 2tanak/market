@@ -120,11 +120,14 @@ class ApiLoginTest extends TestCase
 
             $response->assertOk()
                 ->assertJsonStructure([
-                    'user' => ['id', 'email', 'first_name', 'last_name'],
+                    'user' => ['id', 'email', 'first_name', 'last_name', 'roles', 'permissions'],
                     'token',
                 ])
                 ->assertJsonPath('user.id', $user->id)
                 ->assertJsonPath('user.email', $user->email);
+
+            $this->assertIsArray($response->json('user.roles'));
+            $this->assertIsArray($response->json('user.permissions'));
 
             $token = $response->json('token');
             $this->assertIsString($token);
@@ -134,8 +137,71 @@ class ApiLoginTest extends TestCase
                 ->getJson('/api/user');
 
             $meResponse->assertOk()
+                ->assertJsonStructure(['id', 'email', 'first_name', 'last_name', 'roles', 'permissions'])
                 ->assertJsonPath('id', $user->id)
                 ->assertJsonPath('email', $user->email);
+        });
+    }
+
+    #[Test]
+    public function login_and_user_endpoint_return_roles_and_permissions(): void
+    {
+        $this->withDatabaseRollback(function (): void {
+            $password = 'SecretPass123';
+            $regularUser = $this->createTestUser($password);
+            $regularUser->assignRole('user');
+
+            $userLogin = $this->postJson('/api/login', [
+                'email' => $regularUser->email,
+                'password' => $password,
+            ]);
+
+            $userLogin->assertOk()
+                ->assertJsonPath('user.roles', ['user'])
+                ->assertJsonPath('user.permissions.advert', [
+                    'view_advert',
+                    'create_advert',
+                    'update_advert',
+                    'delete_advert',
+                ])
+                ->assertJsonPath('user.permissions.profile', [
+                    'view_profile',
+                    'update_profile',
+                ])
+                ->assertJsonMissingPath('user.permissions.role');
+
+            $userMe = $this->withHeader('Authorization', 'Bearer '.$userLogin->json('token'))
+                ->getJson('/api/user');
+
+            $userMe->assertOk()
+                ->assertJsonPath('roles', ['user'])
+                ->assertJsonPath('permissions.profile', [
+                    'view_profile',
+                    'update_profile',
+                ]);
+
+            $adminUser = $this->createTestUser($password);
+            $adminUser->assignRole('admin');
+
+            $adminLogin = $this->postJson('/api/login', [
+                'email' => $adminUser->email,
+                'password' => $password,
+            ]);
+
+            $adminLogin->assertOk()
+                ->assertJsonPath('user.roles', ['admin'])
+                ->assertJsonPath('user.permissions.advert', [
+                    'view_advert',
+                    'create_advert',
+                    'update_advert',
+                    'delete_advert',
+                ])
+                ->assertJsonPath('user.permissions.profile', [
+                    'view_profile',
+                    'update_profile',
+                ]);
+            $this->assertContains('view_role', $adminLogin->json('user.permissions.role'));
+            $this->assertContains('create_role', $adminLogin->json('user.permissions.role'));
         });
     }
 

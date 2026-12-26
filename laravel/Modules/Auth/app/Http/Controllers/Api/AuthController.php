@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Modules\Auth\Http\Requests\AuthRequest;
+use Modules\Auth\Http\Resources\UserResource;
 use Modules\Auth\Model\Users\Model as User;
 use Modules\Auth\Services\TokenService;
 
@@ -53,7 +54,7 @@ class AuthController extends Controller
             }
 
             return response()->json([
-                'user' => $user,
+                'user' => new UserResource($user),
                 'token' => $token,
             ]);
         } catch (Exception $e) {

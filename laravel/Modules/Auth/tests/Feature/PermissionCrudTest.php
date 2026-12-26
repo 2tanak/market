@@ -71,7 +71,7 @@ class PermissionCrudTest extends TestCase
             $firstRole = $roles[0];
             $secondRole = $roles[1];
 
-            $fakeName = 'fake_permission_' . uniqid();
+            $fakeName = 'create_fake_' . uniqid();
             $fakeSlug = 'Фейковое право ' . uniqid();
 
             // 1. Создание права с привязкой первой роли
@@ -132,6 +132,43 @@ class PermissionCrudTest extends TestCase
                 DB::table('role_has_permissions')->where('permission_id', $created->id)->count(),
                 'Связи в role_has_permissions должны быть удалены'
             );
+        });
+    }
+
+    #[Test]
+    public function permission_validation_rejects_invalid_prefix_and_cyrillic_names(): void
+    {
+        $this->withDatabaseRollback(function (User $admin): void {
+            $invalidNames = ['ddd_baran', 'create_баран', 'create_', 'create baran', 'Create_baran'];
+
+            foreach ($invalidNames as $invalidName) {
+                $response = $this->actingAs($admin)->post(route('permission.store'), [
+                    'name' => $invalidName,
+                    'slug' => 'Тест',
+                ]);
+
+                $response->assertSessionHasErrors('name');
+                $this->assertNull(Permission::where('name', $invalidName)->first());
+            }
+
+            $validName = 'create_baran_' . uniqid();
+            $this->actingAs($admin)->post(route('permission.store'), [
+                'name' => $validName,
+                'slug' => 'Тест',
+            ])->assertSessionHasNoErrors();
+
+            $created = Permission::where('name', $validName)->firstOrFail();
+
+            foreach (['ddd_baran', 'update_баран'] as $invalidName) {
+                $updateResponse = $this->actingAs($admin)->put(route('permission.update', $created), [
+                    'name' => $invalidName,
+                    'slug' => 'Тест',
+                ]);
+
+                $updateResponse->assertSessionHasErrors('name');
+                $created->refresh();
+                $this->assertSame($validName, $created->name);
+            }
         });
     }
 }

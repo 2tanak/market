@@ -3,7 +3,8 @@ import http from 'http';
 import { Server } from 'socket.io';
 import redis from 'ioredis';
 import axios from 'axios';
-import { triggerLaravelJob, triggerLaravelStatusUpdate } from './helpers.js';
+import { initTrace } from './trace.js';
+import { createHelpers } from './helpers.js';
 import noAck from './scenarios/noAck.js';
 import friendClosed from './scenarios/friendClosed.js';
 import markAsRead from './scenarios/markAsRead.js';
@@ -33,6 +34,9 @@ const subClient = redis.createClient({
   port: redisPort,
 });
 
+const trace = initTrace(client, subClient);
+const { triggerLaravelJob, triggerLaravelStatusUpdate } = createHelpers(trace);
+
 app.use((req, res, next) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE');
@@ -55,13 +59,14 @@ const io = new Server(server, {
 io.use(async (socket, next) => {
   try {
     const token = socket.handshake?.auth?.token;
+    const email = socket.handshake?.auth?.email;
     if (!token) {
       return next(new Error('Authentication error: No token'));
     }
 
     try {
       const response = await axios.post(
-        `${url}/api/verify-token`,
+        `${url}/api/test/verify-token`,
         {},
         {
           headers: {
@@ -73,11 +78,17 @@ io.use(async (socket, next) => {
 
       if (response.data.success) {
         socket.verifiedUserId = response.data.user_id;
+        trace(
+          'SOCKET',
+          `Проверка токена (POST /api/test/verify-token): успех -> user_id=${socket.verifiedUserId} (${email || response.data.email || ''})`,
+        );
         return next();
       }
+      trace('VALID_ERR', `Проверка токена не пройдена для ${email || 'unknown'}`);
       return next(new Error('Invalid token'));
     } catch (e) {
       console.error('[TEST_SERVER] Ошибка проверки токена (401)');
+      trace('VALID_ERR', `Ошибка проверки токена (401) при подключении сокета (${email || 'unknown'})`);
       return next(new Error('Auth failed on server side'));
     }
   } catch (error) {
@@ -89,11 +100,12 @@ io.use(async (socket, next) => {
 io.on('connection', (socket) => {
   const userId = socket.verifiedUserId;
   console.log('[TEST_SERVER] Новое подключение:', userId);
+  trace('SOCKET', `Пользователь user_id=${userId} ПОЯВИЛСЯ В СЕТИ (socket connected)`);
 
   socket.on('join', () => {
     const roomName = `user_room_${userId}`;
     socket.join(roomName);
-    console.log(`[TEST_SERVER] Юзер ${userId} вошёл в комнату ${roomName}`);
+    trace('SOCKET', `Пользователь user_id=${userId} вошёл в комнату ${roomName} и готов принимать сообщения`);
   });
 
   socket.on('status', (data) => {
@@ -117,6 +129,7 @@ io.on('connection', (socket) => {
 
   socket.on('disconnect', () => {
     console.log('[TEST_SERVER] Пользователь отключился:', userId);
+    trace('SOCKET', `Пользователь user_id=${userId} ВЫШЕЛ ИЗ СЕТИ (disconnect)`);
     socket.broadcast.emit('status_update', {
       userId,
       status: 'offline',
@@ -172,15 +185,21 @@ subClient.on('pmessage', async (pattern, channel, rawMessage) => {
     return;
   }
 
+  if (!isFromQueue && !msg.event_type) {
+    trace(
+      'NODE',
+      `5) test_server.js принял событие Privates из Redis: msg_id=${msgId}, от user_id=${sender_id} для user_id=${partner_id} (сценарий=${scenarioName})`,
+    );
+  }
+
   const token = await client.get(`laravel_database_user:${sender_id}:token`);
   if (!token && !msg.event_type) {
     console.error(`[TEST_SERVER] Нет токена в Redis (laravel_database_user:${sender_id}:token) для msg_id=${msgId}`);
+    if (!isFromQueue) {
+      trace('VALID_ERR', `Нет токена в Redis (user:${sender_id}:token) для обратного запроса к Laravel по msg_id=${msgId}`);
+    }
     return;
   }
-
-  console.log(
-    `[TEST_SERVER] msg_id=${msgId}, от user_id=${sender_id} для user_id=${partner_id} -> запуск сценария "${scenarioName}"`,
-  );
 
   try {
     await handler({
@@ -192,6 +211,7 @@ subClient.on('pmessage', async (pattern, channel, rawMessage) => {
       isFromQueue,
       eventName,
       parsed,
+      trace,
       triggerLaravelJob,
       triggerLaravelStatusUpdate,
     });

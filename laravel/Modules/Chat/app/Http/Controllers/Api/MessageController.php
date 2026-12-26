@@ -13,7 +13,6 @@ use Modules\Chat\Jobs\CheckMessageDelivery;
 use Modules\Chat\Model\Chats\Model as Chat;
 use Modules\Chat\Model\Messages\Model as Messages;
 use Modules\Chat\Resources\MessageResource;
-use Modules\Chat\Services\ChatTrace;
 
 class MessageController extends Controller
 {
@@ -137,22 +136,6 @@ class MessageController extends Controller
             // Запускаем Job ОДИН РАЗ
             CheckMessageDelivery::dispatch($msgId)->delay(now()->addSeconds(30));
 
-            $msg = Messages::with('chat')->find($msgId);
-            $receiverId = $msg?->chat
-                ? ((int) $msg->chat->buyer_id === (int) $msg->sender_id ? $msg->chat->seller_id : $msg->chat->buyer_id)
-                : null;
-            $shortText = $msg
-                ? (mb_strlen((string) $msg->text) > 40 ? mb_substr((string) $msg->text, 0, 40) . '…' : (string) $msg->text)
-                : '';
-            $startedAt = now()->format('Y-m-d H:i:s.v');
-
-            ChatTrace::step(
-                'QUEUE',
-                "ОЧЕРЕДЬ ЗАПУЩЕНА [CheckMessageDelivery] | время запуска={$startedAt}, message_id={$msgId}"
-                . ($msg ? ", uuid=\"{$msg->uuid}\", chat_id={$msg->chat_id}, sender_id={$msg->sender_id}, receiver_id={$receiverId}, text=\"{$shortText}\"" : '')
-                . ", ключ={$redisKey}=1"
-            );
-
             return response()->json(['status' => 'job_started']);
         }
 
@@ -172,11 +155,6 @@ class MessageController extends Controller
         ]);
 
         if ($validator->fails()) {
-            ChatTrace::step(
-                'VALID_ERR',
-                'Маршрут POST /api/ping_success -> updateStatus: ошибка валидации -> ' . ChatTrace::formatPairs($request->all())
-            );
-
             return response()->json(['error' => 'Invalid data'], 422);
         }
 
@@ -202,16 +180,6 @@ class MessageController extends Controller
                     ->update(['status' => $newStatus]);
 
                 Log::channel('ping_socket')->info("Статус сообщения {$msgId} изменен на {$newStatus}");
-
-                ChatTrace::step(
-                    'MYSQL',
-                    "Маршрут POST /api/ping_success -> updateStatus(msg_id={$msgId}): обновлён ключ Redis {$redisKey}={$newStatus} и MySQL messages.status={$newStatus}"
-                );
-            } else {
-                ChatTrace::step(
-                    'MYSQL',
-                    "Маршрут POST /api/ping_success -> updateStatus(msg_id={$msgId}): статус в Redis уже {$currentStatus} >= {$newStatus}, обновление пропущено"
-                );
             }
         })->afterResponse();
 

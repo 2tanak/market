@@ -29,7 +29,10 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
     Route::prefix('test')->name('test.')->group(function () {
         Route::post('message', [TestMessageController::class, 'message'])->name('message');
+        Route::post('ping', [TestMessageController::class, 'forceQueue'])->name('ping');
+        Route::post('ping_success', [TestMessageController::class, 'updateStatus'])->name('ping_success');
         Route::post('mark-as-read', [TestMessageController::class, 'readStatus'])->name('mark-as-read');
+        Route::post('verify-token', [TestMessageController::class, 'verifyToken'])->name('verify-token');
     });
 });
 

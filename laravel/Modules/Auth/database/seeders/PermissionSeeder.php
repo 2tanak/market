@@ -1,4 +1,5 @@
 <?php
+
 namespace Modules\Auth\database\seeders;
 
 use Illuminate\Database\Seeder;
@@ -13,6 +14,16 @@ class PermissionSeeder extends Seeder
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
         $permissions = [
+            // Дизайн / Статьи
+            ['name' => 'view_design', 'slug' => 'Чтение статьи'],
+            ['name' => 'create_design', 'slug' => 'Добавить статью'],
+            ['name' => 'update_design', 'slug' => 'Обновить статью'],
+            ['name' => 'delete_design', 'slug' => 'Удалить статью'],
+
+            // Права ролей
+            ['name' => 'create_permission_role', 'slug' => 'Добавить права роли'],
+            ['name' => 'delete_permission_role', 'slug' => 'Удалить права роли'],
+
             // Объявления
             ['name' => 'view_advert', 'slug' => 'Просмотр объявлений'],
             ['name' => 'create_advert', 'slug' => 'Создание объявлений'],
@@ -70,7 +81,7 @@ class PermissionSeeder extends Seeder
             );
         }
 
-        // Роли user выдаём только права на объявления (без категорий, атрибутов и блока «Пользователи»)
+        // Роли user выдаём только права на объявления, чат и профиль
         $userRole = Role::where('name', 'user')->first();
         if ($userRole) {
             $userRole->syncPermissions([

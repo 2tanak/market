@@ -68,13 +68,15 @@ description: >-
 **Правило при написании новых тестов чата:** перед тем как писать тяжёлый тест с авторизацией второго пользователя и имитацией онлайна/оффлайна/таймаута ACK, **всегда проверяй `laravel/test_server/scenarios/`** — если там уже есть подходящий сценарий, используй его через `POST /api/test/message` (или добавь новый компактный файл-сценарий в `scenarios/` и зарегистрируй его в `test_server.js`), чтобы не раздувать тесты.
 
 - **Запуск:** стартует автоматически в `make start` через `docker exec -d node npm run test_server` (проверяется в `make check_service`; Socket.IO на порту `3001` / `TEST_PORT`, проброшен `3001:3001` в `docker-compose.yml`)
-- **Изоляция:** `Api\Test\MessageController@message` (`POST /api/test/message`) подменяет `channels` на `test_action` (Redis-канал `laravel_database_test_action`), поэтому боевой `server.js` (подписанный на `laravel_database_action*`) события не перехватывает; на клиент `test_server.js` эмитит привычное `laravel_database_action:privat`.
-- **Выбор сценария:** поле `test_scenario` в теле `POST /api/test/message` (или `process.env.TEST_SCENARIO`, по умолчанию `'no_ack'`).
+- **Трассировка (`laravel/test_server/trace.js`):** полностью перенесена из боевого `server.js` и боевого `Api\MessageController` в `test_server` и `Api\Test\MessageController` (боевые файлы очищены от `trace()` и `ChatTrace`).
+- **Тестовые маршруты (`POST /api/test/*` → `Api\Test\MessageController`):** `message`, `ping` (`forceQueue`), `ping_success` (`updateStatus`), `mark-as-read` (`readStatus`), `verify-token` (`verifyToken`). Все обратные запросы `test_server` и `helpers.js` ходят строго на `/api/test/*`.
+- **Изоляция:** `Api\Test\MessageController` шлёт события в `test_action` (Redis-канал `laravel_database_test_action`), поэтому боевой `server.js` (`laravel_database_action*`) их не перехватывает; на клиент `test_server.js` эмитит привычное `laravel_database_action:privat`.
+- **Выбор сценария:** поле `test_scenario` в теле запроса (или `process.env.TEST_SCENARIO`, по умолчанию `'no_ack'` для `message` и `'mark_as_read'` для `mark-as-read`).
 - **Доступные сценарии (`laravel/test_server/scenarios/`):**
-  - `no_ack` (`scenarios/noAck.js`) — без условий и ожидания ACK сразу вызывает `triggerLaravelJob` (`POST /api/ping`, запуск очереди) и эмитит `laravel_database_action:privat` (со статусом, пришедшим с клиента) отправителю в `user_room_${sender_id}`.
-  - `friend_closed` (`scenarios/friendClosed.js`) — полная цепочка доставки получателю с ACK: шлёт `laravel_database_action:privat` в `user_room_${partner_id}` с `timeout(5000)`, получает `ack({ status })` (2 или 3), вызывает `triggerLaravelStatusUpdate` (`POST /api/ping_success`) и эмитит обновлённый статус отправителю в `user_room_${sender_id}`.
+  - `no_ack` (`scenarios/noAck.js`) — без условий и ожидания ACK сразу вызывает `triggerLaravelJob` (`POST /api/test/ping`, запуск очереди) и эмитит `laravel_database_action:privat` (со статусом, пришедшим с клиента) отправителю в `user_room_${sender_id}`.
+  - `friend_closed` (`scenarios/friendClosed.js`) — полная цепочка доставки получателю с ACK: шлёт `laravel_database_action:privat` в `user_room_${partner_id}` с `timeout(5000)`, получает `ack({ status })` (2 или 3), вызывает `triggerLaravelStatusUpdate` (`POST /api/test/ping_success`) и эмитит обновлённый статус отправителю в `user_room_${sender_id}`.
   - `mark_as_read` (`scenarios/markAsRead.js`) — ветка `messages_read` из боевого `server.js` для `POST /api/test/mark-as-read` (`Api\Test\MessageController@readStatus` шлёт в `test_action` с `test_scenario: 'mark_as_read'`): при наличии `event_type` сразу эмитит `laravel_database_action:privat` отправителю в `user_room_${sender_id}`.
-- **Общие хелперы (`laravel/test_server/helpers.js`):** `triggerLaravelJob` (`/api/ping`), `triggerLaravelStatusUpdate` (`/api/ping_success`).
+- **Общие хелперы (`laravel/test_server/helpers.js`):** `createHelpers(trace)` → `triggerLaravelJob` (`/api/test/ping`), `triggerLaravelStatusUpdate` (`/api/test/ping_success`).
 
 
 ## 3. Сквозные цепочки (End-to-End Flows)
